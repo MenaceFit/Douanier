@@ -47,7 +47,9 @@ test('la page du live : 3D, cycles ADMIS et REFOULÉ complets, mise en page, auc
     assert.ok(px.moyenne > 40 && px.ecart > 8, `la 3D ne doit pas être noire ni unie (moyenne ${px.moyenne.toFixed(0)}, écart ${px.ecart.toFixed(0)})`);
 
     // mise en page au moment du tampon (carte, tampon, pastille du visiteur, file visibles)
-    await p.waitForFunction(() => window.__etat.phase === 'tampon', null, { timeout: 60000, polling: 100 });
+    // (le tampon arrive en 140 ms depuis l'opacité 0 : on attend qu'il soit vraiment affiché avant de mesurer)
+    await p.waitForFunction(() => window.__etat.phase === 'tampon' && parseFloat(getComputedStyle(document.querySelector('#tampon')).opacity) > 0.5,
+      null, { timeout: 60000, polling: 50 });
     const L = await p.evaluate(() => window.__layout());
     for (const [k, [x, y, w, h]] of Object.entries(MAQUETTE)) {
       const b = L[k]; assert.ok(b && b.visible !== false, `${k} doit être visible`);

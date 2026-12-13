@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Poste-Frontière du Père Noël</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/live.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<!-- Fond : ciel (deux images pour le fondu de la nuit magique), scène 3D, décor fixe de secours (sans WebGL) -->
+<div id="vue">
+  <div id="ciel" class="ciel"></div>
+  <div id="ciel-aurore" class="ciel"></div>
+  <img id="decor-fixe" data-src="/assets/decor_fixe.png" alt="" hidden>
+  <canvas id="c3d"></canvas>
+  <canvas id="fx-fond"></canvas>
+</div>
+
+<!-- Interface 1080×1920 (mise à l'échelle de la fenêtre) -->
+<div id="scene-ui">
+  <div id="secours" hidden>
+    <img id="secours-vehicule" data-src="/assets/sprite_vehicule.png" alt="" hidden>
+    <div id="secours-barriere"><div class="bras"></div></div>
+  </div>
+
+  <div id="ruban" data-layout="ruban">
+    <svg viewBox="0 0 780 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 4 L34 4 L22 28 L34 52 L0 52 L14 28 Z" fill="#a51f22"/>
+      <path d="M780 4 L746 4 L758 28 L746 52 L780 52 L766 28 Z" fill="#a51f22"/>
+      <rect x="26" y="0" width="728" height="56" rx="10" fill="#d62d30"/>
+      <rect x="32" y="5" width="716" height="46" rx="8" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <path d="M58 12 L66 26 L61 26 L68 38 L48 38 L55 26 L50 26 Z" fill="#2f8f46"/><rect x="56" y="38" width="4" height="5" fill="#6b3d1f"/>
+      <path d="M722 12 L730 26 L725 26 L732 38 L712 38 L719 26 L714 26 Z" fill="#2f8f46"/><rect x="720" y="38" width="4" height="5" fill="#6b3d1f"/>
+    </svg>
+    <span>🎄 EN DIRECT · LE POSTE-FRONTIÈRE DU PÔLE NORD 🎄</span>
+  </div>
+  <div id="titre-musique" hidden></div>
+
+  <!-- Passeport -->
+  <div id="carte" data-layout="carte" class="cachee">
+    <div id="carte-tete" data-layout="carte-tete">
+      <span class="titre">PASSEPORT DE NOËL</span>
+      <span class="numero">VISITEUR N°&nbsp;<span id="numero" class="rouleau"></span></span>
+    </div>
+    <div id="avatar" data-layout="avatar" class="avatar"><img alt=""><span class="initiales"></span></div>
+    <div id="pseudo" data-layout="pseudo"></div>
+    <div id="lbl-raison" class="etiquette" data-layout="lbl-raison">POURQUOI TU VIENS</div>
+    <div id="raison" data-layout="raison"></div>
+    <div id="lbl-poste" class="etiquette" data-layout="lbl-poste">POSTE AU VILLAGE</div>
+    <div id="poste" data-layout="poste"></div>
+  </div>
+
+  <!-- Panneau des cadeaux (par-dessus la carte) -->
+  <div id="panneau" data-layout="panneau"></div>
+
+  <!-- Tampon (par-dessus la carte et le panneau) -->
+  <div id="tampon" data-layout="tampon" hidden><canvas width="620" height="330"></canvas></div>
+
+  <div id="likes" data-layout="likes"><div class="remplissage"></div><span class="texte"></span></div>
+  <div id="file-reste" data-layout="file-reste" hidden></div>
+  <div id="chef" data-layout="chef" hidden>
+    <div class="avatar"><img alt=""><span class="initiales"></span></div>
+    <div class="txt"><div class="lbl">👑 LUTIN EN CHEF</div><div class="nom"></div></div>
+  </div>
+
+  <div id="meilleur" data-layout="meilleur" hidden>
+    <div class="ampoules"></div>
+    <div class="lbl">★ MEILLEUR LUTIN ★</div>
+    <img class="lutin" src="/assets/ui/meilleur_lutin.png" alt="">
+    <div class="avatar"><img alt=""><span class="initiales"></span></div>
+    <div class="nom"></div>
+  </div>
+
+  <div id="file" data-layout="file"></div>
+  <div id="pastille" data-layout="pastille" hidden></div>
+
+  <div id="sous-titre" data-layout="sous-titre"><div class="ligne"></div></div>
+  <div id="aide-3114" data-layout="aide-3114" hidden>Besoin de parler ? 3114 (24h/24)</div>
+  <div id="notif" data-layout="notif" hidden><div class="avatar"><img alt=""><span class="initiales"></span></div><span class="texte"></span></div>
+  <div id="bandeau-avalanche" data-layout="bandeau-avalanche" hidden></div>
+
+  <div id="villageois" class="compteur" data-layout="villageois"><img src="/assets/ui/bonhomme.png" alt=""><span class="nb"></span><span class="mot">VILLAGEOIS</span></div>
+  <div id="refoules" class="compteur" data-layout="refoules"><img src="/assets/ui/charbon.png" alt=""><span class="nb"></span><span class="mot">REFOULÉS</span></div>
+  <div id="cta" data-layout="cta"><span>ÉCRIS POURQUOI TU VEUX ENTRER 👇</span></div>
+
+  <div id="top" data-layout="top" hidden>
+    <div class="titre">LES PLUS GÉNÉREUX</div>
+    <div class="lignes"></div>
+  </div>
+
+  <div id="pause" hidden>⏸ pause (Espace)</div>
+  <button id="son-bloque" hidden>🔇 Clique ici pour activer le son</button>
+</div>
+<canvas id="fx-avant"></canvas>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

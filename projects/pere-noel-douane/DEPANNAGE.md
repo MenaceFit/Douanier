@@ -1,0 +1,129 @@
+# Le Poste-Frontière du Père Noël : mode d'emploi et dépannage
+
+## Le concept en 10 secondes
+Les spectateurs écrivent en commentaire **pourquoi ils veulent entrer au village du Père Noël**. Ils arrivent à la
+barrière en voiturette, en traîneau ou en motoneige. Le lutin secrétaire lit leur raison à voix haute. Le Père Noël,
+douanier de mauvaise foi, leur invente un **poste au village** (« Compteur de flocons », « Goûteur de bûches »…),
+répond en une phrase, puis abat son tampon : **ADMIS** (la barrière se lève, confettis) ou **REFOULÉ** (charbon,
+demi-tour). Un visiteur toutes les 7 à 8 secondes environ.
+- **Le verdict est tiré au sort** (40 % de refoulés par défaut, réglable). Ce qui est écrit ne change pas les
+  chances : ça change seulement la réplique et le poste.
+- **Cadeaux TikTok** : ils font avancer dans la file (+1 place, +5 places, en tête), déclenchent une **avalanche** de
+  neige, ou font de toi le **Lutin en chef** (carte dédiée, cité par le Père Noël). **Un cadeau ne change jamais le
+  verdict.** L'écran ne demande jamais de cadeau. Le petit nombre sous chaque icône compte combien de fois l'effet est
+  arrivé aujourd'hui (jamais un prix).
+- **Likes** : tous les 10 000 likes, **NUIT MAGIQUE** pendant 20 s (aurore boréale, feux d'artifice). C'est un effet
+  visuel : le taux de refoulés ne change pas.
+- **Abonnement pendant le live** : notification « pseudo rejoint le village ! ❤ ».
+- **Mots magiques dans le chat** : « ho ho ho » (le Père Noël danse), « neige » (rafale de flocons), « renne » (un
+  renne traverse le village). Au plus une fois toutes les 30 s par mot ; liste modifiable dans `mots_cles.json`.
+- **Une seule place par personne** : un 2e commentaire avant son passage met à jour sa raison sans perdre sa place.
+- **Sujet grave** (suicide, violence, harcèlement) : pas de blague. Le Père Noël répond avec douceur, la personne est
+  ADMISE, et le bandeau « Besoin de parler ? 3114 (24h/24) » s'affiche.
+
+Titre de live conseillé : **« Le Père Noël garde la frontière : ADMIS ou REFOULÉ ? »**
+
+## Lancer le live
+1. Dézippe le dossier `pere-noel-douane` où tu veux (les espaces et les accents dans le chemin ne gênent pas).
+2. Double-clic sur **`Installer et lancer le live.bat`**. Le 1er lancement installe tout (Node.js, modules, voix de
+   77 Mo) : quelques minutes. Les suivants démarrent directement. Il te demande ton pseudo TikTok une seule fois.
+3. Choix proposés (le dernier choix revient tout seul au bout de 15 s) : musique ou pas, lien https Cloudflare ou
+   adresse locale, puis **1 = live** ou **2 = démo** (faux visiteurs, pour tester sans être en live).
+4. **TikTok LIVE Studio** :
+   - Ajouter une source : **Lien** ;
+   - adresse : le lien https (déjà copié : Ctrl+V) ou `http://localtest.me:8765` ;
+   - clic droit sur la source → Propriétés : **Résolution personnalisée 1080 × 1920** ;
+   - clic droit → **Ajuster à l'écran** (pas « Remplir l'écran » : image floue) ;
+   - active le **son** de la source (voix, tampon, barrière, musique).
+5. Démarre ton live : le poste s'y connecte tout seul (nouvel essai toutes les 20 s).
+
+## Pendant le live
+- Dans la page (clic dedans d'abord) : **Espace** = pause (la barrière attend), **N** = visiteur suivant,
+  **M** = couper / remettre la musique, **D** = démo marche / arrêt.
+- Les mêmes boutons sur ton téléphone : ouvre `/regie` à la place de la page (par exemple
+  `http://localtest.me:8765/regie` sur le PC, ou le lien https en remplaçant la fin par `/regie?k=…` avec la même clé).
+
+## Les réglages (sans relancer)
+Ouvre **`reglages.txt`** (à côté de `server.js`), modifie, enregistre : c'est pris en compte en quelques secondes.
+| Ligne | Effet |
+|---|---|
+| `part_refus=40` | % de visiteurs REFOULÉS (tiré au sort ; un cadeau ne change jamais le verdict) |
+| `palier_likes=10000` | likes pour chaque NUIT MAGIQUE |
+| `nuit_magique_secondes=20` | durée de la nuit magique |
+| `voix=oui` | voix du lutin et du Père Noël (`non` = sous-titres seuls) |
+| `ia=auto` | répliques écrites par Claude si une clé est présente ; `non` = moteur local gratuit |
+| `modele=claude-opus-5-5` | modèle Claude (ne pas changer sans raison) |
+| `nouvelle_demande_minutes=3` | délai avant qu'une personne déjà passée puisse redemander à entrer |
+
+Effets des cadeaux : `cadeaux.json` (par nom de cadeau, sinon par nombre de pièces). Par défaut : 1 à 4 pièces = +1
+place ; 5 à 29 = +5 places ; 30 à 99 = en tête ; 100 à 999 = avalanche ; 1000 et plus = Lutin en chef.
+
+## Musique
+- Sans rien faire : **la musique originale du poste** (créée pour ce live, libre de droits), plus douce quand quelqu'un
+  parle.
+- Tes propres MP3 : mets-les dans le dossier `musique` (mode d'emploi : `musique/LISEZ-MOI.txt`). Ils remplacent la
+  musique originale. Volume : `radio.txt`.
+- **Pourquoi pas exactement la musique du live que tu m'as montré ?** Elle appartient à quelqu'un d'autre : je ne l'ai
+  ni extraite ni copiée. Le programme a une musique originale dans le même esprit (calme, marimba et notes pincées,
+  environ 94 battements par minute, sous la voix). Si tu as les droits sur le morceau d'origine (acheté, ou sous
+  licence libre), mets son MP3 dans `musique` : c'est lui qui passera.
+- Musique protégée : TikTok peut couper le son ou restreindre le live. Si ça arrive, relance avec « Pas de musique »
+  ou vide le dossier `musique` (retour à la musique originale).
+
+## Répliques écrites par Claude (facultatif)
+Sans rien faire, un **moteur local gratuit** écrit les postes et les répliques (banques par thème : manger, famille,
+neige, cadeau, travail, amour, école…). Avec Claude, chaque réponse rebondit sur la raison exacte.
+1. Le plus simple : dans une invite de commandes, `ant auth login` (connexion par le navigateur, sans clé à copier).
+   Sinon, crée une clé API sur la console Claude et colle-la dans **`cle_claude.txt`**, sur une ligne qui ne commence
+   pas par `#`.
+2. Relance le live. La fenêtre du serveur dit si Claude est utilisé.
+- Le verdict reste tiré au sort par le programme : Claude écrit seulement le poste et la phrase.
+- Si Claude ne répond pas en 4 s, refuse, ou si la clé est refusée, le moteur local prend le relais : le live ne
+  s'arrête jamais. `[IA] ✖ Clé Claude refusée` : clé mal copiée ou supprimée.
+- Ne montre jamais `cle_claude.txt` à l'écran et ne le partage pas.
+
+## Personne ne parle (sous-titres seulement)
+La fenêtre du serveur dit pourquoi, au démarrage, sur une ligne `[VOIX]` :
+- `Python introuvable` : relance le .bat et accepte l'installation de Python (ou installe Python 3.12 depuis
+  python.org en cochant « Add python.exe to PATH »), puis relance le .bat.
+- `fichier de voix absent` : le téléchargement de la voix (77 Mo) a échoué. Relance le .bat : il reprend.
+- `la voix ne démarre pas` : dans une invite de commandes, tape `py -3 -m pip install piper-tts` et lis l'erreur.
+  Python 3.12 marche.
+- Voix présente mais on n'entend rien : active le son de la source « Lien » dans LIVE Studio. Dans un navigateur,
+  clique une fois dans la page (le navigateur bloque le son tant qu'on n'a pas cliqué : un bouton le rappelle).
+Les voix sont des voix de synthèse locales (Piper, voix françaises « jessica » et « pierre », licence CC-BY-SA 4.0) :
+gratuites, sans Internet, sans limite.
+
+## Quand j'écris dans le chat, rien ne se passe
+1. La fenêtre doit afficher `✅ CONNECTÉ au live de @ton_pseudo`. Sinon, la raison est affichée :
+   - « pas en live, ou pseudo faux » : vérifie `pseudo_tiktok.txt` (sans @). Pour changer de compte, supprime ce
+     fichier et relance le .bat.
+   - « service de signature saturé » : crée une clé gratuite sur eulerstream.com, puis définis la variable
+     d'environnement `EULER_KEY`.
+2. Chaque commentaire s'affiche `[CHAT] pseudo : texte`, puis `[DEMANDE]` quand il entre dans la file, puis
+   `[VISITEUR]` à son passage à la barrière.
+   - Un commentaire avec un gros mot, ou de moins de 2 lettres, est ignoré.
+   - Une personne déjà passée doit attendre `nouvelle_demande_minutes` avant de redemander.
+
+## Image floue, mal cadrée, noire ou qui saccade
+- La source « Lien » doit être en **1080 × 1920** et **Ajuster à l'écran**. La fenêtre affiche
+  `🖥 Écran connecté : 1080×1920 … image nette ✔` quand c'est bon.
+- `⚠ L'écran du live saccade` : ferme les programmes lourds ; LIVE Studio → encodeur matériel. La page baisse d'elle-
+  même les effets (neige, confettis) si elle n'arrive pas à suivre.
+- `3D indisponible : décor fixe` : la carte graphique refuse la 3D dans LIVE Studio. Le live continue avec une image
+  fixe du même village et des véhicules en 2D (jamais d'écran noir). Mets à jour le pilote de la carte graphique.
+
+## Le lien https Cloudflare
+- Le lien est dans la fenêtre « Poste-Frontiere - lien https », dans `lien_live.txt`, et déjà copié (Ctrl+V).
+- Il change à chaque lancement : recolle-le dans LIVE Studio. « Accès refusé » = la fin `?k=…` manque.
+- En cas de souci : l'adresse locale `http://localtest.me:8765` marche toujours sur le PC du live.
+
+## Le serveur s'est arrêté
+La fenêtre « Poste-Frontiere - serveur » le relance toute seule au bout de 5 s ; la page se reconnecte d'elle-même.
+Les compteurs (numéro de visiteur, villageois, refoulés) sont gardés dans `compteurs.json`. Pour tout arrêter :
+ferme cette fenêtre.
+
+## Règles TikTok (déjà respectées par le programme)
+Pas d'insulte, rien sur le physique, l'origine, la religion ou la politique ; pas de marque ; pas de promesse réelle.
+Les postes au village sont imaginaires. Les cadeaux TikTok n'achètent jamais un verdict, et l'écran n'en demande
+jamais. Garde quand même un œil sur le chat : le filtre ne voit pas tout.

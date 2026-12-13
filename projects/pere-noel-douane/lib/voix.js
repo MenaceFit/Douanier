@@ -47,6 +47,12 @@ class Voix {
     const a = o.id && this.attente.get(o.id); if (!a) return;
     this.attente.delete(o.id); a.fin(o.ok ? { ok: true, url: `/voix_live/${o.id}.wav`, duree: o.duree, calcul: o.calcul } : { ok: false });
   }
+  // au démarrage, la voix met 1 à 3 s à charger : on l'attend (au plus ms) plutôt que d'envoyer le 1er visiteur sans voix
+  attendrePret(ms = 8000) {
+    if (this.pret || this.abandon || !this.proc) return Promise.resolve(this.pret);
+    const fin = Date.now() + ms;
+    return new Promise(ok => { const t = setInterval(() => { if (this.pret || this.abandon || !this.proc || Date.now() > fin) { clearInterval(t); ok(this.pret); } }, 100); });
+  }
   // texte -> {ok, url, duree} ; ne lève jamais d'erreur (ok:false = afficher le texte sans voix)
   dire(texte, delaiMs = 6000, locuteur = 'pierre') {
     if (!this.proc || !this.pret || !texte) return Promise.resolve({ ok: false });

@@ -124,7 +124,7 @@ export class Scene3D {
   preparerVehicule(type, teinte = 0, variante = 0) {
     for (const v of Object.values(this.vehicules)) v.racine.visible = false;
     this.viderCharbon();
-    const v = this.vehicules[type] || this.vehicules.voiturette; this.vehicule = v;
+    const v = this.vehicules[type] || this.vehicules.voiturette; this.vehicule = v; v.gen = (v.gen || 0) + 1;   // une sortie encore en cours ne touche plus ce véhicule
     const col = (nom, c) => (v.mats[nom] || []).forEach((m) => m.color.set(c));
     col('carrosserie', TEINTES[teinte % 6]); col('pull', PULLS[(variante + teinte) % 6]); col('peau_visiteur', PEAUX[(variante >> 2) % 4]);
     col('bonnet', BONNETS[(teinte + variante) % 6]); col('echarpe', BONNETS[(teinte + variante + 3) % 6]);
@@ -145,26 +145,28 @@ export class Scene3D {
   }
   async sortieAdmis(ms = 1000) {
     const v = this.vehicule; if (!v) return;
-    const { A, S } = this.route, dir = S.clone().sub(A); let avant = A.clone();
+    const { A, S } = this.route, dir = S.clone().sub(A), g = v.gen; let avant = A.clone();
     const bras = v.bras, r0 = v.brasRepos;
-    this.animer(500, (p) => { if (bras && r0) { bras.rotation.z = r0.z + 2.5 * p + Math.sin(p * 18) * 0.15 * p; } if (v.tete) v.tete.rotation.z = Math.sin(p * 12) * 0.12; }, E.outCubic);
-    await this.animer(ms, (p) => { const pos = A.clone().lerp(S, p); this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, dir); }, E.inCubic);
-    v.racine.visible = false; this.viderCharbon();
+    this.animer(500, (p) => { if (v.gen !== g) return; if (bras && r0) { bras.rotation.z = r0.z + 2.5 * p + Math.sin(p * 18) * 0.15 * p; } if (v.tete) v.tete.rotation.z = Math.sin(p * 12) * 0.12; }, E.outCubic);
+    await this.animer(ms, (p) => { if (v.gen !== g) return; const pos = A.clone().lerp(S, p); this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, dir); }, E.inCubic);
+    if (v.gen === g) { v.racine.visible = false; this.viderCharbon(); }
   }
   async demiTour(msTour = 600, msDepart = 700) {
     const v = this.vehicule; if (!v) return;
-    const { A, D, RR } = this.route, h = A.clone().sub(D).setY(0).normalize(), l = new THREE.Vector3(h.z, 0, -h.x), r = 1.05, C = A.clone().addScaledVector(l, -r);
-    if (v.tete) this.animer(900, (p) => { v.tete.rotation.y = Math.sin(p * Math.PI * 4) * 0.35 * (1 - p); });
+    const { A, D, RR } = this.route, h = A.clone().sub(D).setY(0).normalize(), l = new THREE.Vector3(h.z, 0, -h.x), r = 1.05, C = A.clone().addScaledVector(l, -r), g = v.gen;
+    if (v.tete) this.animer(900, (p) => { if (v.gen === g) v.tete.rotation.y = Math.sin(p * Math.PI * 4) * 0.35 * (1 - p); });
     let avant = A.clone();
     await this.animer(msTour, (p) => {
+      if (v.gen !== g) return;
       const th = p * Math.PI, pos = C.clone().addScaledVector(l, r * Math.cos(th)).addScaledVector(h, r * Math.sin(th) * 0.55);
       const d = l.clone().multiplyScalar(-Math.sin(th)).addScaledVector(h, Math.cos(th) * 0.55);
       this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, d);
     }, E.inOutSine);
     const P0 = v.racine.position.clone(), P1 = RR.clone().addScaledVector(l, -2 * r), dir = P1.clone().sub(P0);
+    if (v.gen !== g) return;
     this.surDepart && this.surDepart();
-    await this.animer(msDepart, (p) => { const pos = P0.clone().lerp(P1, p); this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, dir); }, E.inCubic);
-    v.racine.visible = false; this.viderCharbon();
+    await this.animer(msDepart, (p) => { if (v.gen !== g) return; const pos = P0.clone().lerp(P1, p); this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, dir); }, E.inCubic);
+    if (v.gen === g) { v.racine.visible = false; this.viderCharbon(); }
   }
   cacherVehicule() { for (const v of Object.values(this.vehicules)) v.racine.visible = false; this.viderCharbon(); }
 

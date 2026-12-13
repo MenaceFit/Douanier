@@ -4,12 +4,12 @@
 #   {"id": "v12", "texte": "Ho ho ho ! Entre !", "locuteur": "pierre"}
 # et écrit le fichier voix_live/v12.wav, puis répond sur la sortie standard {"id": "v12", "ok": true, "duree": 2.31}.
 # Test seul :  python voix_douane.py --test "Ho ho ho, bonsoir !"
-import json, os, sys, time, wave, re
+import array, json, os, sys, time, wave, re
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 MODELE = os.path.join(ICI, 'voix', 'fr_FR-upmc-medium.onnx')
 SORTIE = os.path.join(ICI, 'voix_live')
-LOCUTEURS = {'jessica': (0, 0.95), 'pierre': (1, 1.06)}   # (speaker_id, length_scale : > 1 = plus lent et posé)
+LOCUTEURS = {'jessica': (0, 0.95), 'pierre': (1, 0.97)}   # (speaker_id, length_scale : > 1 = plus lent et posé)
 
 
 def charger():
@@ -29,11 +29,35 @@ def prononcable(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+def rogner(fichier, marge=0.04, seuil=330):
+    # coupe le silence du début et de la fin (garde 40 ms) : le cycle du visiteur suit la durée de la voix
+    with wave.open(fichier, 'rb') as w:
+        p, sr, n = w.getparams(), w.getframerate(), w.getnframes()
+        if p.sampwidth != 2 or p.nchannels != 1 or n == 0:
+            return n / sr if sr else 0
+        brut = w.readframes(n)
+    x = array.array('h', brut)
+    if sys.byteorder == 'big':
+        x.byteswap()
+    bloc = max(1, sr // 100)
+    fort = [i for i in range(0, len(x), bloc) if max(abs(v) for v in x[i:i + bloc]) > seuil]
+    if not fort:
+        return n / sr
+    a = max(0, fort[0] - int(marge * sr)); b = min(len(x), fort[-1] + bloc + int(marge * sr))
+    with wave.open(fichier, 'wb') as w:
+        w.setparams(p)
+        w.writeframes(brut[2 * a:2 * b])
+    return (b - a) / sr
+
+
 def dire(voix, conf, texte, fichier):
     with wave.open(fichier, 'wb') as w:
         voix.synthesize_wav(prononcable(texte) or 'Hmm.', w, syn_config=conf)
-    with wave.open(fichier, 'rb') as w:
-        return w.getnframes() / w.getframerate()
+    try:
+        return rogner(fichier)
+    except Exception:
+        with wave.open(fichier, 'rb') as w:
+            return w.getnframes() / w.getframerate()
 
 
 def main():

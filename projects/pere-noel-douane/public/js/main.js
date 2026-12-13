@@ -12,8 +12,8 @@ const CAPTURE = Q.get('capture');
 const $ = (s) => document.querySelector(s);
 const stage = $('#scene-ui'), vue = $('#vue'), fxAvant = $('#fx-avant');
 const etat = window.__etat = { phase: 'chargement', jid: null, cycles: { admis: 0, refoule: 0 }, webgl: null, gpu: '', fps: 0, erreurs: [], pret: false, parle: 0 };
-let ws = null, scene = null, sons = null, boot = null, cycle = null, fileTotal = 0, numero = 0, nuitFin = 0, qualite = Q.get('qualite') === 'basse' ? 0.5 : 1;
-const envoyer = (o) => { try { ws && ws.readyState === 1 && ws.send(JSON.stringify(o)); } catch {} };
+let aide3114 = null, ws = null, scene = null, sons = null, boot = null, cycle = null, fileTotal = 0, numero = 0, nuitFin = 0, qualite = Q.get('qualite') === 'basse' ? 0.5 : 1;
+const envoyer = (o) => { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } } catch {} return false; };
 
 addEventListener('error', (e) => { etat.erreurs.push(String(e.message)); envoyer({ type: 'erreur', texte: `${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})` }); });
 addEventListener('unhandledrejection', (e) => { etat.erreurs.push(String(e.reason && e.reason.message || e.reason)); envoyer({ type: 'erreur', texte: 'promesse : ' + String(e.reason && e.reason.stack || e.reason).slice(0, 280) }); });
@@ -42,12 +42,15 @@ class Secours2D {
     Object.assign(this.v.style, { left: (gx + (S.x - 440) * k) + 'px', top: (gy + (S.y - 1180) * k) + 'px', width: (S.w * k) + 'px', opacity: alpha, transform: `scaleX(${this.flip})` });
     this.v.hidden = !this.visible;
   }
-  async arrivee() { this.visible = true; this.flip = 1; await tween(1000, (p) => this.poser(16.5 / lerpN(86, 16.5, p)), E.outCubic); }
-  async sortieAdmis() { await tween(1000, (p) => this.poser(16.5 / lerpN(16.5, 7.06, p), 0, 1 - Math.max(0, p - 0.8) * 5), E.inCubic); this.visible = false; this.v.hidden = true; }
+  // gen : une sortie encore en cours ne touche plus le sprite dès que le visiteur suivant arrive
+  async arrivee() { const g = this.gen = (this.gen || 0) + 1; this.visible = true; this.flip = 1; await tween(1000, (p) => g === this.gen && this.poser(16.5 / lerpN(86, 16.5, p)), E.outCubic); }
+  async sortieAdmis() { const g = this.gen; await tween(1000, (p) => g === this.gen && this.poser(16.5 / lerpN(16.5, 7.06, p), 0, 1 - Math.max(0, p - 0.8) * 5), E.inCubic); if (g === this.gen) { this.visible = false; this.v.hidden = true; } }
   async demiTour() {
-    await tween(600, (p) => { this.flip = p < 0.5 ? 1 - p * 4 : -1; if (Math.abs(this.flip) < 0.15) this.flip = 0.15 * Math.sign(this.flip || -1); this.poser(1, -260 * p); }, E.inOutSine);
+    const g = this.gen;
+    await tween(600, (p) => { if (g !== this.gen) return; this.flip = p < 0.5 ? 1 - p * 4 : -1; if (Math.abs(this.flip) < 0.15) this.flip = 0.15 * Math.sign(this.flip || -1); this.poser(1, -260 * p); }, E.inOutSine);
+    if (g !== this.gen) return;
     this.surDepart && this.surDepart();
-    await tween(700, (p) => this.poser(16.5 / lerpN(16.5, 56, p), -260, 1 - p * 0.8), E.inCubic); this.visible = false; this.v.hidden = true;
+    await tween(700, (p) => g === this.gen && this.poser(16.5 / lerpN(16.5, 56, p), -260, 1 - p * 0.8), E.inCubic); if (g === this.gen) { this.visible = false; this.v.hidden = true; }
   }
   cacherVehicule() { this.visible = false; this.v.hidden = true; }
   barriere(levee, ms) { this.b.classList.toggle('levee', levee); return attendre(ms); }
@@ -122,6 +125,7 @@ function traiter(m) {
     case 'passer': if (cycle && cycle.jid === m.jid) annuler(cycle); break;
     case 'etat_pause': $('#pause').hidden = !m.pause; break;
     case 'radio': sons && sons.regler(m.radio); break;
+    case 'musique_bascule': sons && sons.basculerMusique(); break;
   }
 }
 
@@ -182,7 +186,7 @@ async function visiteur(m) {
   await attendre(60); if (!ok()) return;
   const poste = $('#poste'); poste.textContent = m.poste; poste.classList.remove('attente'); UI.ajuster(poste, 34, 22); poste.classList.remove('revele'); void poste.offsetWidth; poste.classList.add('revele');
   UI.sousTitreReplique(m.replique, m.chute, m.verdict);
-  if (m.grave) { $('#aide-3114').hidden = false; annulerApres(c.aide); }
+  if (m.grave) { $('#aide-3114').hidden = false; annulerApres(aide3114); }
   const v2 = await delai(pV2, 250); if (!ok()) return;
   const d2 = v2 ? v2.duration * 1000 * VITESSE : estimer(m.replique + ' ' + m.chute);
   sons.jouerVoix(v2);
@@ -190,7 +194,8 @@ async function visiteur(m) {
 
   // T1 + 0,35 s : TCHAC
   etat.phase = 'tampon'; frapperTampon(m.verdict); sons.tchac();
-  await attendre(Math.max(2000, d2 + 300) - 350); if (!ok()) return;
+  // T2 : la barrière part sur la chute (« Passe ! », « Demi-tour ! ») : le cycle garde son rythme d'environ 7 à 8 s
+  await attendre(Math.max(2000, d2 - dureeChute(d2, m.replique, m.chute)) - 350); if (!ok()) return;
 
   // T2 : verdict
   etat.phase = 'verdict';
@@ -207,18 +212,22 @@ async function visiteur(m) {
     await attendre(200); if (!ok()) return;
     cacherPastille(); scene.demiTour(600, 700);
     UI.compteur('refoules', m.compteurs.refoules, true);
-    await attendre(1200); if (!ok()) return;
+    await attendre(1300); if (!ok()) return;
   }
-  // T2 + 1,4 s : tout s'en va, la barrière redescend
+  // T2 + 1,4 s : tout s'en va, la barrière redescend ; le visiteur suivant démarre déjà son arrivée (1,2 s)
   etat.phase = 'sortie'; sortieCarte();
   if (m.verdict === 'admis') scene.barriere(false, 400);
-  if (m.grave) c.aide = apres(6000, () => { $('#aide-3114').hidden = true; });
-  await attendre(220 + 700); if (!ok()) return;
+  if (m.grave) aide3114 = apres(6000, () => { $('#aide-3114').hidden = true; });
   scene.occupe = false; cycle = null; etat.phase = 'attente'; etat.jid = null; etat.cycles[m.verdict === 'admis' ? 'admis' : 'refoule']++;
   envoyer({ type: 'fini', jid: m.jid });
   apres(1500, () => { if (!cycle && !fileTotal) fantome(true); });
 }
 
+// durée de la chute à la fin de la voix 2 (part des lettres + la pause entre les deux phrases)
+function dureeChute(d2, replique, chute) {
+  const n = (t) => (String(t || '').match(/[\p{L}\p{N}]/gu) || []).length, a = n(replique), b = n(chute);
+  return a + b ? 150 + Math.max(0, d2 - 150) * b / (a + b) : 0;
+}
 function remplirCarte(m) {
   UI.rouleau($('#numero'), Math.max(0, m.num - 1));
   const ps = $('#pseudo'); ps.textContent = '@' + m.pseudo; UI.ajuster(ps, 50, 28);
@@ -317,7 +326,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return; const k = e.key.toLowerCase();
   if (k === ' ') { envoyer({ type: 'regie', action: 'pause' }); e.preventDefault(); }
   else if (k === 'n') envoyer({ type: 'regie', action: 'suivant' });
-  else if (k === 'm') { if (sons) sons.basculerMusique(); envoyer({ type: 'regie', action: 'musique' }); }
+  else if (k === 'm') { if (!envoyer({ type: 'regie', action: 'musique' }) && sons) sons.basculerMusique(); }   // le serveur renvoie « musique_bascule » à tous les écrans
   else if (k === 'd') envoyer({ type: 'regie', action: 'demo' });
 });
 

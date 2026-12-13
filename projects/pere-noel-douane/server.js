@@ -102,7 +102,7 @@ function creerServeur(options = {}) {
     while (i + 8 <= b.length) { const id = b.toString('ascii', i, i + 4), n = b.readUInt32LE(i + 4); if (id === 'data') return Math.min(n, b.length - i - 8) / (br || sr * 2); i += 8 + n + (n & 1); } } catch {} return 0; };
   const cacheFixe = new Map();
   async function direFixe(texte, locuteur = 'pierre') {   // phrases fixes : synthétisées une fois, gardées sur le disque
-    if (!REG.voix) return null; const h = 'f' + crypto.createHash('sha1').update(locuteur + '|' + texte).digest('hex').slice(0, 12);
+    if (!REG.voix) return null; const h = 'f' + crypto.createHash('sha1').update('v2|' + locuteur + '|' + texte).digest('hex').slice(0, 12);
     if (cacheFixe.has(h)) return cacheFixe.get(h);
     const f = path.join(VOIX_DIR, h + '.wav');
     if (fs.existsSync(f)) { const d = dureeWav(f); if (d > 0.2) { const v = { url: `/voix_live/${h}.wav`, duree: +d.toFixed(2) }; cacheFixe.set(h, v); return v; } }
@@ -110,7 +110,8 @@ function creerServeur(options = {}) {
     try { fs.renameSync(path.join(VOIX_DIR, path.basename(r.url)), f); } catch { return { url: r.url, duree: r.duree }; }
     const v = { url: `/voix_live/${h}.wav`, duree: r.duree }; cacheFixe.set(h, v); return v;
   }
-  const direVar = async (texte, locuteur, ms = 5000) => { if (!REG.voix || !texte || !lettres(texte)) return null; const r = await voix.dire(texte, ms, locuteur); return r.ok ? { url: r.url, duree: r.duree } : null; };
+  const direVar = async (texte, locuteur, ms = 5000) => { if (!REG.voix || !texte || !lettres(texte)) return null; if (voix.attendrePret) await voix.attendrePret(8000);
+    const r = await voix.dire(texte, ms, locuteur); return r.ok ? { url: r.url, duree: r.duree } : null; };
 
   // ---------- état du poste
   const graine = o.graine ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -167,7 +168,7 @@ function creerServeur(options = {}) {
   }
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
-    if (!keyOk(req, u)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Accès refusé : ouvre le lien complet affiché par la fenêtre « Poste-Frontière - lien https » (avec ?k=…).'); }
+    if (!keyOk(req, u)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Accès refusé : ouvre le lien complet affiché par la fenêtre « Poste-Frontiere - lien https » (avec ?k=…).'); }
     if (fromInternet(req) && u.searchParams.get('k') === pageKey()) res.setHeader('Set-Cookie', 'pk=' + pageKey() + '; Path=/; Secure; SameSite=None');
     if (u.pathname === '/save' && req.method === 'POST' && !fromInternet(req)) {   // enregistrement de test (vidéo de démo)
       const out = path.join(o.donnees, 'enregistrements'); fs.mkdirSync(out, { recursive: true });
@@ -362,7 +363,7 @@ function creerServeur(options = {}) {
     if (action === 'pause') { pause = !pause; log(pause ? '[RÉGIE] ⏸ pause : la barrière attend' : '[RÉGIE] ▶ reprise'); send({ type: 'etat_pause', pause }); boucle(); }
     else if (action === 'suivant') { if (courant) { log('[RÉGIE] ⏭ visiteur suivant'); send({ type: 'passer', jid: courant.jid }); courant = null; } boucle(); }
     else if (action === 'demo') { if (demoArret) { demoArret(); demoArret = null; log('[RÉGIE] démo arrêtée'); } else { demoArret = lancerDemo(); log('[RÉGIE] démo lancée'); } }
-    else if (action === 'musique') log('[RÉGIE] musique : bouton M');
+    else if (action === 'musique') { log('[RÉGIE] musique : coupée ou remise sur l\'écran'); send({ type: 'musique_bascule' }); }
   }
 
   // ---------- contrôle de l'écran capturé (taille, fluidité)

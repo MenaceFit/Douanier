@@ -11,7 +11,8 @@ function creerMusique({ dossier, send, log = console.log }) {
     const ancien = fs.existsSync(RADIO_TXT) ? fs.readFileSync(RADIO_TXT, 'utf8') : null;
     if (ancien === null || /youtu/i.test(ancien)) {
       const vol = ancien && ancien.match(/^\s*volume\s*[=:]\s*(\d+)/im), non = ancien && /^\s*(non|off|aucune?|coup[ée]e?)\s*$/im.test(ancien);
-      fs.writeFileSync(RADIO_TXT, ['# Musique du live : les morceaux du dossier « musique » (MP3), en aléatoire et en boucle. Son seul : pas de clip à l\'écran.',
+      fs.writeFileSync(RADIO_TXT, ['# Musique du live : la musique originale du poste (créée pour ce live, libre de droits) ; si le dossier « musique » contient tes MP3,',
+        '# ce sont eux qui passent, en aléatoire et en boucle. Son seul : pas de clip à l\'écran.',
         '# Volume de 0 à 100. « titres=non » cache le nom du morceau à l\'écran. Écris « non » sur une ligne pour couper la musique.',
         '# Pris en compte en quelques secondes, sans relancer le live.', ...(non ? ['non'] : []), 'volume=' + (vol ? vol[1] : 35), 'titres=oui', ''].join('\r\n'));
     }

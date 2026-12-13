@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Régie · Poste-Frontière du Père Noël</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Nunito'; src: url('/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 600 18px/1.4 Nunito, system-ui, sans-serif; background: #141626; color: #eef0f8;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: .02em; }
+  #etat { font-size: 15px; color: #9d9ea9; min-height: 1.4em; text-align: center; }
+  #etat.ok { color: #7fd08a; }
+  .grille { display: grid; grid-template-columns: repeat(2, minmax(140px, 200px)); gap: 14px; }
+  button { font: inherit; font-weight: 900; font-size: 20px; color: #fff; border: 0; border-radius: 18px; padding: 22px 12px;
+    background: #4d2dc6; box-shadow: 0 4px 0 #2f1a85; cursor: pointer; transition: transform .12s ease-out, box-shadow .12s ease-out; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f1a85; }
+  button:disabled { opacity: .4; cursor: default; }
+  #pause { background: #d62d30; box-shadow: 0 4px 0 #8e1d1f; }
+  #pause.reprise { background: #3fa34d; box-shadow: 0 4px 0 #276b31; }
+  small { color: #9d9ea9; font-weight: 600; font-size: 14px; text-align: center; max-width: 420px; }
+</style>
+</head>
+<body>
+  <h1>🎄 Régie du poste</h1>
+  <div id="etat">connexion…</div>
+  <div class="grille">
+    <button id="pause" data-action="pause">⏸ Pause</button>
+    <button data-action="suivant">⏭ Suivant</button>
+    <button data-action="musique">♪ Musique</button>
+    <button data-action="demo">🎲 Démo</button>
+  </div>
+  <small>Pause : la barrière attend. Suivant : le visiteur en cours repart. Musique : coupe ou remet la musique de l'écran.
+    Démo : faux visiteurs (marche / arrêt). Les mêmes touches existent dans la page : Espace, N, M, D.</small>
+<script>
+  const etat = document.getElementById('etat'), boutons = [...document.querySelectorAll('button')], pause = document.getElementById('pause');
+  let ws = null;
+  function connecter() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/' + location.search);
+    ws.onopen = () => { etat.textContent = 'connecté au serveur ✔'; etat.className = 'ok'; boutons.forEach(b => b.disabled = false); };
+    ws.onclose = () => { etat.textContent = 'serveur injoignable : nouvel essai…'; etat.className = ''; boutons.forEach(b => b.disabled = true); setTimeout(connecter, 1500); };
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      const p = m.type === 'etat_pause' ? m.pause : m.type === 'etat' ? m.pause : undefined;
+      if (p !== undefined) { pause.textContent = p ? '▶ Reprise' : '⏸ Pause'; pause.classList.toggle('reprise', !!p); }
+    };
+  }
+  boutons.forEach(b => b.addEventListener('click', () => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'regie', action: b.dataset.action })); }));
+  boutons.forEach(b => b.disabled = true);
+  connecter();
+</script>
+</body>
+</html>

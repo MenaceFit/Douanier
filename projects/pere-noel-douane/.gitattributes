@@ -1,0 +1,2 @@
+# le lanceur Windows doit rester en ASCII + CRLF, octet pour octet
+*.bat -text

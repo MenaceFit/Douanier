@@ -1,0 +1,8 @@
+{
+  "_aide": "Mots-clés du chat qui déclenchent une animation (à changer chaque semaine si tu veux). « mot » : texte cherché sans accents ni majuscules. « effet » : danse, neige ou renne. « attente_s » : délai minimal entre deux déclenchements du même mot. Le commentaire entre aussi dans la file.",
+  "mots": [
+    { "mot": "ho ho ho", "effet": "danse", "attente_s": 30 },
+    { "mot": "neige", "effet": "neige", "attente_s": 30 },
+    { "mot": "renne", "effet": "renne", "attente_s": 30 }
+  ]
+}

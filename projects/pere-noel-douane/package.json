@@ -1,0 +1,23 @@
+{
+  "name": "pere-noel-douane-live",
+  "version": "1.0.0",
+  "description": "Live TikTok : le Poste-Frontière du Pôle Nord. Chaque commentaire est une demande pour entrer au village du Père Noël, qui rend son verdict (ADMIS ou REFOULÉ) dans un village d'hiver 3D.",
+  "main": "server.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test",
+    "video": "node scripts/video_demo.js 55 ../../out/pere-noel-douane/demo_brut.mp4"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "three": "0.187.0",
+    "tiktok-live-connector": "2.6.0",
+    "ws": "8.23.2",
+    "zod": "4.6.7"
+  }
+}

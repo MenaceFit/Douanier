@@ -1,0 +1,20 @@
+# Réglages du Poste-Frontière du Père Noël. Pris en compte en quelques secondes, sans relancer le live.
+# Lignes « nom=valeur ». Les lignes qui commencent par # sont des explications.
+
+# Part des visiteurs REFOULÉS, en % (tirée au sort à l'arrivée ; un cadeau ne change jamais le verdict) :
+part_refus=40
+
+# Likes pour déclencher la NUIT MAGIQUE (aurores, feux d'artifice ; effet visuel seulement) :
+palier_likes=10000
+nuit_magique_secondes=20
+
+# Voix du lutin et du Père Noël (oui / non) :
+voix=oui
+
+# Répliques écrites par Claude : auto (si une clé est présente) / non (toujours le moteur local, gratuit) :
+ia=auto
+# Modèle Claude (ne pas changer sans raison) :
+modele=claude-opus-5-5
+
+# Minutes avant qu'une personne déjà passée à la barrière puisse redemander à entrer :
+nouvelle_demande_minutes=3

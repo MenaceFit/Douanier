@@ -1,0 +1,29 @@
+# installé par « Installer et lancer le live.bat » (npm)
+node_modules/
+# voix : modèle Piper téléchargé par scripts/installer_voix.js (77 Mo) et répliques synthétisées pendant le live
+voix/
+voix_live/
+# journaux, enregistrements, compteurs (numéro de visiteur, villageois, refoulés, journée)
+*.log
+enregistrements/
+compteurs.json
+jour.json
+demo_compteurs.json
+demo_jour.json
+*.json.tmp
+# réglages personnels et secrets (jamais dans le dépôt)
+cle_claude.txt
+cle_page.txt
+pseudo_tiktok.txt
+radio.txt
+radio_choix.txt
+# morceaux personnels du dossier musique (seul le mode d'emploi est dans le dépôt)
+musique/*
+!musique/LISEZ-MOI.txt
+# lien https Cloudflare (lien.js) : outil téléchargé, lien du moment, choix du lanceur
+cloudflared
+cloudflared.exe
+*.part
+lien_live.txt
+lien_choix.txt
+__pycache__/

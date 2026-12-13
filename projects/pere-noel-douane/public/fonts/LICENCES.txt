@@ -1,0 +1,5 @@
+Polices embarquées (sous-ensemble « latin », téléchargé depuis Google Fonts) — toutes sous licence SIL Open Font License 1.1
+(utilisation, y compris commerciale et en direct, autorisée ; texte de la licence : https://openfontlicense.org/open-font-license-official-text/).
+
+- LilitaOne.woff2     : Lilita One, © Juan Montoreano            https://fonts.google.com/specimen/Lilita+One
+- Nunito.woff2        : Nunito (variable, graisses 800 et 900), © The Nunito Project Authors   https://fonts.google.com/specimen/Nunito

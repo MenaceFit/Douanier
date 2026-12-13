@@ -1,0 +1,11 @@
+{
+  "_aide": "Effet de chaque cadeau TikTok. D'abord par nom exact du cadeau (par_nom), sinon par nombre de pièces (tranches, pièces = valeur x répétitions). Effets possibles : plus_1, plus_5, en_tete, avalanche, lutin_chef. Un cadeau ne change JAMAIS le verdict.",
+  "par_nom": {},
+  "tranches": [
+    { "min": 1, "max": 4, "effet": "plus_1" },
+    { "min": 5, "max": 29, "effet": "plus_5" },
+    { "min": 30, "max": 99, "effet": "en_tete" },
+    { "min": 100, "max": 999, "effet": "avalanche" },
+    { "min": 1000, "effet": "lutin_chef" }
+  ]
+}

@@ -1,0 +1,28 @@
+MUSIQUE DU LIVE — à lire une fois
+====================================
+
+1. Mets dans CE dossier les fichiers audio de tes morceaux (MP3 de préférence, aussi .m4a, .ogg, .wav, .flac).
+
+2. C'est tout. Pendant le live, la page joue les morceaux du dossier :
+   - en aléatoire, sans répétition, en boucle (quand tout est passé, on remélange) ;
+   - avec un fondu enchaîné de 3 s entre deux morceaux ;
+   - plus doucement quand le Père Noël parle ;
+   - SON SEUL : aucun clip, aucun lecteur à l'écran. Juste un petit bandeau « ♪ Artiste – Titre »
+     quelques secondes à chaque morceau (écris « titres=non » dans radio.txt pour l'enlever).
+   Tu peux ajouter ou retirer des fichiers pendant le live : c'est pris en compte en quelques secondes.
+
+3. Volume : radio.txt (à côté de server.js), ligne « volume=35 » (0 à 100). « non » sur une ligne = musique coupée.
+
+Le nom du morceau affiché vient des étiquettes du MP3 (artiste, titre) ou, à défaut, du nom du fichier :
+nomme tes fichiers « Artiste - Titre.mp3 » si les étiquettes sont vides.
+
+D'où viennent les fichiers ? De ta propre bibliothèque ou d'une boutique qui vend des MP3 téléchargeables
+(Apple iTunes Store, Amazon Music, Qobuz…). Les morceaux de Spotify, Deezer ou YouTube Music ne sont pas des
+fichiers utilisables (protégés). Le programme ne télécharge rien tout seul.
+
+Idée pour ce live : des musiques de Noël instrumentales et calmes (la voix du Père Noël doit rester claire).
+Les vieux chants traditionnels (Douce nuit, Vive le vent…) sont libres, mais pas forcément l'enregistrement
+que tu trouves : prends des versions dont tu as le droit (musique libre de droits, ou achetée).
+
+[!] Musique protégée par le droit d'auteur : TikTok peut couper le son du live ou le restreindre.
+    Si ça arrive, relance avec le choix « Pas de musique » (ou vide ce dossier).

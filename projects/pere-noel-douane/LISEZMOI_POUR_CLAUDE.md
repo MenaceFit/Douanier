@@ -118,6 +118,26 @@ prompt donnerait une vidéo saccadée. Méthode retenue, en deux passes :
    calculée, figée (animations CSS et WAAPI comprises), puis capturée par CDP ; les sons sont notés puis rendus
    hors ligne (`OfflineAudioContext`, mêmes synthèses et même chaîne de mixage) ; ffmpeg assemble à 30 i/s.
 
+## Voix ElevenLabs du Père Noël (en cours, 13/12/2026)
+L'utilisateur enregistre lui-même la voix du Père Noël avec ElevenLabs (Eleven v3, balises d'émotion en anglais
+entre crochets). Rien n'est dépensé par Claude.
+- `voix_elevenlabs/repliques.json` : source de vérité. 56 blocs, 275 phrases. Un bloc = un fichier `NN.mp3`
+  (`theme` × `verdict`). Chaque phrase : `id` (`NN-k`), `emotion`, `texte_elevenlabs` (avec balise),
+  `sous_titre` (sans balise), `replique` + `chute` (une des 4 chutes du verdict) pour les blocs ADMIS/REFOULÉ.
+- `voix_elevenlabs/REPLIQUES_A_ENREGISTRER.txt` : le même contenu, prêt à copier (CRLF pour le Bloc-notes).
+  Priorité 1 (blocs 01-16) : passe-partout, grave, attente, nuit magique, lutin en chef ; priorité 2 (17-56) :
+  un bloc ADMIS + un bloc REFOULÉ par thème.
+- Thèmes de la banque = thèmes de `lib/verdicts.js`, plus `salut` (bonjour, coucou, salut… aujourd'hui dans `voir`) :
+  à l'intégration, sortir ces mots de `voir` dans un thème `salut`.
+- Intégration prévue quand les fichiers arrivent : découper chaque `NN.mp3` en phrases (les N−1 plus longs
+  silences, contrôle des durées attendues ; en cas de doute, alignement par reconnaissance vocale locale),
+  `voix_elevenlabs/audio/NN-k.wav`, mesurer (durée, LUFS) ; le serveur choisit une phrase enregistrée du bon
+  thème et du bon verdict (sinon passe-partout), sans répéter les dernières ; sous-titre = `replique` + `chute` ;
+  attente et annonces depuis les blocs 11-15. Le lutin qui lit le commentaire reste en Piper. Quand des
+  enregistrements existent, la réplique de Claude ne peut pas être dite par cette voix : on garde la banque.
+- Blocs 11-12 : trois phrases annoncent les mots-clés actuels de `mots_cles.json` (neige, renne, ho ho ho) ; si
+  l'utilisateur change ces mots, ne plus tirer ces phrases.
+
 ## Limites connues
 - Pas de bouche synchronisée : le Père Noël respire, cligne, fait des gestes (tampon, pouce, non, danse, coucou).
 - Voix Piper correcte mais synthétique.

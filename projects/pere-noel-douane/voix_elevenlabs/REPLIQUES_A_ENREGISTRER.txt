@@ -1,0 +1,881 @@
+LE POSTE-FRONTIÈRE DU PÈRE NOËL — RÉPLIQUES DU PÈRE NOËL À ENREGISTRER (ElevenLabs)
+======================================================================================
+
+56 fichiers à générer, 275 phrases en tout.
+
+RÉGLAGES ELEVENLABS
+  • Modèle : « Eleven v3 ». Les balises entre crochets ([laughs], [sighs]…) ne marchent
+    qu'avec ce modèle : il les joue au lieu de les lire. Avec un autre modèle, il les lirait
+    à voix haute : il faudrait alors les effacer.
+  • Stabilité : « Natural » (ou « Creative » si tu veux plus d'émotion).
+  • Une seule et même voix pour tout le fichier : c'est la voix du Père Noël.
+
+COMMENT FAIRE
+  1. Pour chaque bloc : copie le texte entre « ▼ copier » et « ▲ fin », colle-le dans
+     ElevenLabs, génère, télécharge.
+  2. Renomme le fichier téléchargé avec le nom indiqué : 01.mp3, 02.mp3, … (ne copie PAS
+     ce nom dans ElevenLabs : il sert juste à savoir quel fichier est quel bloc).
+  3. Mets tous les fichiers dans un dossier, envoie-le-moi (un .zip suffit) : je découpe
+     chaque fichier phrase par phrase et je branche tout dans le live.
+  Si une phrase est ratée dans un bloc, régénère tout le bloc.
+
+COÛT
+  • Tout le fichier : environ 17 695 caractères (balises comprises).
+  • Priorité 1 seule (blocs 01 à 16) : environ 4 962 caractères. Elle suffit pour
+    que le Père Noël ait TOUJOURS une réponse, quel que soit le commentaire.
+  • Priorité 2 (blocs 17 à 56) : environ 12 733 caractères. Le Père Noël réagit au
+    mot repéré dans le commentaire (manger, neige, cadeau, école…).
+  Vérifie ton solde de crédits avant de te lancer.
+
+COMMENT LE LIVE S'EN SERT
+  • Le verdict (ADMIS ou REFOULÉ) est tiré au sort avant tout. Un cadeau TikTok ne le change
+    jamais. Ensuite le live cherche un mot connu dans le commentaire et prend une phrase du
+    bloc qui correspond au mot et au verdict. Pas de mot connu : il prend une phrase
+    passe-partout. Il ne répète jamais une phrase récente.
+  • Chaque phrase finit par le mot du verdict (Entre ! Bienvenue ! Passe ! File au chaud ! /
+    Dehors ! Demi-tour ! Au charbon ! Raté !), affiché en couleur sous la phrase.
+  • La voix du lutin qui lit le commentaire reste la voix locale : impossible d'enregistrer
+    à l'avance ce que les gens vont écrire.
+  • Les phrases « Écris « neige » / « renne » / « ho ho ho » » (bloc 11 et 12) annoncent les
+    mots-clés actuels de mots_cles.json. Si tu changes ces mots, ces phrases deviennent fausses :
+    dis-le-moi et je les retire du tirage.
+
+
+######################################################################################
+#  PRIORITÉ 1 — LE MINIMUM : LE PÈRE NOËL A TOUJOURS UNE RÉPONSE
+######################################################################################
+
+======================================================================================
+FICHIER 01.mp3   ·   Passe-partout · ADMIS (1/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[thoughtful] Hmm… Argument recevable. Entre !
+
+[chuckles] Le tampon est d'accord. Moi aussi, pour une fois. Passe !
+
+[sighs] Bon. Ça passe. Mais tu essuies tes bottes. Entre !
+
+[happy] Mes rennes ont voté oui. Bienvenue !
+
+[sarcastic] Le règlement ne dit pas non. Il ne dit pas oui non plus. Passe !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 02.mp3   ·   Passe-partout · ADMIS (2/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[laughs] Bonne réponse. Par hasard, mais bonne réponse. Entre !
+
+[warmly] Ça sent bon le chocolat chaud par ici. File au chaud !
+
+[chuckles] Je note ça dans mon grand cahier. À la bonne page. Bienvenue !
+
+[excited] Les lutins applaudissent. Moi aussi. Entre !
+
+[mischievously] J'avais dit non. J'ai changé d'avis. Ne le répète pas. Passe !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 03.mp3   ·   Passe-partout · ADMIS (3/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[thoughtful] J'ai consulté ma barbe. Elle dit oui. Entre !
+
+[sighs] Je suis trop gentil. C'est mon gros défaut. Bienvenue !
+
+[laughs] Ho ho ho ! Allez, une fois n'est pas coutume. File au chaud !
+
+[curious] Intéressant… Très intéressant… Oui. Passe !
+
+[happy] Le village manquait justement de quelqu'un comme toi. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 04.mp3   ·   Passe-partout · ADMIS (4/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[whispers] Le chef des lutins n'est pas là. Vite, avant qu'il revienne. Passe !
+
+[chuckles] Ta raison est bizarre. J'adore les raisons bizarres. Bienvenue !
+
+[excited] Dossier complet, bottes propres, sourire validé. Entre !
+
+[sarcastic] J'ai lu pire. Beaucoup pire. Ce matin. File au chaud !
+
+[warmly] Allez, viens te réchauffer près du feu. Bienvenue !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 05.mp3   ·   Passe-partout · REFOULÉ (1/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[sighs] Pas convaincu. Pas du tout. Demi-tour !
+
+[chuckles] Même mon renne rigole. Dehors !
+
+[sarcastic] Le règlement dit non. C'est moi qui l'ai écrit, d'ailleurs. Raté !
+
+[annoyed] Revois ta copie. Et ton bonnet. Demi-tour !
+
+[sarcastic] Ce n'est pas moi, c'est le tampon. Il est de mauvaise humeur. Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 06.mp3   ·   Passe-partout · REFOULÉ (2/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[thoughtful] J'ai réfléchi très fort… Non. Dehors !
+
+[chuckles] Mes lutins ont froncé les sourcils. Tous en même temps. Raté !
+
+[sighs] Reviens avec une meilleure excuse. Et des moufles. Demi-tour !
+
+[sarcastic] Pas aujourd'hui. Ni demain. On en reparle l'an prochain. Dehors !
+
+[annoyed] Formulaire incomplet. Il manque la case « gentil ». Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 07.mp3   ·   Passe-partout · REFOULÉ (3/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[sarcastic] J'ai déjà entendu mieux. Ce matin. Deux fois. Raté !
+
+[chuckles] Le village est complet. Pour toi, en tout cas. Demi-tour !
+
+[mischievously] Tu vois ce tampon ? Il est rouge. Dommage. Dehors !
+
+[sighs] Ma barbe dit non. Je ne contredis jamais ma barbe. Demi-tour !
+
+[sarcastic] C'est un non. Un gros non. Un non avec des paillettes. Raté !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 08.mp3   ·   Passe-partout · REFOULÉ (4/4)
+Quand : n'importe quel commentaire
+▼ copier ----------------------------------------------------------------------
+[thoughtful] Hmm… Non. Le « hmm », c'était pour le suspense. Au charbon !
+
+[chuckles] Essaie encore. Mes lutins prennent les paris. Demi-tour !
+
+[annoyed] La barrière est fatiguée. Elle ne se lève pas pour ça. Dehors !
+
+[sarcastic] Excellent argument. Pour un autre village. Raté !
+
+[laughs] Ho ho ho… non. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 09.mp3   ·   Sujet grave (douceur, toujours ADMIS) (1/2)
+Quand : suicide, violence, harcèlement, détresse
+▼ copier ----------------------------------------------------------------------
+[softly] Viens au chaud. Ici, tu comptes pour nous. Bienvenue !
+
+[warmly] Je t'ouvre grand. Prends bien soin de toi, d'accord ? Entre !
+
+[softly] Il y a une place pour toi près du feu. Toujours. Bienvenue !
+
+[gently] Tu as bien fait d'écrire. Viens, on est là. Entre !
+
+[softly] Si c'est trop lourd, appelle le 31 14. Jour et nuit. Bienvenue !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 10.mp3   ·   Sujet grave (douceur, toujours ADMIS) (2/2)
+Quand : suicide, violence, harcèlement, détresse
+▼ copier ----------------------------------------------------------------------
+[warmly] Tu n'as rien à prouver ici. Viens te poser. Bienvenue !
+
+[softly] Parle à quelqu'un de confiance. Le 31 14 répond à toute heure. Entre !
+
+[gently] La barrière est ouverte pour toi, et elle le restera. Bienvenue !
+
+[warmly] Ce soir, tu as la meilleure place du village. Entre !
+
+[softly] Respire. On est avec toi. Bienvenue !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 11.mp3   ·   File vide : le Père Noël appelle les spectateurs (1/2)
+Quand : toutes les 20 s quand personne n'attend
+▼ copier ----------------------------------------------------------------------
+[excited] Le poste est ouvert ! Écris en commentaire pourquoi tu veux entrer au village.
+
+[sighs] Personne à la barrière ? Je vais compter les flocons, alors. Un. Deux. Trop.
+
+[chuckles] Écris pourquoi tu viens. Je lis tout. Je refuse beaucoup, mais je lis tout.
+
+[whispers] Mes lutins s'ennuient. Un visiteur, vite, en commentaire !
+
+[happy] La barrière est fraîchement repeinte. Qui veut la voir se lever ?
+
+[mischievously] Écris « neige » dans le chat, et regarde le ciel.
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 12.mp3   ·   File vide : le Père Noël appelle les spectateurs (2/2)
+Quand : toutes les 20 s quand personne n'attend
+▼ copier ----------------------------------------------------------------------
+[laughs] Ho ho ho ! Le tampon est encré, le café est chaud. J'attends.
+
+[sarcastic] Une bonne raison, tu entres. Une mauvaise… peut-être aussi. C'est moi qui vois.
+
+[excited] Écris « renne » si tu veux voir passer un de mes rennes.
+
+[warmly] Le village est tout près. Il suffit d'une raison, en commentaire.
+
+[chuckles] Écris « ho ho ho », et tu verras ce que je sais faire.
+
+[thoughtful] Je me demande qui sera le prochain visiteur… Toi, peut-être ?
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 13.mp3   ·   Annonce : NUIT MAGIQUE (palier de likes)
+Quand : palier de likes atteint
+▼ copier ----------------------------------------------------------------------
+[excited] Ho ho ho ! Nuit magique au village !
+
+[laughs] Regardez le ciel ! C'est la nuit magique !
+
+[happy] Les aurores sont de sortie. Nuit magique pour tout le monde !
+
+[excited] Merci pour tous ces cœurs ! Nuit magique au village !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 14.mp3   ·   Annonce : NOUVEAU LUTIN EN CHEF (le pseudo s'affiche à l'écran)
+Quand : gros cadeau « Lutin en chef »
+▼ copier ----------------------------------------------------------------------
+[excited] Ho ho ho ! Nouveau lutin en chef !
+
+[clears throat] Silence, tout le monde. Nous avons un nouveau lutin en chef !
+
+[happy] Un nouveau lutin en chef ! Donnez-lui son bonnet !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 15.mp3   ·   Le Père Noël cite son Lutin en chef · ADMIS
+Quand : de temps en temps, quand il y a un Lutin en chef
+▼ copier ----------------------------------------------------------------------
+[chuckles] Mon lutin en chef est d'accord. Alors moi aussi. Entre !
+
+[whispers] Mon lutin en chef me souffle que tu es sympa. Passe !
+
+[happy] Mon lutin en chef a levé le pouce. Bienvenue !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 16.mp3   ·   Le Père Noël cite son Lutin en chef · REFOULÉ
+Quand : de temps en temps, quand il y a un Lutin en chef
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Mon lutin en chef dit non. Je ne discute pas avec mon lutin en chef. Au charbon !
+
+[chuckles] Mon lutin en chef a froncé les sourcils. Demi-tour !
+
+[sighs] Mon lutin en chef a voté contre. Je m'incline. Dehors !
+▲ fin ------------------------------------------------------------------------
+
+######################################################################################
+#  PRIORITÉ 2 — RÉPONSES AU MOT REPÉRÉ DANS LE COMMENTAIRE
+######################################################################################
+
+======================================================================================
+FICHIER 17.mp3   ·   Pas de raison · ADMIS
+Quand : pas de raison, je sais pas, pour rien, comme ça, rien
+▼ copier ----------------------------------------------------------------------
+[sighs] Pas de raison ? Bon, au moins c'est honnête. Entre !
+
+[chuckles] Aucune raison ? C'est exactement la mienne pour ouvrir. Passe !
+
+[thoughtful] Rien du tout ? J'adore le minimalisme. Bienvenue !
+
+[sarcastic] Tu viens pour rien ? Parfait, on a plein de rien ici. Entre !
+
+[laughs] Sans raison ? Comme mes lutins le lundi. File au chaud !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 18.mp3   ·   Pas de raison · REFOULÉ
+Quand : pas de raison, je sais pas, pour rien, comme ça, rien
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Pas de raison ? Pas de cheminée. Demi-tour !
+
+[sighs] Rien ? J'ai relu deux fois. C'est encore pire. Dehors !
+
+[annoyed] Tu ne sais pas ? Moi, je sais : c'est non. Raté !
+
+[chuckles] Tu viens pour rien ? Alors tu repars pour rien. Demi-tour !
+
+[sarcastic] Même mon renne a une meilleure excuse. Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 19.mp3   ·   Ego (le meilleur, le boss, le roi…) · ADMIS
+Quand : le meilleur, la meilleure, boss, roi, reine, goat, bg, légende
+▼ copier ----------------------------------------------------------------------
+[laughs] Le top du top ? Ça tombe bien, il me manquait un pelleteur. Entre !
+
+[sarcastic] Une légende à ma barrière ? Mes lutins vont s'évanouir. Passe !
+
+[chuckles] Tant de modestie… Ça mérite un chocolat chaud. Bienvenue !
+
+[mischievously] Le boss ? Parfait, tu feras la vaisselle des boss. Entre !
+
+[excited] Une star ! Vite, le tapis rouge. Enfin, blanc. File au chaud !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 20.mp3   ·   Ego (le meilleur, le boss, le roi…) · REFOULÉ
+Quand : le meilleur, la meilleure, boss, roi, reine, goat, bg, légende
+▼ copier ----------------------------------------------------------------------
+[chuckles] Le meilleur, ici, c'est moi. J'ai la barbe. Dehors !
+
+[sarcastic] Ici, il n'y a qu'une seule star : le sapin. Demi-tour !
+
+[sighs] Trop fort ? Alors pousse la barrière tout seul. Raté !
+
+[laughs] Ton ego ne passe pas sous la barrière. Demi-tour !
+
+[sarcastic] Une légende ? Mon tampon ne lit pas les légendes. Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 21.mp3   ·   Le Père Noël, les lutins, le traîneau… · ADMIS
+Quand : père noël, lutin, traîneau, hotte, cheminée, mère noël, elfe
+▼ copier ----------------------------------------------------------------------
+[excited] Tu parles de moi ? J'adore qu'on parle de moi. Entre !
+
+[chuckles] Les lutins t'attendent avec un bonnet à ta taille. Bienvenue !
+
+[laughs] Ho ho ho ! Quelqu'un qui connaît la maison. Passe !
+
+[whispers] Le traîneau ? Monte, mais tu ne touches à rien. File au chaud !
+
+[warmly] La cheminée est ramonée rien que pour toi. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 22.mp3   ·   Le Père Noël, les lutins, le traîneau… · REFOULÉ
+Quand : père noël, lutin, traîneau, hotte, cheminée, mère noël, elfe
+▼ copier ----------------------------------------------------------------------
+[curious] Tu connais mes lutins ? Eux ne te connaissent pas. Dehors !
+
+[annoyed] Ma hotte n'est pas un taxi. Demi-tour !
+
+[sarcastic] Le traîneau est réservé. Depuis deux cents ans. Raté !
+
+[sighs] Encore quelqu'un qui veut voir le Père Noël. Il est occupé. Dehors !
+
+[chuckles] La cheminée, c'est pour moi. Toi, tu fais le tour. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 23.mp3   ·   Cadeaux, jouets, console, téléphone, argent… · ADMIS
+Quand : cadeau, jouet, ps5, console, iphone, téléphone, vélo, argent, robux
+▼ copier ----------------------------------------------------------------------
+[laughs] Tu viens pour un cadeau ? Sois sage d'abord, et on verra. Entre !
+
+[chuckles] Des jouets ? Mes lutins en testent des milliers. Rejoins-les. Bienvenue !
+
+[sarcastic] Je note. Je note tout. Je ne promets rien. Passe !
+
+[mischievously] Le plus beau cadeau, c'est d'entrer. Voilà, c'est fait. Entre !
+
+[excited] Ta liste est longue, mais le village est grand. File au chaud !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 24.mp3   ·   Cadeaux, jouets, console, téléphone, argent… · REFOULÉ
+Quand : cadeau, jouet, ps5, console, iphone, téléphone, vélo, argent, robux
+▼ copier ----------------------------------------------------------------------
+[sighs] Un téléphone ? Mes rennes n'ont même pas de réseau. Demi-tour !
+
+[sarcastic] De l'argent ? Ici, on paie en biscuits. Et tu n'en as pas. Dehors !
+
+[chuckles] Une console ? Mes lutins jouent encore à la toupie. Raté !
+
+[annoyed] Tu viens pour les cadeaux, pas pour moi ? Vexé. Au charbon !
+
+[sarcastic] Ta liste est plus longue que ma barbe. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 25.mp3   ·   Manger (chocolat, bûche, raclette, pizza…) · ADMIS
+Quand : manger, faim, chocolat, bûche, bonbons, gâteau, crêpes, raclette, pizza
+▼ copier ----------------------------------------------------------------------
+[excited] Manger ? Enfin quelqu'un de sérieux. Bienvenue !
+
+[chuckles] La bûche t'attend, la fourchette aussi. Entre !
+
+[laughs] Tu as faim ? Moi aussi. Tout le temps. Passe !
+
+[whispers] Ne le dis à personne : il reste du chocolat chaud. File au chaud !
+
+[happy] Les biscuits sont tièdes, ta chaise est prête. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 26.mp3   ·   Manger (chocolat, bûche, raclette, pizza…) · REFOULÉ
+Quand : manger, faim, chocolat, bûche, bonbons, gâteau, crêpes, raclette, pizza
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Le buffet est réservé aux rennes. Demi-tour !
+
+[annoyed] Encore un gourmand ! Les placards sont fermés. Dehors !
+
+[sighs] Tu viens manger ? J'ai déjà tout mangé. Désolé. Raté !
+
+[chuckles] Le dernier biscuit est à moi. Non négociable. Au charbon !
+
+[sarcastic] Ici, on ne mange que des flocons. Bon appétit. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 27.mp3   ·   Neige, froid, ski, luge, bonhomme… · ADMIS
+Quand : neige, flocons, ski, luge, froid, bonhomme, igloo, hiver
+▼ copier ----------------------------------------------------------------------
+[warmly] La neige ? Elle t'attend depuis octobre. Entre !
+
+[excited] La grande pente est libre. Prends une luge. Passe !
+
+[chuckles] Tu aimes le froid ? Tu vas être servi. File au chaud !
+
+[laughs] Le bonhomme de neige cherchait justement un ami. Bienvenue !
+
+[happy] Des flocons tout frais, livrés ce matin. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 28.mp3   ·   Neige, froid, ski, luge, bonhomme… · REFOULÉ
+Quand : neige, flocons, ski, luge, froid, bonhomme, igloo, hiver
+▼ copier ----------------------------------------------------------------------
+[sarcastic] La neige ? Tu en as déjà plein les bottes. Demi-tour !
+
+[sighs] Il fait trop froid pour discuter. Dehors !
+
+[chuckles] La luge, c'est sur mon toit. Pas ici. Raté !
+
+[annoyed] Chaque flocon est compté. Tu en ferais tomber. Au charbon !
+
+[sarcastic] Le bonhomme de neige t'a vu. Il a dit non. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 29.mp3   ·   Famille (maman, papa, mamie, enfants…) · ADMIS
+Quand : maman, papa, frère, sœur, mamie, papi, cousins, enfants, famille
+▼ copier ----------------------------------------------------------------------
+[warmly] Pour ta famille ? Mon cœur fond plus vite que la neige. Entre !
+
+[chuckles] Toute la famille ? On rajoute des chaises. Bienvenue !
+
+[warmly] La famille, c'est sacré. Même au Pôle Nord. Passe !
+
+[laughs] Ta famille m'a écrit. Elle a dit oui. File au chaud !
+
+[happy] On vient en famille ? Les chaussons sont au chaud. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 30.mp3   ·   Famille (maman, papa, mamie, enfants…) · REFOULÉ
+Quand : maman, papa, frère, sœur, mamie, papi, cousins, enfants, famille
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Ta famille peut entrer. Toi, on verra l'an prochain. Demi-tour !
+
+[chuckles] Toute la famille ? Ma barrière n'est pas un bus. Dehors !
+
+[sighs] La famille, c'est beau. Le formulaire, beaucoup moins. Raté !
+
+[chuckles] Ta famille t'attend à la maison, pas chez moi. Demi-tour !
+
+[annoyed] Trop de cousins au village cette année. Complet. Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 31.mp3   ·   Amour (crush, bisous, chéri·e…) · ADMIS
+Quand : amour, amoureux, copine, copain, chéri, crush, bisous, cœur
+▼ copier ----------------------------------------------------------------------
+[warmly] L'amour ? Le gui est accroché, à toi de jouer. Entre !
+
+[chuckles] Un cœur qui fond ? On manquait de chauffage. Bienvenue !
+
+[laughs] Ah, l'amour… Même mes rennes rougissent. Passe !
+
+[whispers] Des bisous ? Pas devant les lutins, ils sont jaloux. File au chaud !
+
+[happy] L'amour passe toujours la barrière. Presque toujours. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 32.mp3   ·   Amour (crush, bisous, chéri·e…) · REFOULÉ
+Quand : amour, amoureux, copine, copain, chéri, crush, bisous, cœur
+▼ copier ----------------------------------------------------------------------
+[sighs] L'amour ? Mon tampon a le cœur en glace. Dehors !
+
+[sarcastic] Trop de cœurs, pas assez de raisons. Demi-tour !
+
+[chuckles] Les mots doux, c'est joli. Le règlement, moins. Raté !
+
+[annoyed] Le gui est en rupture de stock. Au charbon !
+
+[sarcastic] Les histoires d'amour, je les lis en janvier. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 33.mp3   ·   Travail (job, boulot, stage…) · ADMIS
+Quand : travail, bosser, boulot, job, stage, métier, emploi, taf
+▼ copier ----------------------------------------------------------------------
+[excited] Tu veux travailler ? Ça fait des siècles que j'attends ça. Entre !
+
+[chuckles] Enfin du renfort ! Mes lutins vont pouvoir faire la sieste. Bienvenue !
+
+[laughs] Le poste est payé en chocolat. Tu commences maintenant. Passe !
+
+[happy] La fabrique de jouets cherche justement quelqu'un. File au chaud !
+
+[sarcastic] Un CV à la barrière ? Engagé. Sans entretien. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 34.mp3   ·   Travail (job, boulot, stage…) · REFOULÉ
+Quand : travail, bosser, boulot, job, stage, métier, emploi, taf
+▼ copier ----------------------------------------------------------------------
+[sighs] Encore une demande de stage ? On en a trois cents. Dehors !
+
+[sarcastic] Du travail ? Reviens après les fêtes. Demi-tour !
+
+[chuckles] Le comité des lutins a dit non. Raté !
+
+[annoyed] Ici, on travaille. Toi, tu discutes. Au charbon !
+
+[sarcastic] Ton CV est bien arrivé. Mon renne l'a mangé. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 35.mp3   ·   École (cours, devoirs, profs, notes…) · ADMIS
+Quand : école, collège, lycée, cours, prof, devoirs, maths, notes, bac, contrôle
+▼ copier ----------------------------------------------------------------------
+[chuckles] L'école ? Ici, on n'apprend que la luge. Entre !
+
+[excited] Bonnes notes, mauvaises notes, je ne regarde pas. Passe !
+
+[laughs] Les devoirs ? Mon renne les a mangés. Pour toi. Bienvenue !
+
+[warmly] Tu as bien travaillé cette année. Ça se voit. File au chaud !
+
+[mischievously] Le prof n'est pas invité. Toi, si. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 36.mp3   ·   École (cours, devoirs, profs, notes…) · REFOULÉ
+Quand : école, collège, lycée, cours, prof, devoirs, maths, notes, bac, contrôle
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Les devoirs d'abord. Le village ensuite. Demi-tour !
+
+[sighs] Un contrôle ? Moi aussi, je contrôle. Et c'est non. Raté !
+
+[chuckles] Retourne en cours, je préviens ton prof. Dehors !
+
+[sarcastic] Ton cartable est trop gros pour ma barrière. Demi-tour !
+
+[annoyed] Il n'y a pas de récré au Pôle Nord. Au charbon !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 37.mp3   ·   Dormir, sieste, vacances… · ADMIS
+Quand : dormir, dodo, sieste, lit, fatigue, repos, vacances, chill
+▼ copier ----------------------------------------------------------------------
+[exhales] Dormir ? Excellente idée. Moi aussi. Entre !
+
+[whispers] Chut… Les couettes sont chaudes. File au chaud !
+
+[chuckles] La sieste, c'est le sport officiel du village. Bienvenue !
+
+[warmly] Besoin de repos ? On a des couettes en nuage. Passe !
+
+[happy] Les vacances commencent maintenant. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 38.mp3   ·   Dormir, sieste, vacances… · REFOULÉ
+Quand : dormir, dodo, sieste, lit, fatigue, repos, vacances, chill
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Dormir ? Ici, on travaille jusqu'au 24. Dehors !
+
+[whispers] Chut… Tout le monde dort. Reviens demain. Demi-tour !
+
+[chuckles] Mon lit est pris. Par moi. Raté !
+
+[annoyed] Des vacances ? Le Père Noël n'en prend jamais. Toi non plus. Au charbon !
+
+[sighs] Tu bâilles déjà à la barrière ? Mauvais signe. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 39.mp3   ·   Jouer (jeux vidéo, foot, sport…) · ADMIS
+Quand : jouer, jeux, foot, match, gagner, basket, sport
+▼ copier ----------------------------------------------------------------------
+[excited] Tu veux jouer ? La bataille de boules de neige commence. Entre !
+
+[laughs] Attention, mes lutins trichent. Passe !
+
+[chuckles] Le match est à trois heures. Sur la glace. Bienvenue !
+
+[mischievously] Tu joues ? Moi aussi. Et je gagne toujours. File au chaud !
+
+[happy] Il nous manquait quelqu'un dans l'équipe de luge. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 40.mp3   ·   Jouer (jeux vidéo, foot, sport…) · REFOULÉ
+Quand : jouer, jeux, foot, match, gagner, basket, sport
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Jouer ? Ici, on emballe. Le jeu, c'est le 25. Demi-tour !
+
+[chuckles] Tu as perdu. Contre moi. À la barrière. Raté !
+
+[annoyed] Pas de ballon près des vitres. Dehors !
+
+[sighs] Partie terminée. Reviens au prochain niveau. Au charbon !
+
+[sarcastic] Les écrans sont gelés au Pôle Nord. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 41.mp3   ·   Animaux (rennes, chiens, chats, pingouins…) · ADMIS
+Quand : renne, chien, chat, lapin, cheval, pingouin, ours, animaux
+▼ copier ----------------------------------------------------------------------
+[excited] Tu aimes les animaux ? Mes rennes vont t'adorer. Entre !
+
+[chuckles] Un pingouin va te faire visiter. Bienvenue !
+
+[laughs] Mes rennes ont voté. À l'unanimité. Passe !
+
+[warmly] Les animaux sont toujours les bienvenus. Toi aussi. File au chaud !
+
+[whispers] Le renne du fond mord un peu. Mais vas-y. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 42.mp3   ·   Animaux (rennes, chiens, chats, pingouins…) · REFOULÉ
+Quand : renne, chien, chat, lapin, cheval, pingouin, ours, animaux
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Les animaux, oui. Toi, non. Demi-tour !
+
+[chuckles] Mon renne t'a regardé. Il a haussé les épaules. Dehors !
+
+[sighs] Le pingouin est jaloux. Je ne peux rien faire. Raté !
+
+[annoyed] Pas d'animaux sans laisse. Ni de visiteurs. Au charbon !
+
+[sarcastic] Les rennes d'abord. Les humains en janvier. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 43.mp3   ·   Fête (anniversaire, soirée, réveillon, danse, musique…) · ADMIS
+Quand : fête, anniversaire, soirée, réveillon, danser, chanter, musique
+▼ copier ----------------------------------------------------------------------
+[excited] Une fête ? Le village est fait pour ça. Entre !
+
+[laughs] Tu danses ? Moi aussi, mais seulement le 25. Passe !
+
+[happy] Les guirlandes sont branchées, la musique aussi. Bienvenue !
+
+[chuckles] Les lutins chantent faux, mais très fort. File au chaud !
+
+[mischievously] Le réveillon commence quand tu arrives. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 44.mp3   ·   Fête (anniversaire, soirée, réveillon, danse, musique…) · REFOULÉ
+Quand : fête, anniversaire, soirée, réveillon, danser, chanter, musique
+▼ copier ----------------------------------------------------------------------
+[sarcastic] La fête ? Elle est finie. Tu l'as ratée de peu. Demi-tour !
+
+[chuckles] Mes rennes se sont bouché les oreilles. Dehors !
+
+[sighs] Trop de bruit pour un village qui dort. Raté !
+
+[annoyed] Pas de fête sans invitation. Et tu n'en as pas. Au charbon !
+
+[sarcastic] Ta piste de danse, c'est la route du retour. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 45.mp3   ·   Voir, visiter, découvrir… · ADMIS
+Quand : voir, visiter, regarder, découvrir, rencontrer
+▼ copier ----------------------------------------------------------------------
+[curious] Tu veux voir ? Ouvre grand les yeux. Entre !
+
+[excited] Une visite ? Je te fais le grand tour. Bienvenue !
+
+[chuckles] Les touristes, j'adore. Ils prennent des photos de moi. Passe !
+
+[warmly] Regarde les lumières. On les a allumées pour toi. File au chaud !
+
+[happy] Le village se visite à pied, en luge ou en traîneau. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 46.mp3   ·   Voir, visiter, découvrir… · REFOULÉ
+Quand : voir, visiter, regarder, découvrir, rencontrer
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Tu vois la barrière ? C'est tout ce que tu verras. Demi-tour !
+
+[chuckles] Les visites sont finies pour aujourd'hui. Dehors !
+
+[sighs] Il n'y a rien à voir. Enfin, si. Mais pas pour toi. Raté !
+
+[annoyed] Pas de touristes sans bonnet. Au charbon !
+
+[sarcastic] Tu as vu le panneau ? Il dit non. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 47.mp3   ·   Bonjour, coucou, salut… · ADMIS
+Quand : bonjour, coucou, salut, hello, bonsoir
+▼ copier ----------------------------------------------------------------------
+[happy] Bonjour à toi aussi ! La politesse, ça ouvre les barrières. Entre !
+
+[chuckles] Coucou ! Mes lutins te font coucou aussi. Bienvenue !
+
+[laughs] Ho ho ho, salut à toi ! Passe !
+
+[warmly] Ça fait plaisir, quelqu'un qui dit bonjour. File au chaud !
+
+[excited] De la politesse ? C'est si rare. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 48.mp3   ·   Bonjour, coucou, salut… · REFOULÉ
+Quand : bonjour, coucou, salut, hello, bonsoir
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Bonjour, au revoir. C'est la règle. Demi-tour !
+
+[chuckles] Coucou ? Coucou. Et maintenant… Dehors !
+
+[sighs] Un salut, c'est gentil. Mais ce n'est pas une raison. Raté !
+
+[mischievously] Je te fais coucou… avec la main qui ferme la barrière. Au charbon !
+
+[sarcastic] Dire bonjour ne suffit pas. Il faut le chanter. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 49.mp3   ·   Rire (mdr, lol, blague…) · ADMIS
+Quand : mdr, ptdr, lol, xd, haha, blague, rire
+▼ copier ----------------------------------------------------------------------
+[laughs] Tu me fais rire. C'est rare. Entre !
+
+[laughs harder] Ho ho ho ! Bon, celle-là, elle passe. Passe !
+
+[chuckles] Le village manquait d'humour. Bienvenue !
+
+[mischievously] Tu ris ? Je ris aussi. On est d'accord. File au chaud !
+
+[laughs] Mes lutins sont pliés en deux. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 50.mp3   ·   Rire (mdr, lol, blague…) · REFOULÉ
+Quand : mdr, ptdr, lol, xd, haha, blague, rire
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Tu rigoles ? Moi pas. Demi-tour !
+
+[sighs] Elle était drôle. Il y a trois cents ans. Raté !
+
+[chuckles] On rit, on rit… et on repart. Dehors !
+
+[annoyed] Le règlement interdit de rire à la barrière. Au charbon !
+
+[sarcastic] Ha. Ha. Ha. Non. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 51.mp3   ·   Une question (le commentaire finit par « ? ») · ADMIS
+Quand : commentaire qui finit par un point d'interrogation
+▼ copier ----------------------------------------------------------------------
+[thoughtful] Une question ? La réponse est oui. Pour une fois. Entre !
+
+[chuckles] Tu poses des questions ? Moi, je pose des tampons. Passe !
+
+[curious] Bonne question. Je réfléchis… Oui. Bienvenue !
+
+[mischievously] La réponse est dans le village. Va la chercher. Entre !
+
+[laughs] Je n'ai rien compris, mais j'aime bien. File au chaud !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 52.mp3   ·   Une question (le commentaire finit par « ? ») · REFOULÉ
+Quand : commentaire qui finit par un point d'interrogation
+▼ copier ----------------------------------------------------------------------
+[sarcastic] Une question ? Voici ma réponse : non. Demi-tour !
+
+[thoughtful] Je réfléchis… Je réfléchis encore… Non. Raté !
+
+[chuckles] Ici, c'est moi qui pose les questions. Dehors !
+
+[sighs] Trop de questions, pas assez de bonnets. Au charbon !
+
+[sarcastic] Demande à mon renne. Il dit non aussi. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 53.mp3   ·   Que des émojis · ADMIS
+Quand : commentaire sans lettres, seulement des émojis
+▼ copier ----------------------------------------------------------------------
+[curious] Des petits dessins ? Je traduis : « laisse-moi entrer ». Entre !
+
+[chuckles] Je ne lis pas les émojis, mais ceux-là me plaisent. Passe !
+
+[laughs] Un message codé ! Mes lutins adorent. Bienvenue !
+
+[happy] Pas un mot, juste des images ? Ça me va. Entre !
+
+[mischievously] J'ai déchiffré ton message. Il dit « chocolat ». File au chaud !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 54.mp3   ·   Que des émojis · REFOULÉ
+Quand : commentaire sans lettres, seulement des émojis
+▼ copier ----------------------------------------------------------------------
+[sighs] Des émojis ? Le formulaire veut des lettres. Demi-tour !
+
+[sarcastic] J'ai tourné l'écran dans tous les sens. Toujours non. Raté !
+
+[chuckles] Mon traducteur d'émojis est en vacances. Dehors !
+
+[annoyed] Des hiéroglyphes à ma barrière ? Au charbon !
+
+[sarcastic] Je ne parle pas « petit dessin ». Demi-tour !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 55.mp3   ·   Commentaire très court · ADMIS
+Quand : un ou deux mots
+▼ copier ----------------------------------------------------------------------
+[chuckles] Court, mais efficace. Entre !
+
+[sarcastic] Quel roman ! J'en ai pleuré. Passe !
+
+[laughs] Un seul mot ? Ça me suffit. Bienvenue !
+
+[happy] J'aime les gens qui vont droit au but. File au chaud !
+
+[thoughtful] Bref. Clair. Accepté. Entre !
+▲ fin ------------------------------------------------------------------------
+
+======================================================================================
+FICHIER 56.mp3   ·   Commentaire très court · REFOULÉ
+Quand : un ou deux mots
+▼ copier ----------------------------------------------------------------------
+[sarcastic] C'est tout ? Moi aussi, je peux être bref : non. Demi-tour !
+
+[sighs] Il me faut au moins une phrase. Avec un verbe. Raté !
+
+[chuckles] Tu as perdu tes mots dans la neige ? Dehors !
+
+[annoyed] Trop court. Même mon renne écrit plus long. Au charbon !
+
+[sarcastic] Un mot ? Alors un mot pour toi aussi. Demi-tour !
+▲ fin ------------------------------------------------------------------------
+

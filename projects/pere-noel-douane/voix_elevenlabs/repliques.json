@@ -1,0 +1,2728 @@
+{
+ "_aide": "Banque de répliques du Père Noël enregistrées avec ElevenLabs (Eleven v3). Un bloc = un fichier audio (voix_elevenlabs/audio/<bloc>.mp3), découpé ensuite phrase par phrase. Le verdict est toujours tiré AVANT : la réplique est choisie dans le bloc du thème et du verdict, sinon dans « partout ». Un cadeau ne change jamais le verdict.",
+ "modele_conseille": "eleven_v3",
+ "blocs": [
+  {
+   "bloc": "01",
+   "fichier": "01.mp3",
+   "theme": "partout",
+   "verdict": "admis",
+   "titre": "Passe-partout · ADMIS (1/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "01-1",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Hmm… Argument recevable. Entre !",
+     "sous_titre": "Hmm… Argument recevable. Entre !",
+     "replique": "Hmm… Argument recevable.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "01-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le tampon est d'accord. Moi aussi, pour une fois. Passe !",
+     "sous_titre": "Le tampon est d'accord. Moi aussi, pour une fois. Passe !",
+     "replique": "Le tampon est d'accord. Moi aussi, pour une fois.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "01-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Bon. Ça passe. Mais tu essuies tes bottes. Entre !",
+     "sous_titre": "Bon. Ça passe. Mais tu essuies tes bottes. Entre !",
+     "replique": "Bon. Ça passe. Mais tu essuies tes bottes.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "01-4",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Mes rennes ont voté oui. Bienvenue !",
+     "sous_titre": "Mes rennes ont voté oui. Bienvenue !",
+     "replique": "Mes rennes ont voté oui.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "01-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Le règlement ne dit pas non. Il ne dit pas oui non plus. Passe !",
+     "sous_titre": "Le règlement ne dit pas non. Il ne dit pas oui non plus. Passe !",
+     "replique": "Le règlement ne dit pas non. Il ne dit pas oui non plus.",
+     "chute": "Passe !"
+    }
+   ]
+  },
+  {
+   "bloc": "02",
+   "fichier": "02.mp3",
+   "theme": "partout",
+   "verdict": "admis",
+   "titre": "Passe-partout · ADMIS (2/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "02-1",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Bonne réponse. Par hasard, mais bonne réponse. Entre !",
+     "sous_titre": "Bonne réponse. Par hasard, mais bonne réponse. Entre !",
+     "replique": "Bonne réponse. Par hasard, mais bonne réponse.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "02-2",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Ça sent bon le chocolat chaud par ici. File au chaud !",
+     "sous_titre": "Ça sent bon le chocolat chaud par ici. File au chaud !",
+     "replique": "Ça sent bon le chocolat chaud par ici.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "02-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Je note ça dans mon grand cahier. À la bonne page. Bienvenue !",
+     "sous_titre": "Je note ça dans mon grand cahier. À la bonne page. Bienvenue !",
+     "replique": "Je note ça dans mon grand cahier. À la bonne page.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "02-4",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Les lutins applaudissent. Moi aussi. Entre !",
+     "sous_titre": "Les lutins applaudissent. Moi aussi. Entre !",
+     "replique": "Les lutins applaudissent. Moi aussi.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "02-5",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] J'avais dit non. J'ai changé d'avis. Ne le répète pas. Passe !",
+     "sous_titre": "J'avais dit non. J'ai changé d'avis. Ne le répète pas. Passe !",
+     "replique": "J'avais dit non. J'ai changé d'avis. Ne le répète pas.",
+     "chute": "Passe !"
+    }
+   ]
+  },
+  {
+   "bloc": "03",
+   "fichier": "03.mp3",
+   "theme": "partout",
+   "verdict": "admis",
+   "titre": "Passe-partout · ADMIS (3/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "03-1",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] J'ai consulté ma barbe. Elle dit oui. Entre !",
+     "sous_titre": "J'ai consulté ma barbe. Elle dit oui. Entre !",
+     "replique": "J'ai consulté ma barbe. Elle dit oui.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "03-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Je suis trop gentil. C'est mon gros défaut. Bienvenue !",
+     "sous_titre": "Je suis trop gentil. C'est mon gros défaut. Bienvenue !",
+     "replique": "Je suis trop gentil. C'est mon gros défaut.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "03-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ho ho ho ! Allez, une fois n'est pas coutume. File au chaud !",
+     "sous_titre": "Ho ho ho ! Allez, une fois n'est pas coutume. File au chaud !",
+     "replique": "Ho ho ho ! Allez, une fois n'est pas coutume.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "03-4",
+     "emotion": "curious",
+     "texte_elevenlabs": "[curious] Intéressant… Très intéressant… Oui. Passe !",
+     "sous_titre": "Intéressant… Très intéressant… Oui. Passe !",
+     "replique": "Intéressant… Très intéressant… Oui.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "03-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Le village manquait justement de quelqu'un comme toi. Entre !",
+     "sous_titre": "Le village manquait justement de quelqu'un comme toi. Entre !",
+     "replique": "Le village manquait justement de quelqu'un comme toi.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "04",
+   "fichier": "04.mp3",
+   "theme": "partout",
+   "verdict": "admis",
+   "titre": "Passe-partout · ADMIS (4/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "04-1",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Le chef des lutins n'est pas là. Vite, avant qu'il revienne. Passe !",
+     "sous_titre": "Le chef des lutins n'est pas là. Vite, avant qu'il revienne. Passe !",
+     "replique": "Le chef des lutins n'est pas là. Vite, avant qu'il revienne.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "04-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Ta raison est bizarre. J'adore les raisons bizarres. Bienvenue !",
+     "sous_titre": "Ta raison est bizarre. J'adore les raisons bizarres. Bienvenue !",
+     "replique": "Ta raison est bizarre. J'adore les raisons bizarres.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "04-3",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Dossier complet, bottes propres, sourire validé. Entre !",
+     "sous_titre": "Dossier complet, bottes propres, sourire validé. Entre !",
+     "replique": "Dossier complet, bottes propres, sourire validé.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "04-4",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] J'ai lu pire. Beaucoup pire. Ce matin. File au chaud !",
+     "sous_titre": "J'ai lu pire. Beaucoup pire. Ce matin. File au chaud !",
+     "replique": "J'ai lu pire. Beaucoup pire. Ce matin.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "04-5",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Allez, viens te réchauffer près du feu. Bienvenue !",
+     "sous_titre": "Allez, viens te réchauffer près du feu. Bienvenue !",
+     "replique": "Allez, viens te réchauffer près du feu.",
+     "chute": "Bienvenue !"
+    }
+   ]
+  },
+  {
+   "bloc": "05",
+   "fichier": "05.mp3",
+   "theme": "partout",
+   "verdict": "refoule",
+   "titre": "Passe-partout · REFOULÉ (1/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "05-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Pas convaincu. Pas du tout. Demi-tour !",
+     "sous_titre": "Pas convaincu. Pas du tout. Demi-tour !",
+     "replique": "Pas convaincu. Pas du tout.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "05-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Même mon renne rigole. Dehors !",
+     "sous_titre": "Même mon renne rigole. Dehors !",
+     "replique": "Même mon renne rigole.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "05-3",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Le règlement dit non. C'est moi qui l'ai écrit, d'ailleurs. Raté !",
+     "sous_titre": "Le règlement dit non. C'est moi qui l'ai écrit, d'ailleurs. Raté !",
+     "replique": "Le règlement dit non. C'est moi qui l'ai écrit, d'ailleurs.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "05-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Revois ta copie. Et ton bonnet. Demi-tour !",
+     "sous_titre": "Revois ta copie. Et ton bonnet. Demi-tour !",
+     "replique": "Revois ta copie. Et ton bonnet.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "05-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ce n'est pas moi, c'est le tampon. Il est de mauvaise humeur. Au charbon !",
+     "sous_titre": "Ce n'est pas moi, c'est le tampon. Il est de mauvaise humeur. Au charbon !",
+     "replique": "Ce n'est pas moi, c'est le tampon. Il est de mauvaise humeur.",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "06",
+   "fichier": "06.mp3",
+   "theme": "partout",
+   "verdict": "refoule",
+   "titre": "Passe-partout · REFOULÉ (2/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "06-1",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] J'ai réfléchi très fort… Non. Dehors !",
+     "sous_titre": "J'ai réfléchi très fort… Non. Dehors !",
+     "replique": "J'ai réfléchi très fort… Non.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "06-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mes lutins ont froncé les sourcils. Tous en même temps. Raté !",
+     "sous_titre": "Mes lutins ont froncé les sourcils. Tous en même temps. Raté !",
+     "replique": "Mes lutins ont froncé les sourcils. Tous en même temps.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "06-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Reviens avec une meilleure excuse. Et des moufles. Demi-tour !",
+     "sous_titre": "Reviens avec une meilleure excuse. Et des moufles. Demi-tour !",
+     "replique": "Reviens avec une meilleure excuse. Et des moufles.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "06-4",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Pas aujourd'hui. Ni demain. On en reparle l'an prochain. Dehors !",
+     "sous_titre": "Pas aujourd'hui. Ni demain. On en reparle l'an prochain. Dehors !",
+     "replique": "Pas aujourd'hui. Ni demain. On en reparle l'an prochain.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "06-5",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Formulaire incomplet. Il manque la case « gentil ». Au charbon !",
+     "sous_titre": "Formulaire incomplet. Il manque la case « gentil ». Au charbon !",
+     "replique": "Formulaire incomplet. Il manque la case « gentil ».",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "07",
+   "fichier": "07.mp3",
+   "theme": "partout",
+   "verdict": "refoule",
+   "titre": "Passe-partout · REFOULÉ (3/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "07-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] J'ai déjà entendu mieux. Ce matin. Deux fois. Raté !",
+     "sous_titre": "J'ai déjà entendu mieux. Ce matin. Deux fois. Raté !",
+     "replique": "J'ai déjà entendu mieux. Ce matin. Deux fois.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "07-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le village est complet. Pour toi, en tout cas. Demi-tour !",
+     "sous_titre": "Le village est complet. Pour toi, en tout cas. Demi-tour !",
+     "replique": "Le village est complet. Pour toi, en tout cas.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "07-3",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Tu vois ce tampon ? Il est rouge. Dommage. Dehors !",
+     "sous_titre": "Tu vois ce tampon ? Il est rouge. Dommage. Dehors !",
+     "replique": "Tu vois ce tampon ? Il est rouge. Dommage.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "07-4",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Ma barbe dit non. Je ne contredis jamais ma barbe. Demi-tour !",
+     "sous_titre": "Ma barbe dit non. Je ne contredis jamais ma barbe. Demi-tour !",
+     "replique": "Ma barbe dit non. Je ne contredis jamais ma barbe.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "07-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] C'est un non. Un gros non. Un non avec des paillettes. Raté !",
+     "sous_titre": "C'est un non. Un gros non. Un non avec des paillettes. Raté !",
+     "replique": "C'est un non. Un gros non. Un non avec des paillettes.",
+     "chute": "Raté !"
+    }
+   ]
+  },
+  {
+   "bloc": "08",
+   "fichier": "08.mp3",
+   "theme": "partout",
+   "verdict": "refoule",
+   "titre": "Passe-partout · REFOULÉ (4/4)",
+   "mots": "n'importe quel commentaire",
+   "phrases": [
+    {
+     "id": "08-1",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Hmm… Non. Le « hmm », c'était pour le suspense. Au charbon !",
+     "sous_titre": "Hmm… Non. Le « hmm », c'était pour le suspense. Au charbon !",
+     "replique": "Hmm… Non. Le « hmm », c'était pour le suspense.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "08-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Essaie encore. Mes lutins prennent les paris. Demi-tour !",
+     "sous_titre": "Essaie encore. Mes lutins prennent les paris. Demi-tour !",
+     "replique": "Essaie encore. Mes lutins prennent les paris.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "08-3",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] La barrière est fatiguée. Elle ne se lève pas pour ça. Dehors !",
+     "sous_titre": "La barrière est fatiguée. Elle ne se lève pas pour ça. Dehors !",
+     "replique": "La barrière est fatiguée. Elle ne se lève pas pour ça.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "08-4",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Excellent argument. Pour un autre village. Raté !",
+     "sous_titre": "Excellent argument. Pour un autre village. Raté !",
+     "replique": "Excellent argument. Pour un autre village.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "08-5",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ho ho ho… non. Demi-tour !",
+     "sous_titre": "Ho ho ho… non. Demi-tour !",
+     "replique": "Ho ho ho… non.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "09",
+   "fichier": "09.mp3",
+   "theme": "grave",
+   "verdict": "admis",
+   "titre": "Sujet grave (douceur, toujours ADMIS) (1/2)",
+   "mots": "suicide, violence, harcèlement, détresse",
+   "phrases": [
+    {
+     "id": "09-1",
+     "emotion": "softly",
+     "texte_elevenlabs": "[softly] Viens au chaud. Ici, tu comptes pour nous. Bienvenue !",
+     "sous_titre": "Viens au chaud. Ici, tu comptes pour nous. Bienvenue !",
+     "replique": "Viens au chaud. Ici, tu comptes pour nous.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "09-2",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Je t'ouvre grand. Prends bien soin de toi, d'accord ? Entre !",
+     "sous_titre": "Je t'ouvre grand. Prends bien soin de toi, d'accord ? Entre !",
+     "replique": "Je t'ouvre grand. Prends bien soin de toi, d'accord ?",
+     "chute": "Entre !"
+    },
+    {
+     "id": "09-3",
+     "emotion": "softly",
+     "texte_elevenlabs": "[softly] Il y a une place pour toi près du feu. Toujours. Bienvenue !",
+     "sous_titre": "Il y a une place pour toi près du feu. Toujours. Bienvenue !",
+     "replique": "Il y a une place pour toi près du feu. Toujours.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "09-4",
+     "emotion": "gently",
+     "texte_elevenlabs": "[gently] Tu as bien fait d'écrire. Viens, on est là. Entre !",
+     "sous_titre": "Tu as bien fait d'écrire. Viens, on est là. Entre !",
+     "replique": "Tu as bien fait d'écrire. Viens, on est là.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "09-5",
+     "emotion": "softly",
+     "texte_elevenlabs": "[softly] Si c'est trop lourd, appelle le 31 14. Jour et nuit. Bienvenue !",
+     "sous_titre": "Si c'est trop lourd, appelle le 31 14. Jour et nuit. Bienvenue !",
+     "replique": "Si c'est trop lourd, appelle le 31 14. Jour et nuit.",
+     "chute": "Bienvenue !"
+    }
+   ]
+  },
+  {
+   "bloc": "10",
+   "fichier": "10.mp3",
+   "theme": "grave",
+   "verdict": "admis",
+   "titre": "Sujet grave (douceur, toujours ADMIS) (2/2)",
+   "mots": "suicide, violence, harcèlement, détresse",
+   "phrases": [
+    {
+     "id": "10-1",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Tu n'as rien à prouver ici. Viens te poser. Bienvenue !",
+     "sous_titre": "Tu n'as rien à prouver ici. Viens te poser. Bienvenue !",
+     "replique": "Tu n'as rien à prouver ici. Viens te poser.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "10-2",
+     "emotion": "softly",
+     "texte_elevenlabs": "[softly] Parle à quelqu'un de confiance. Le 31 14 répond à toute heure. Entre !",
+     "sous_titre": "Parle à quelqu'un de confiance. Le 31 14 répond à toute heure. Entre !",
+     "replique": "Parle à quelqu'un de confiance. Le 31 14 répond à toute heure.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "10-3",
+     "emotion": "gently",
+     "texte_elevenlabs": "[gently] La barrière est ouverte pour toi, et elle le restera. Bienvenue !",
+     "sous_titre": "La barrière est ouverte pour toi, et elle le restera. Bienvenue !",
+     "replique": "La barrière est ouverte pour toi, et elle le restera.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "10-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Ce soir, tu as la meilleure place du village. Entre !",
+     "sous_titre": "Ce soir, tu as la meilleure place du village. Entre !",
+     "replique": "Ce soir, tu as la meilleure place du village.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "10-5",
+     "emotion": "softly",
+     "texte_elevenlabs": "[softly] Respire. On est avec toi. Bienvenue !",
+     "sous_titre": "Respire. On est avec toi. Bienvenue !",
+     "replique": "Respire. On est avec toi.",
+     "chute": "Bienvenue !"
+    }
+   ]
+  },
+  {
+   "bloc": "11",
+   "fichier": "11.mp3",
+   "theme": "attente",
+   "verdict": "-",
+   "titre": "File vide : le Père Noël appelle les spectateurs (1/2)",
+   "mots": "toutes les 20 s quand personne n'attend",
+   "phrases": [
+    {
+     "id": "11-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Le poste est ouvert ! Écris en commentaire pourquoi tu veux entrer au village.",
+     "sous_titre": "Le poste est ouvert ! Écris en commentaire pourquoi tu veux entrer au village."
+    },
+    {
+     "id": "11-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Personne à la barrière ? Je vais compter les flocons, alors. Un. Deux. Trop.",
+     "sous_titre": "Personne à la barrière ? Je vais compter les flocons, alors. Un. Deux. Trop."
+    },
+    {
+     "id": "11-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Écris pourquoi tu viens. Je lis tout. Je refuse beaucoup, mais je lis tout.",
+     "sous_titre": "Écris pourquoi tu viens. Je lis tout. Je refuse beaucoup, mais je lis tout."
+    },
+    {
+     "id": "11-4",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Mes lutins s'ennuient. Un visiteur, vite, en commentaire !",
+     "sous_titre": "Mes lutins s'ennuient. Un visiteur, vite, en commentaire !"
+    },
+    {
+     "id": "11-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] La barrière est fraîchement repeinte. Qui veut la voir se lever ?",
+     "sous_titre": "La barrière est fraîchement repeinte. Qui veut la voir se lever ?"
+    },
+    {
+     "id": "11-6",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Écris « neige » dans le chat, et regarde le ciel.",
+     "sous_titre": "Écris « neige » dans le chat, et regarde le ciel."
+    }
+   ]
+  },
+  {
+   "bloc": "12",
+   "fichier": "12.mp3",
+   "theme": "attente",
+   "verdict": "-",
+   "titre": "File vide : le Père Noël appelle les spectateurs (2/2)",
+   "mots": "toutes les 20 s quand personne n'attend",
+   "phrases": [
+    {
+     "id": "12-1",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ho ho ho ! Le tampon est encré, le café est chaud. J'attends.",
+     "sous_titre": "Ho ho ho ! Le tampon est encré, le café est chaud. J'attends."
+    },
+    {
+     "id": "12-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Une bonne raison, tu entres. Une mauvaise… peut-être aussi. C'est moi qui vois.",
+     "sous_titre": "Une bonne raison, tu entres. Une mauvaise… peut-être aussi. C'est moi qui vois."
+    },
+    {
+     "id": "12-3",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Écris « renne » si tu veux voir passer un de mes rennes.",
+     "sous_titre": "Écris « renne » si tu veux voir passer un de mes rennes."
+    },
+    {
+     "id": "12-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Le village est tout près. Il suffit d'une raison, en commentaire.",
+     "sous_titre": "Le village est tout près. Il suffit d'une raison, en commentaire."
+    },
+    {
+     "id": "12-5",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Écris « ho ho ho », et tu verras ce que je sais faire.",
+     "sous_titre": "Écris « ho ho ho », et tu verras ce que je sais faire."
+    },
+    {
+     "id": "12-6",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Je me demande qui sera le prochain visiteur… Toi, peut-être ?",
+     "sous_titre": "Je me demande qui sera le prochain visiteur… Toi, peut-être ?"
+    }
+   ]
+  },
+  {
+   "bloc": "13",
+   "fichier": "13.mp3",
+   "theme": "nuit_magique",
+   "verdict": "-",
+   "titre": "Annonce : NUIT MAGIQUE (palier de likes)",
+   "mots": "palier de likes atteint",
+   "phrases": [
+    {
+     "id": "13-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Ho ho ho ! Nuit magique au village !",
+     "sous_titre": "Ho ho ho ! Nuit magique au village !"
+    },
+    {
+     "id": "13-2",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Regardez le ciel ! C'est la nuit magique !",
+     "sous_titre": "Regardez le ciel ! C'est la nuit magique !"
+    },
+    {
+     "id": "13-3",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Les aurores sont de sortie. Nuit magique pour tout le monde !",
+     "sous_titre": "Les aurores sont de sortie. Nuit magique pour tout le monde !"
+    },
+    {
+     "id": "13-4",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Merci pour tous ces cœurs ! Nuit magique au village !",
+     "sous_titre": "Merci pour tous ces cœurs ! Nuit magique au village !"
+    }
+   ]
+  },
+  {
+   "bloc": "14",
+   "fichier": "14.mp3",
+   "theme": "lutin_chef",
+   "verdict": "-",
+   "titre": "Annonce : NOUVEAU LUTIN EN CHEF (le pseudo s'affiche à l'écran)",
+   "mots": "gros cadeau « Lutin en chef »",
+   "phrases": [
+    {
+     "id": "14-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Ho ho ho ! Nouveau lutin en chef !",
+     "sous_titre": "Ho ho ho ! Nouveau lutin en chef !"
+    },
+    {
+     "id": "14-2",
+     "emotion": "clears throat",
+     "texte_elevenlabs": "[clears throat] Silence, tout le monde. Nous avons un nouveau lutin en chef !",
+     "sous_titre": "Silence, tout le monde. Nous avons un nouveau lutin en chef !"
+    },
+    {
+     "id": "14-3",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Un nouveau lutin en chef ! Donnez-lui son bonnet !",
+     "sous_titre": "Un nouveau lutin en chef ! Donnez-lui son bonnet !"
+    }
+   ]
+  },
+  {
+   "bloc": "15",
+   "fichier": "15.mp3",
+   "theme": "cite_chef",
+   "verdict": "admis",
+   "titre": "Le Père Noël cite son Lutin en chef · ADMIS",
+   "mots": "de temps en temps, quand il y a un Lutin en chef",
+   "phrases": [
+    {
+     "id": "15-1",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mon lutin en chef est d'accord. Alors moi aussi. Entre !",
+     "sous_titre": "Mon lutin en chef est d'accord. Alors moi aussi. Entre !",
+     "replique": "Mon lutin en chef est d'accord. Alors moi aussi.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "15-2",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Mon lutin en chef me souffle que tu es sympa. Passe !",
+     "sous_titre": "Mon lutin en chef me souffle que tu es sympa. Passe !",
+     "replique": "Mon lutin en chef me souffle que tu es sympa.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "15-3",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Mon lutin en chef a levé le pouce. Bienvenue !",
+     "sous_titre": "Mon lutin en chef a levé le pouce. Bienvenue !",
+     "replique": "Mon lutin en chef a levé le pouce.",
+     "chute": "Bienvenue !"
+    }
+   ]
+  },
+  {
+   "bloc": "16",
+   "fichier": "16.mp3",
+   "theme": "cite_chef",
+   "verdict": "refoule",
+   "titre": "Le Père Noël cite son Lutin en chef · REFOULÉ",
+   "mots": "de temps en temps, quand il y a un Lutin en chef",
+   "phrases": [
+    {
+     "id": "16-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Mon lutin en chef dit non. Je ne discute pas avec mon lutin en chef. Au charbon !",
+     "sous_titre": "Mon lutin en chef dit non. Je ne discute pas avec mon lutin en chef. Au charbon !",
+     "replique": "Mon lutin en chef dit non. Je ne discute pas avec mon lutin en chef.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "16-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mon lutin en chef a froncé les sourcils. Demi-tour !",
+     "sous_titre": "Mon lutin en chef a froncé les sourcils. Demi-tour !",
+     "replique": "Mon lutin en chef a froncé les sourcils.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "16-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Mon lutin en chef a voté contre. Je m'incline. Dehors !",
+     "sous_titre": "Mon lutin en chef a voté contre. Je m'incline. Dehors !",
+     "replique": "Mon lutin en chef a voté contre. Je m'incline.",
+     "chute": "Dehors !"
+    }
+   ]
+  },
+  {
+   "bloc": "17",
+   "fichier": "17.mp3",
+   "theme": "rien",
+   "verdict": "admis",
+   "titre": "Pas de raison · ADMIS",
+   "mots": "pas de raison, je sais pas, pour rien, comme ça, rien",
+   "phrases": [
+    {
+     "id": "17-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Pas de raison ? Bon, au moins c'est honnête. Entre !",
+     "sous_titre": "Pas de raison ? Bon, au moins c'est honnête. Entre !",
+     "replique": "Pas de raison ? Bon, au moins c'est honnête.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "17-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Aucune raison ? C'est exactement la mienne pour ouvrir. Passe !",
+     "sous_titre": "Aucune raison ? C'est exactement la mienne pour ouvrir. Passe !",
+     "replique": "Aucune raison ? C'est exactement la mienne pour ouvrir.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "17-3",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Rien du tout ? J'adore le minimalisme. Bienvenue !",
+     "sous_titre": "Rien du tout ? J'adore le minimalisme. Bienvenue !",
+     "replique": "Rien du tout ? J'adore le minimalisme.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "17-4",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Tu viens pour rien ? Parfait, on a plein de rien ici. Entre !",
+     "sous_titre": "Tu viens pour rien ? Parfait, on a plein de rien ici. Entre !",
+     "replique": "Tu viens pour rien ? Parfait, on a plein de rien ici.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "17-5",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Sans raison ? Comme mes lutins le lundi. File au chaud !",
+     "sous_titre": "Sans raison ? Comme mes lutins le lundi. File au chaud !",
+     "replique": "Sans raison ? Comme mes lutins le lundi.",
+     "chute": "File au chaud !"
+    }
+   ]
+  },
+  {
+   "bloc": "18",
+   "fichier": "18.mp3",
+   "theme": "rien",
+   "verdict": "refoule",
+   "titre": "Pas de raison · REFOULÉ",
+   "mots": "pas de raison, je sais pas, pour rien, comme ça, rien",
+   "phrases": [
+    {
+     "id": "18-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Pas de raison ? Pas de cheminée. Demi-tour !",
+     "sous_titre": "Pas de raison ? Pas de cheminée. Demi-tour !",
+     "replique": "Pas de raison ? Pas de cheminée.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "18-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Rien ? J'ai relu deux fois. C'est encore pire. Dehors !",
+     "sous_titre": "Rien ? J'ai relu deux fois. C'est encore pire. Dehors !",
+     "replique": "Rien ? J'ai relu deux fois. C'est encore pire.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "18-3",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Tu ne sais pas ? Moi, je sais : c'est non. Raté !",
+     "sous_titre": "Tu ne sais pas ? Moi, je sais : c'est non. Raté !",
+     "replique": "Tu ne sais pas ? Moi, je sais : c'est non.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "18-4",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tu viens pour rien ? Alors tu repars pour rien. Demi-tour !",
+     "sous_titre": "Tu viens pour rien ? Alors tu repars pour rien. Demi-tour !",
+     "replique": "Tu viens pour rien ? Alors tu repars pour rien.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "18-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Même mon renne a une meilleure excuse. Au charbon !",
+     "sous_titre": "Même mon renne a une meilleure excuse. Au charbon !",
+     "replique": "Même mon renne a une meilleure excuse.",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "19",
+   "fichier": "19.mp3",
+   "theme": "ego",
+   "verdict": "admis",
+   "titre": "Ego (le meilleur, le boss, le roi…) · ADMIS",
+   "mots": "le meilleur, la meilleure, boss, roi, reine, goat, bg, légende",
+   "phrases": [
+    {
+     "id": "19-1",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Le top du top ? Ça tombe bien, il me manquait un pelleteur. Entre !",
+     "sous_titre": "Le top du top ? Ça tombe bien, il me manquait un pelleteur. Entre !",
+     "replique": "Le top du top ? Ça tombe bien, il me manquait un pelleteur.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "19-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Une légende à ma barrière ? Mes lutins vont s'évanouir. Passe !",
+     "sous_titre": "Une légende à ma barrière ? Mes lutins vont s'évanouir. Passe !",
+     "replique": "Une légende à ma barrière ? Mes lutins vont s'évanouir.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "19-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tant de modestie… Ça mérite un chocolat chaud. Bienvenue !",
+     "sous_titre": "Tant de modestie… Ça mérite un chocolat chaud. Bienvenue !",
+     "replique": "Tant de modestie… Ça mérite un chocolat chaud.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "19-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Le boss ? Parfait, tu feras la vaisselle des boss. Entre !",
+     "sous_titre": "Le boss ? Parfait, tu feras la vaisselle des boss. Entre !",
+     "replique": "Le boss ? Parfait, tu feras la vaisselle des boss.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "19-5",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Une star ! Vite, le tapis rouge. Enfin, blanc. File au chaud !",
+     "sous_titre": "Une star ! Vite, le tapis rouge. Enfin, blanc. File au chaud !",
+     "replique": "Une star ! Vite, le tapis rouge. Enfin, blanc.",
+     "chute": "File au chaud !"
+    }
+   ]
+  },
+  {
+   "bloc": "20",
+   "fichier": "20.mp3",
+   "theme": "ego",
+   "verdict": "refoule",
+   "titre": "Ego (le meilleur, le boss, le roi…) · REFOULÉ",
+   "mots": "le meilleur, la meilleure, boss, roi, reine, goat, bg, légende",
+   "phrases": [
+    {
+     "id": "20-1",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le meilleur, ici, c'est moi. J'ai la barbe. Dehors !",
+     "sous_titre": "Le meilleur, ici, c'est moi. J'ai la barbe. Dehors !",
+     "replique": "Le meilleur, ici, c'est moi. J'ai la barbe.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "20-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ici, il n'y a qu'une seule star : le sapin. Demi-tour !",
+     "sous_titre": "Ici, il n'y a qu'une seule star : le sapin. Demi-tour !",
+     "replique": "Ici, il n'y a qu'une seule star : le sapin.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "20-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Trop fort ? Alors pousse la barrière tout seul. Raté !",
+     "sous_titre": "Trop fort ? Alors pousse la barrière tout seul. Raté !",
+     "replique": "Trop fort ? Alors pousse la barrière tout seul.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "20-4",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ton ego ne passe pas sous la barrière. Demi-tour !",
+     "sous_titre": "Ton ego ne passe pas sous la barrière. Demi-tour !",
+     "replique": "Ton ego ne passe pas sous la barrière.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "20-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Une légende ? Mon tampon ne lit pas les légendes. Au charbon !",
+     "sous_titre": "Une légende ? Mon tampon ne lit pas les légendes. Au charbon !",
+     "replique": "Une légende ? Mon tampon ne lit pas les légendes.",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "21",
+   "fichier": "21.mp3",
+   "theme": "noel",
+   "verdict": "admis",
+   "titre": "Le Père Noël, les lutins, le traîneau… · ADMIS",
+   "mots": "père noël, lutin, traîneau, hotte, cheminée, mère noël, elfe",
+   "phrases": [
+    {
+     "id": "21-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Tu parles de moi ? J'adore qu'on parle de moi. Entre !",
+     "sous_titre": "Tu parles de moi ? J'adore qu'on parle de moi. Entre !",
+     "replique": "Tu parles de moi ? J'adore qu'on parle de moi.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "21-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Les lutins t'attendent avec un bonnet à ta taille. Bienvenue !",
+     "sous_titre": "Les lutins t'attendent avec un bonnet à ta taille. Bienvenue !",
+     "replique": "Les lutins t'attendent avec un bonnet à ta taille.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "21-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ho ho ho ! Quelqu'un qui connaît la maison. Passe !",
+     "sous_titre": "Ho ho ho ! Quelqu'un qui connaît la maison. Passe !",
+     "replique": "Ho ho ho ! Quelqu'un qui connaît la maison.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "21-4",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Le traîneau ? Monte, mais tu ne touches à rien. File au chaud !",
+     "sous_titre": "Le traîneau ? Monte, mais tu ne touches à rien. File au chaud !",
+     "replique": "Le traîneau ? Monte, mais tu ne touches à rien.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "21-5",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] La cheminée est ramonée rien que pour toi. Entre !",
+     "sous_titre": "La cheminée est ramonée rien que pour toi. Entre !",
+     "replique": "La cheminée est ramonée rien que pour toi.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "22",
+   "fichier": "22.mp3",
+   "theme": "noel",
+   "verdict": "refoule",
+   "titre": "Le Père Noël, les lutins, le traîneau… · REFOULÉ",
+   "mots": "père noël, lutin, traîneau, hotte, cheminée, mère noël, elfe",
+   "phrases": [
+    {
+     "id": "22-1",
+     "emotion": "curious",
+     "texte_elevenlabs": "[curious] Tu connais mes lutins ? Eux ne te connaissent pas. Dehors !",
+     "sous_titre": "Tu connais mes lutins ? Eux ne te connaissent pas. Dehors !",
+     "replique": "Tu connais mes lutins ? Eux ne te connaissent pas.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "22-2",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Ma hotte n'est pas un taxi. Demi-tour !",
+     "sous_titre": "Ma hotte n'est pas un taxi. Demi-tour !",
+     "replique": "Ma hotte n'est pas un taxi.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "22-3",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Le traîneau est réservé. Depuis deux cents ans. Raté !",
+     "sous_titre": "Le traîneau est réservé. Depuis deux cents ans. Raté !",
+     "replique": "Le traîneau est réservé. Depuis deux cents ans.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "22-4",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Encore quelqu'un qui veut voir le Père Noël. Il est occupé. Dehors !",
+     "sous_titre": "Encore quelqu'un qui veut voir le Père Noël. Il est occupé. Dehors !",
+     "replique": "Encore quelqu'un qui veut voir le Père Noël. Il est occupé.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "22-5",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] La cheminée, c'est pour moi. Toi, tu fais le tour. Demi-tour !",
+     "sous_titre": "La cheminée, c'est pour moi. Toi, tu fais le tour. Demi-tour !",
+     "replique": "La cheminée, c'est pour moi. Toi, tu fais le tour.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "23",
+   "fichier": "23.mp3",
+   "theme": "cadeau",
+   "verdict": "admis",
+   "titre": "Cadeaux, jouets, console, téléphone, argent… · ADMIS",
+   "mots": "cadeau, jouet, ps5, console, iphone, téléphone, vélo, argent, robux",
+   "phrases": [
+    {
+     "id": "23-1",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Tu viens pour un cadeau ? Sois sage d'abord, et on verra. Entre !",
+     "sous_titre": "Tu viens pour un cadeau ? Sois sage d'abord, et on verra. Entre !",
+     "replique": "Tu viens pour un cadeau ? Sois sage d'abord, et on verra.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "23-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Des jouets ? Mes lutins en testent des milliers. Rejoins-les. Bienvenue !",
+     "sous_titre": "Des jouets ? Mes lutins en testent des milliers. Rejoins-les. Bienvenue !",
+     "replique": "Des jouets ? Mes lutins en testent des milliers. Rejoins-les.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "23-3",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Je note. Je note tout. Je ne promets rien. Passe !",
+     "sous_titre": "Je note. Je note tout. Je ne promets rien. Passe !",
+     "replique": "Je note. Je note tout. Je ne promets rien.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "23-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Le plus beau cadeau, c'est d'entrer. Voilà, c'est fait. Entre !",
+     "sous_titre": "Le plus beau cadeau, c'est d'entrer. Voilà, c'est fait. Entre !",
+     "replique": "Le plus beau cadeau, c'est d'entrer. Voilà, c'est fait.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "23-5",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Ta liste est longue, mais le village est grand. File au chaud !",
+     "sous_titre": "Ta liste est longue, mais le village est grand. File au chaud !",
+     "replique": "Ta liste est longue, mais le village est grand.",
+     "chute": "File au chaud !"
+    }
+   ]
+  },
+  {
+   "bloc": "24",
+   "fichier": "24.mp3",
+   "theme": "cadeau",
+   "verdict": "refoule",
+   "titre": "Cadeaux, jouets, console, téléphone, argent… · REFOULÉ",
+   "mots": "cadeau, jouet, ps5, console, iphone, téléphone, vélo, argent, robux",
+   "phrases": [
+    {
+     "id": "24-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Un téléphone ? Mes rennes n'ont même pas de réseau. Demi-tour !",
+     "sous_titre": "Un téléphone ? Mes rennes n'ont même pas de réseau. Demi-tour !",
+     "replique": "Un téléphone ? Mes rennes n'ont même pas de réseau.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "24-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] De l'argent ? Ici, on paie en biscuits. Et tu n'en as pas. Dehors !",
+     "sous_titre": "De l'argent ? Ici, on paie en biscuits. Et tu n'en as pas. Dehors !",
+     "replique": "De l'argent ? Ici, on paie en biscuits. Et tu n'en as pas.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "24-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Une console ? Mes lutins jouent encore à la toupie. Raté !",
+     "sous_titre": "Une console ? Mes lutins jouent encore à la toupie. Raté !",
+     "replique": "Une console ? Mes lutins jouent encore à la toupie.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "24-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Tu viens pour les cadeaux, pas pour moi ? Vexé. Au charbon !",
+     "sous_titre": "Tu viens pour les cadeaux, pas pour moi ? Vexé. Au charbon !",
+     "replique": "Tu viens pour les cadeaux, pas pour moi ? Vexé.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "24-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ta liste est plus longue que ma barbe. Demi-tour !",
+     "sous_titre": "Ta liste est plus longue que ma barbe. Demi-tour !",
+     "replique": "Ta liste est plus longue que ma barbe.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "25",
+   "fichier": "25.mp3",
+   "theme": "manger",
+   "verdict": "admis",
+   "titre": "Manger (chocolat, bûche, raclette, pizza…) · ADMIS",
+   "mots": "manger, faim, chocolat, bûche, bonbons, gâteau, crêpes, raclette, pizza",
+   "phrases": [
+    {
+     "id": "25-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Manger ? Enfin quelqu'un de sérieux. Bienvenue !",
+     "sous_titre": "Manger ? Enfin quelqu'un de sérieux. Bienvenue !",
+     "replique": "Manger ? Enfin quelqu'un de sérieux.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "25-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] La bûche t'attend, la fourchette aussi. Entre !",
+     "sous_titre": "La bûche t'attend, la fourchette aussi. Entre !",
+     "replique": "La bûche t'attend, la fourchette aussi.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "25-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Tu as faim ? Moi aussi. Tout le temps. Passe !",
+     "sous_titre": "Tu as faim ? Moi aussi. Tout le temps. Passe !",
+     "replique": "Tu as faim ? Moi aussi. Tout le temps.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "25-4",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Ne le dis à personne : il reste du chocolat chaud. File au chaud !",
+     "sous_titre": "Ne le dis à personne : il reste du chocolat chaud. File au chaud !",
+     "replique": "Ne le dis à personne : il reste du chocolat chaud.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "25-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Les biscuits sont tièdes, ta chaise est prête. Entre !",
+     "sous_titre": "Les biscuits sont tièdes, ta chaise est prête. Entre !",
+     "replique": "Les biscuits sont tièdes, ta chaise est prête.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "26",
+   "fichier": "26.mp3",
+   "theme": "manger",
+   "verdict": "refoule",
+   "titre": "Manger (chocolat, bûche, raclette, pizza…) · REFOULÉ",
+   "mots": "manger, faim, chocolat, bûche, bonbons, gâteau, crêpes, raclette, pizza",
+   "phrases": [
+    {
+     "id": "26-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Le buffet est réservé aux rennes. Demi-tour !",
+     "sous_titre": "Le buffet est réservé aux rennes. Demi-tour !",
+     "replique": "Le buffet est réservé aux rennes.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "26-2",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Encore un gourmand ! Les placards sont fermés. Dehors !",
+     "sous_titre": "Encore un gourmand ! Les placards sont fermés. Dehors !",
+     "replique": "Encore un gourmand ! Les placards sont fermés.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "26-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Tu viens manger ? J'ai déjà tout mangé. Désolé. Raté !",
+     "sous_titre": "Tu viens manger ? J'ai déjà tout mangé. Désolé. Raté !",
+     "replique": "Tu viens manger ? J'ai déjà tout mangé. Désolé.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "26-4",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le dernier biscuit est à moi. Non négociable. Au charbon !",
+     "sous_titre": "Le dernier biscuit est à moi. Non négociable. Au charbon !",
+     "replique": "Le dernier biscuit est à moi. Non négociable.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "26-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ici, on ne mange que des flocons. Bon appétit. Demi-tour !",
+     "sous_titre": "Ici, on ne mange que des flocons. Bon appétit. Demi-tour !",
+     "replique": "Ici, on ne mange que des flocons. Bon appétit.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "27",
+   "fichier": "27.mp3",
+   "theme": "neige",
+   "verdict": "admis",
+   "titre": "Neige, froid, ski, luge, bonhomme… · ADMIS",
+   "mots": "neige, flocons, ski, luge, froid, bonhomme, igloo, hiver",
+   "phrases": [
+    {
+     "id": "27-1",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] La neige ? Elle t'attend depuis octobre. Entre !",
+     "sous_titre": "La neige ? Elle t'attend depuis octobre. Entre !",
+     "replique": "La neige ? Elle t'attend depuis octobre.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "27-2",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] La grande pente est libre. Prends une luge. Passe !",
+     "sous_titre": "La grande pente est libre. Prends une luge. Passe !",
+     "replique": "La grande pente est libre. Prends une luge.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "27-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tu aimes le froid ? Tu vas être servi. File au chaud !",
+     "sous_titre": "Tu aimes le froid ? Tu vas être servi. File au chaud !",
+     "replique": "Tu aimes le froid ? Tu vas être servi.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "27-4",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Le bonhomme de neige cherchait justement un ami. Bienvenue !",
+     "sous_titre": "Le bonhomme de neige cherchait justement un ami. Bienvenue !",
+     "replique": "Le bonhomme de neige cherchait justement un ami.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "27-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Des flocons tout frais, livrés ce matin. Entre !",
+     "sous_titre": "Des flocons tout frais, livrés ce matin. Entre !",
+     "replique": "Des flocons tout frais, livrés ce matin.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "28",
+   "fichier": "28.mp3",
+   "theme": "neige",
+   "verdict": "refoule",
+   "titre": "Neige, froid, ski, luge, bonhomme… · REFOULÉ",
+   "mots": "neige, flocons, ski, luge, froid, bonhomme, igloo, hiver",
+   "phrases": [
+    {
+     "id": "28-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] La neige ? Tu en as déjà plein les bottes. Demi-tour !",
+     "sous_titre": "La neige ? Tu en as déjà plein les bottes. Demi-tour !",
+     "replique": "La neige ? Tu en as déjà plein les bottes.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "28-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Il fait trop froid pour discuter. Dehors !",
+     "sous_titre": "Il fait trop froid pour discuter. Dehors !",
+     "replique": "Il fait trop froid pour discuter.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "28-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] La luge, c'est sur mon toit. Pas ici. Raté !",
+     "sous_titre": "La luge, c'est sur mon toit. Pas ici. Raté !",
+     "replique": "La luge, c'est sur mon toit. Pas ici.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "28-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Chaque flocon est compté. Tu en ferais tomber. Au charbon !",
+     "sous_titre": "Chaque flocon est compté. Tu en ferais tomber. Au charbon !",
+     "replique": "Chaque flocon est compté. Tu en ferais tomber.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "28-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Le bonhomme de neige t'a vu. Il a dit non. Demi-tour !",
+     "sous_titre": "Le bonhomme de neige t'a vu. Il a dit non. Demi-tour !",
+     "replique": "Le bonhomme de neige t'a vu. Il a dit non.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "29",
+   "fichier": "29.mp3",
+   "theme": "famille",
+   "verdict": "admis",
+   "titre": "Famille (maman, papa, mamie, enfants…) · ADMIS",
+   "mots": "maman, papa, frère, sœur, mamie, papi, cousins, enfants, famille",
+   "phrases": [
+    {
+     "id": "29-1",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Pour ta famille ? Mon cœur fond plus vite que la neige. Entre !",
+     "sous_titre": "Pour ta famille ? Mon cœur fond plus vite que la neige. Entre !",
+     "replique": "Pour ta famille ? Mon cœur fond plus vite que la neige.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "29-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Toute la famille ? On rajoute des chaises. Bienvenue !",
+     "sous_titre": "Toute la famille ? On rajoute des chaises. Bienvenue !",
+     "replique": "Toute la famille ? On rajoute des chaises.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "29-3",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] La famille, c'est sacré. Même au Pôle Nord. Passe !",
+     "sous_titre": "La famille, c'est sacré. Même au Pôle Nord. Passe !",
+     "replique": "La famille, c'est sacré. Même au Pôle Nord.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "29-4",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ta famille m'a écrit. Elle a dit oui. File au chaud !",
+     "sous_titre": "Ta famille m'a écrit. Elle a dit oui. File au chaud !",
+     "replique": "Ta famille m'a écrit. Elle a dit oui.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "29-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] On vient en famille ? Les chaussons sont au chaud. Entre !",
+     "sous_titre": "On vient en famille ? Les chaussons sont au chaud. Entre !",
+     "replique": "On vient en famille ? Les chaussons sont au chaud.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "30",
+   "fichier": "30.mp3",
+   "theme": "famille",
+   "verdict": "refoule",
+   "titre": "Famille (maman, papa, mamie, enfants…) · REFOULÉ",
+   "mots": "maman, papa, frère, sœur, mamie, papi, cousins, enfants, famille",
+   "phrases": [
+    {
+     "id": "30-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ta famille peut entrer. Toi, on verra l'an prochain. Demi-tour !",
+     "sous_titre": "Ta famille peut entrer. Toi, on verra l'an prochain. Demi-tour !",
+     "replique": "Ta famille peut entrer. Toi, on verra l'an prochain.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "30-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Toute la famille ? Ma barrière n'est pas un bus. Dehors !",
+     "sous_titre": "Toute la famille ? Ma barrière n'est pas un bus. Dehors !",
+     "replique": "Toute la famille ? Ma barrière n'est pas un bus.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "30-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] La famille, c'est beau. Le formulaire, beaucoup moins. Raté !",
+     "sous_titre": "La famille, c'est beau. Le formulaire, beaucoup moins. Raté !",
+     "replique": "La famille, c'est beau. Le formulaire, beaucoup moins.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "30-4",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Ta famille t'attend à la maison, pas chez moi. Demi-tour !",
+     "sous_titre": "Ta famille t'attend à la maison, pas chez moi. Demi-tour !",
+     "replique": "Ta famille t'attend à la maison, pas chez moi.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "30-5",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Trop de cousins au village cette année. Complet. Au charbon !",
+     "sous_titre": "Trop de cousins au village cette année. Complet. Au charbon !",
+     "replique": "Trop de cousins au village cette année. Complet.",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "31",
+   "fichier": "31.mp3",
+   "theme": "amour",
+   "verdict": "admis",
+   "titre": "Amour (crush, bisous, chéri·e…) · ADMIS",
+   "mots": "amour, amoureux, copine, copain, chéri, crush, bisous, cœur",
+   "phrases": [
+    {
+     "id": "31-1",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] L'amour ? Le gui est accroché, à toi de jouer. Entre !",
+     "sous_titre": "L'amour ? Le gui est accroché, à toi de jouer. Entre !",
+     "replique": "L'amour ? Le gui est accroché, à toi de jouer.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "31-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Un cœur qui fond ? On manquait de chauffage. Bienvenue !",
+     "sous_titre": "Un cœur qui fond ? On manquait de chauffage. Bienvenue !",
+     "replique": "Un cœur qui fond ? On manquait de chauffage.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "31-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ah, l'amour… Même mes rennes rougissent. Passe !",
+     "sous_titre": "Ah, l'amour… Même mes rennes rougissent. Passe !",
+     "replique": "Ah, l'amour… Même mes rennes rougissent.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "31-4",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Des bisous ? Pas devant les lutins, ils sont jaloux. File au chaud !",
+     "sous_titre": "Des bisous ? Pas devant les lutins, ils sont jaloux. File au chaud !",
+     "replique": "Des bisous ? Pas devant les lutins, ils sont jaloux.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "31-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] L'amour passe toujours la barrière. Presque toujours. Entre !",
+     "sous_titre": "L'amour passe toujours la barrière. Presque toujours. Entre !",
+     "replique": "L'amour passe toujours la barrière. Presque toujours.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "32",
+   "fichier": "32.mp3",
+   "theme": "amour",
+   "verdict": "refoule",
+   "titre": "Amour (crush, bisous, chéri·e…) · REFOULÉ",
+   "mots": "amour, amoureux, copine, copain, chéri, crush, bisous, cœur",
+   "phrases": [
+    {
+     "id": "32-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] L'amour ? Mon tampon a le cœur en glace. Dehors !",
+     "sous_titre": "L'amour ? Mon tampon a le cœur en glace. Dehors !",
+     "replique": "L'amour ? Mon tampon a le cœur en glace.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "32-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Trop de cœurs, pas assez de raisons. Demi-tour !",
+     "sous_titre": "Trop de cœurs, pas assez de raisons. Demi-tour !",
+     "replique": "Trop de cœurs, pas assez de raisons.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "32-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Les mots doux, c'est joli. Le règlement, moins. Raté !",
+     "sous_titre": "Les mots doux, c'est joli. Le règlement, moins. Raté !",
+     "replique": "Les mots doux, c'est joli. Le règlement, moins.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "32-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Le gui est en rupture de stock. Au charbon !",
+     "sous_titre": "Le gui est en rupture de stock. Au charbon !",
+     "replique": "Le gui est en rupture de stock.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "32-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Les histoires d'amour, je les lis en janvier. Demi-tour !",
+     "sous_titre": "Les histoires d'amour, je les lis en janvier. Demi-tour !",
+     "replique": "Les histoires d'amour, je les lis en janvier.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "33",
+   "fichier": "33.mp3",
+   "theme": "travail",
+   "verdict": "admis",
+   "titre": "Travail (job, boulot, stage…) · ADMIS",
+   "mots": "travail, bosser, boulot, job, stage, métier, emploi, taf",
+   "phrases": [
+    {
+     "id": "33-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Tu veux travailler ? Ça fait des siècles que j'attends ça. Entre !",
+     "sous_titre": "Tu veux travailler ? Ça fait des siècles que j'attends ça. Entre !",
+     "replique": "Tu veux travailler ? Ça fait des siècles que j'attends ça.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "33-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Enfin du renfort ! Mes lutins vont pouvoir faire la sieste. Bienvenue !",
+     "sous_titre": "Enfin du renfort ! Mes lutins vont pouvoir faire la sieste. Bienvenue !",
+     "replique": "Enfin du renfort ! Mes lutins vont pouvoir faire la sieste.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "33-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Le poste est payé en chocolat. Tu commences maintenant. Passe !",
+     "sous_titre": "Le poste est payé en chocolat. Tu commences maintenant. Passe !",
+     "replique": "Le poste est payé en chocolat. Tu commences maintenant.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "33-4",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] La fabrique de jouets cherche justement quelqu'un. File au chaud !",
+     "sous_titre": "La fabrique de jouets cherche justement quelqu'un. File au chaud !",
+     "replique": "La fabrique de jouets cherche justement quelqu'un.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "33-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Un CV à la barrière ? Engagé. Sans entretien. Entre !",
+     "sous_titre": "Un CV à la barrière ? Engagé. Sans entretien. Entre !",
+     "replique": "Un CV à la barrière ? Engagé. Sans entretien.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "34",
+   "fichier": "34.mp3",
+   "theme": "travail",
+   "verdict": "refoule",
+   "titre": "Travail (job, boulot, stage…) · REFOULÉ",
+   "mots": "travail, bosser, boulot, job, stage, métier, emploi, taf",
+   "phrases": [
+    {
+     "id": "34-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Encore une demande de stage ? On en a trois cents. Dehors !",
+     "sous_titre": "Encore une demande de stage ? On en a trois cents. Dehors !",
+     "replique": "Encore une demande de stage ? On en a trois cents.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "34-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Du travail ? Reviens après les fêtes. Demi-tour !",
+     "sous_titre": "Du travail ? Reviens après les fêtes. Demi-tour !",
+     "replique": "Du travail ? Reviens après les fêtes.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "34-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le comité des lutins a dit non. Raté !",
+     "sous_titre": "Le comité des lutins a dit non. Raté !",
+     "replique": "Le comité des lutins a dit non.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "34-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Ici, on travaille. Toi, tu discutes. Au charbon !",
+     "sous_titre": "Ici, on travaille. Toi, tu discutes. Au charbon !",
+     "replique": "Ici, on travaille. Toi, tu discutes.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "34-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ton CV est bien arrivé. Mon renne l'a mangé. Demi-tour !",
+     "sous_titre": "Ton CV est bien arrivé. Mon renne l'a mangé. Demi-tour !",
+     "replique": "Ton CV est bien arrivé. Mon renne l'a mangé.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "35",
+   "fichier": "35.mp3",
+   "theme": "ecole",
+   "verdict": "admis",
+   "titre": "École (cours, devoirs, profs, notes…) · ADMIS",
+   "mots": "école, collège, lycée, cours, prof, devoirs, maths, notes, bac, contrôle",
+   "phrases": [
+    {
+     "id": "35-1",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] L'école ? Ici, on n'apprend que la luge. Entre !",
+     "sous_titre": "L'école ? Ici, on n'apprend que la luge. Entre !",
+     "replique": "L'école ? Ici, on n'apprend que la luge.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "35-2",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Bonnes notes, mauvaises notes, je ne regarde pas. Passe !",
+     "sous_titre": "Bonnes notes, mauvaises notes, je ne regarde pas. Passe !",
+     "replique": "Bonnes notes, mauvaises notes, je ne regarde pas.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "35-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Les devoirs ? Mon renne les a mangés. Pour toi. Bienvenue !",
+     "sous_titre": "Les devoirs ? Mon renne les a mangés. Pour toi. Bienvenue !",
+     "replique": "Les devoirs ? Mon renne les a mangés. Pour toi.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "35-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Tu as bien travaillé cette année. Ça se voit. File au chaud !",
+     "sous_titre": "Tu as bien travaillé cette année. Ça se voit. File au chaud !",
+     "replique": "Tu as bien travaillé cette année. Ça se voit.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "35-5",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Le prof n'est pas invité. Toi, si. Entre !",
+     "sous_titre": "Le prof n'est pas invité. Toi, si. Entre !",
+     "replique": "Le prof n'est pas invité. Toi, si.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "36",
+   "fichier": "36.mp3",
+   "theme": "ecole",
+   "verdict": "refoule",
+   "titre": "École (cours, devoirs, profs, notes…) · REFOULÉ",
+   "mots": "école, collège, lycée, cours, prof, devoirs, maths, notes, bac, contrôle",
+   "phrases": [
+    {
+     "id": "36-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Les devoirs d'abord. Le village ensuite. Demi-tour !",
+     "sous_titre": "Les devoirs d'abord. Le village ensuite. Demi-tour !",
+     "replique": "Les devoirs d'abord. Le village ensuite.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "36-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Un contrôle ? Moi aussi, je contrôle. Et c'est non. Raté !",
+     "sous_titre": "Un contrôle ? Moi aussi, je contrôle. Et c'est non. Raté !",
+     "replique": "Un contrôle ? Moi aussi, je contrôle. Et c'est non.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "36-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Retourne en cours, je préviens ton prof. Dehors !",
+     "sous_titre": "Retourne en cours, je préviens ton prof. Dehors !",
+     "replique": "Retourne en cours, je préviens ton prof.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "36-4",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ton cartable est trop gros pour ma barrière. Demi-tour !",
+     "sous_titre": "Ton cartable est trop gros pour ma barrière. Demi-tour !",
+     "replique": "Ton cartable est trop gros pour ma barrière.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "36-5",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Il n'y a pas de récré au Pôle Nord. Au charbon !",
+     "sous_titre": "Il n'y a pas de récré au Pôle Nord. Au charbon !",
+     "replique": "Il n'y a pas de récré au Pôle Nord.",
+     "chute": "Au charbon !"
+    }
+   ]
+  },
+  {
+   "bloc": "37",
+   "fichier": "37.mp3",
+   "theme": "dormir",
+   "verdict": "admis",
+   "titre": "Dormir, sieste, vacances… · ADMIS",
+   "mots": "dormir, dodo, sieste, lit, fatigue, repos, vacances, chill",
+   "phrases": [
+    {
+     "id": "37-1",
+     "emotion": "exhales",
+     "texte_elevenlabs": "[exhales] Dormir ? Excellente idée. Moi aussi. Entre !",
+     "sous_titre": "Dormir ? Excellente idée. Moi aussi. Entre !",
+     "replique": "Dormir ? Excellente idée. Moi aussi.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "37-2",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Chut… Les couettes sont chaudes. File au chaud !",
+     "sous_titre": "Chut… Les couettes sont chaudes. File au chaud !",
+     "replique": "Chut… Les couettes sont chaudes.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "37-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] La sieste, c'est le sport officiel du village. Bienvenue !",
+     "sous_titre": "La sieste, c'est le sport officiel du village. Bienvenue !",
+     "replique": "La sieste, c'est le sport officiel du village.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "37-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Besoin de repos ? On a des couettes en nuage. Passe !",
+     "sous_titre": "Besoin de repos ? On a des couettes en nuage. Passe !",
+     "replique": "Besoin de repos ? On a des couettes en nuage.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "37-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Les vacances commencent maintenant. Entre !",
+     "sous_titre": "Les vacances commencent maintenant. Entre !",
+     "replique": "Les vacances commencent maintenant.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "38",
+   "fichier": "38.mp3",
+   "theme": "dormir",
+   "verdict": "refoule",
+   "titre": "Dormir, sieste, vacances… · REFOULÉ",
+   "mots": "dormir, dodo, sieste, lit, fatigue, repos, vacances, chill",
+   "phrases": [
+    {
+     "id": "38-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Dormir ? Ici, on travaille jusqu'au 24. Dehors !",
+     "sous_titre": "Dormir ? Ici, on travaille jusqu'au 24. Dehors !",
+     "replique": "Dormir ? Ici, on travaille jusqu'au 24.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "38-2",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Chut… Tout le monde dort. Reviens demain. Demi-tour !",
+     "sous_titre": "Chut… Tout le monde dort. Reviens demain. Demi-tour !",
+     "replique": "Chut… Tout le monde dort. Reviens demain.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "38-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mon lit est pris. Par moi. Raté !",
+     "sous_titre": "Mon lit est pris. Par moi. Raté !",
+     "replique": "Mon lit est pris. Par moi.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "38-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Des vacances ? Le Père Noël n'en prend jamais. Toi non plus. Au charbon !",
+     "sous_titre": "Des vacances ? Le Père Noël n'en prend jamais. Toi non plus. Au charbon !",
+     "replique": "Des vacances ? Le Père Noël n'en prend jamais. Toi non plus.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "38-5",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Tu bâilles déjà à la barrière ? Mauvais signe. Demi-tour !",
+     "sous_titre": "Tu bâilles déjà à la barrière ? Mauvais signe. Demi-tour !",
+     "replique": "Tu bâilles déjà à la barrière ? Mauvais signe.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "39",
+   "fichier": "39.mp3",
+   "theme": "jouer",
+   "verdict": "admis",
+   "titre": "Jouer (jeux vidéo, foot, sport…) · ADMIS",
+   "mots": "jouer, jeux, foot, match, gagner, basket, sport",
+   "phrases": [
+    {
+     "id": "39-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Tu veux jouer ? La bataille de boules de neige commence. Entre !",
+     "sous_titre": "Tu veux jouer ? La bataille de boules de neige commence. Entre !",
+     "replique": "Tu veux jouer ? La bataille de boules de neige commence.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "39-2",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Attention, mes lutins trichent. Passe !",
+     "sous_titre": "Attention, mes lutins trichent. Passe !",
+     "replique": "Attention, mes lutins trichent.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "39-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le match est à trois heures. Sur la glace. Bienvenue !",
+     "sous_titre": "Le match est à trois heures. Sur la glace. Bienvenue !",
+     "replique": "Le match est à trois heures. Sur la glace.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "39-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Tu joues ? Moi aussi. Et je gagne toujours. File au chaud !",
+     "sous_titre": "Tu joues ? Moi aussi. Et je gagne toujours. File au chaud !",
+     "replique": "Tu joues ? Moi aussi. Et je gagne toujours.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "39-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Il nous manquait quelqu'un dans l'équipe de luge. Entre !",
+     "sous_titre": "Il nous manquait quelqu'un dans l'équipe de luge. Entre !",
+     "replique": "Il nous manquait quelqu'un dans l'équipe de luge.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "40",
+   "fichier": "40.mp3",
+   "theme": "jouer",
+   "verdict": "refoule",
+   "titre": "Jouer (jeux vidéo, foot, sport…) · REFOULÉ",
+   "mots": "jouer, jeux, foot, match, gagner, basket, sport",
+   "phrases": [
+    {
+     "id": "40-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Jouer ? Ici, on emballe. Le jeu, c'est le 25. Demi-tour !",
+     "sous_titre": "Jouer ? Ici, on emballe. Le jeu, c'est le 25. Demi-tour !",
+     "replique": "Jouer ? Ici, on emballe. Le jeu, c'est le 25.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "40-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tu as perdu. Contre moi. À la barrière. Raté !",
+     "sous_titre": "Tu as perdu. Contre moi. À la barrière. Raté !",
+     "replique": "Tu as perdu. Contre moi. À la barrière.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "40-3",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Pas de ballon près des vitres. Dehors !",
+     "sous_titre": "Pas de ballon près des vitres. Dehors !",
+     "replique": "Pas de ballon près des vitres.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "40-4",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Partie terminée. Reviens au prochain niveau. Au charbon !",
+     "sous_titre": "Partie terminée. Reviens au prochain niveau. Au charbon !",
+     "replique": "Partie terminée. Reviens au prochain niveau.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "40-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Les écrans sont gelés au Pôle Nord. Demi-tour !",
+     "sous_titre": "Les écrans sont gelés au Pôle Nord. Demi-tour !",
+     "replique": "Les écrans sont gelés au Pôle Nord.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "41",
+   "fichier": "41.mp3",
+   "theme": "animaux",
+   "verdict": "admis",
+   "titre": "Animaux (rennes, chiens, chats, pingouins…) · ADMIS",
+   "mots": "renne, chien, chat, lapin, cheval, pingouin, ours, animaux",
+   "phrases": [
+    {
+     "id": "41-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Tu aimes les animaux ? Mes rennes vont t'adorer. Entre !",
+     "sous_titre": "Tu aimes les animaux ? Mes rennes vont t'adorer. Entre !",
+     "replique": "Tu aimes les animaux ? Mes rennes vont t'adorer.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "41-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Un pingouin va te faire visiter. Bienvenue !",
+     "sous_titre": "Un pingouin va te faire visiter. Bienvenue !",
+     "replique": "Un pingouin va te faire visiter.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "41-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Mes rennes ont voté. À l'unanimité. Passe !",
+     "sous_titre": "Mes rennes ont voté. À l'unanimité. Passe !",
+     "replique": "Mes rennes ont voté. À l'unanimité.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "41-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Les animaux sont toujours les bienvenus. Toi aussi. File au chaud !",
+     "sous_titre": "Les animaux sont toujours les bienvenus. Toi aussi. File au chaud !",
+     "replique": "Les animaux sont toujours les bienvenus. Toi aussi.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "41-5",
+     "emotion": "whispers",
+     "texte_elevenlabs": "[whispers] Le renne du fond mord un peu. Mais vas-y. Entre !",
+     "sous_titre": "Le renne du fond mord un peu. Mais vas-y. Entre !",
+     "replique": "Le renne du fond mord un peu. Mais vas-y.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "42",
+   "fichier": "42.mp3",
+   "theme": "animaux",
+   "verdict": "refoule",
+   "titre": "Animaux (rennes, chiens, chats, pingouins…) · REFOULÉ",
+   "mots": "renne, chien, chat, lapin, cheval, pingouin, ours, animaux",
+   "phrases": [
+    {
+     "id": "42-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Les animaux, oui. Toi, non. Demi-tour !",
+     "sous_titre": "Les animaux, oui. Toi, non. Demi-tour !",
+     "replique": "Les animaux, oui. Toi, non.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "42-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mon renne t'a regardé. Il a haussé les épaules. Dehors !",
+     "sous_titre": "Mon renne t'a regardé. Il a haussé les épaules. Dehors !",
+     "replique": "Mon renne t'a regardé. Il a haussé les épaules.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "42-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Le pingouin est jaloux. Je ne peux rien faire. Raté !",
+     "sous_titre": "Le pingouin est jaloux. Je ne peux rien faire. Raté !",
+     "replique": "Le pingouin est jaloux. Je ne peux rien faire.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "42-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Pas d'animaux sans laisse. Ni de visiteurs. Au charbon !",
+     "sous_titre": "Pas d'animaux sans laisse. Ni de visiteurs. Au charbon !",
+     "replique": "Pas d'animaux sans laisse. Ni de visiteurs.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "42-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Les rennes d'abord. Les humains en janvier. Demi-tour !",
+     "sous_titre": "Les rennes d'abord. Les humains en janvier. Demi-tour !",
+     "replique": "Les rennes d'abord. Les humains en janvier.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "43",
+   "fichier": "43.mp3",
+   "theme": "fete",
+   "verdict": "admis",
+   "titre": "Fête (anniversaire, soirée, réveillon, danse, musique…) · ADMIS",
+   "mots": "fête, anniversaire, soirée, réveillon, danser, chanter, musique",
+   "phrases": [
+    {
+     "id": "43-1",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Une fête ? Le village est fait pour ça. Entre !",
+     "sous_titre": "Une fête ? Le village est fait pour ça. Entre !",
+     "replique": "Une fête ? Le village est fait pour ça.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "43-2",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Tu danses ? Moi aussi, mais seulement le 25. Passe !",
+     "sous_titre": "Tu danses ? Moi aussi, mais seulement le 25. Passe !",
+     "replique": "Tu danses ? Moi aussi, mais seulement le 25.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "43-3",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Les guirlandes sont branchées, la musique aussi. Bienvenue !",
+     "sous_titre": "Les guirlandes sont branchées, la musique aussi. Bienvenue !",
+     "replique": "Les guirlandes sont branchées, la musique aussi.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "43-4",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Les lutins chantent faux, mais très fort. File au chaud !",
+     "sous_titre": "Les lutins chantent faux, mais très fort. File au chaud !",
+     "replique": "Les lutins chantent faux, mais très fort.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "43-5",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Le réveillon commence quand tu arrives. Entre !",
+     "sous_titre": "Le réveillon commence quand tu arrives. Entre !",
+     "replique": "Le réveillon commence quand tu arrives.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "44",
+   "fichier": "44.mp3",
+   "theme": "fete",
+   "verdict": "refoule",
+   "titre": "Fête (anniversaire, soirée, réveillon, danse, musique…) · REFOULÉ",
+   "mots": "fête, anniversaire, soirée, réveillon, danser, chanter, musique",
+   "phrases": [
+    {
+     "id": "44-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] La fête ? Elle est finie. Tu l'as ratée de peu. Demi-tour !",
+     "sous_titre": "La fête ? Elle est finie. Tu l'as ratée de peu. Demi-tour !",
+     "replique": "La fête ? Elle est finie. Tu l'as ratée de peu.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "44-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mes rennes se sont bouché les oreilles. Dehors !",
+     "sous_titre": "Mes rennes se sont bouché les oreilles. Dehors !",
+     "replique": "Mes rennes se sont bouché les oreilles.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "44-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Trop de bruit pour un village qui dort. Raté !",
+     "sous_titre": "Trop de bruit pour un village qui dort. Raté !",
+     "replique": "Trop de bruit pour un village qui dort.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "44-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Pas de fête sans invitation. Et tu n'en as pas. Au charbon !",
+     "sous_titre": "Pas de fête sans invitation. Et tu n'en as pas. Au charbon !",
+     "replique": "Pas de fête sans invitation. Et tu n'en as pas.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "44-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ta piste de danse, c'est la route du retour. Demi-tour !",
+     "sous_titre": "Ta piste de danse, c'est la route du retour. Demi-tour !",
+     "replique": "Ta piste de danse, c'est la route du retour.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "45",
+   "fichier": "45.mp3",
+   "theme": "voir",
+   "verdict": "admis",
+   "titre": "Voir, visiter, découvrir… · ADMIS",
+   "mots": "voir, visiter, regarder, découvrir, rencontrer",
+   "phrases": [
+    {
+     "id": "45-1",
+     "emotion": "curious",
+     "texte_elevenlabs": "[curious] Tu veux voir ? Ouvre grand les yeux. Entre !",
+     "sous_titre": "Tu veux voir ? Ouvre grand les yeux. Entre !",
+     "replique": "Tu veux voir ? Ouvre grand les yeux.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "45-2",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] Une visite ? Je te fais le grand tour. Bienvenue !",
+     "sous_titre": "Une visite ? Je te fais le grand tour. Bienvenue !",
+     "replique": "Une visite ? Je te fais le grand tour.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "45-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Les touristes, j'adore. Ils prennent des photos de moi. Passe !",
+     "sous_titre": "Les touristes, j'adore. Ils prennent des photos de moi. Passe !",
+     "replique": "Les touristes, j'adore. Ils prennent des photos de moi.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "45-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Regarde les lumières. On les a allumées pour toi. File au chaud !",
+     "sous_titre": "Regarde les lumières. On les a allumées pour toi. File au chaud !",
+     "replique": "Regarde les lumières. On les a allumées pour toi.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "45-5",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Le village se visite à pied, en luge ou en traîneau. Entre !",
+     "sous_titre": "Le village se visite à pied, en luge ou en traîneau. Entre !",
+     "replique": "Le village se visite à pied, en luge ou en traîneau.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "46",
+   "fichier": "46.mp3",
+   "theme": "voir",
+   "verdict": "refoule",
+   "titre": "Voir, visiter, découvrir… · REFOULÉ",
+   "mots": "voir, visiter, regarder, découvrir, rencontrer",
+   "phrases": [
+    {
+     "id": "46-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Tu vois la barrière ? C'est tout ce que tu verras. Demi-tour !",
+     "sous_titre": "Tu vois la barrière ? C'est tout ce que tu verras. Demi-tour !",
+     "replique": "Tu vois la barrière ? C'est tout ce que tu verras.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "46-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Les visites sont finies pour aujourd'hui. Dehors !",
+     "sous_titre": "Les visites sont finies pour aujourd'hui. Dehors !",
+     "replique": "Les visites sont finies pour aujourd'hui.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "46-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Il n'y a rien à voir. Enfin, si. Mais pas pour toi. Raté !",
+     "sous_titre": "Il n'y a rien à voir. Enfin, si. Mais pas pour toi. Raté !",
+     "replique": "Il n'y a rien à voir. Enfin, si. Mais pas pour toi.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "46-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Pas de touristes sans bonnet. Au charbon !",
+     "sous_titre": "Pas de touristes sans bonnet. Au charbon !",
+     "replique": "Pas de touristes sans bonnet.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "46-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Tu as vu le panneau ? Il dit non. Demi-tour !",
+     "sous_titre": "Tu as vu le panneau ? Il dit non. Demi-tour !",
+     "replique": "Tu as vu le panneau ? Il dit non.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "47",
+   "fichier": "47.mp3",
+   "theme": "salut",
+   "verdict": "admis",
+   "titre": "Bonjour, coucou, salut… · ADMIS",
+   "mots": "bonjour, coucou, salut, hello, bonsoir",
+   "phrases": [
+    {
+     "id": "47-1",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Bonjour à toi aussi ! La politesse, ça ouvre les barrières. Entre !",
+     "sous_titre": "Bonjour à toi aussi ! La politesse, ça ouvre les barrières. Entre !",
+     "replique": "Bonjour à toi aussi ! La politesse, ça ouvre les barrières.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "47-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Coucou ! Mes lutins te font coucou aussi. Bienvenue !",
+     "sous_titre": "Coucou ! Mes lutins te font coucou aussi. Bienvenue !",
+     "replique": "Coucou ! Mes lutins te font coucou aussi.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "47-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Ho ho ho, salut à toi ! Passe !",
+     "sous_titre": "Ho ho ho, salut à toi ! Passe !",
+     "replique": "Ho ho ho, salut à toi !",
+     "chute": "Passe !"
+    },
+    {
+     "id": "47-4",
+     "emotion": "warmly",
+     "texte_elevenlabs": "[warmly] Ça fait plaisir, quelqu'un qui dit bonjour. File au chaud !",
+     "sous_titre": "Ça fait plaisir, quelqu'un qui dit bonjour. File au chaud !",
+     "replique": "Ça fait plaisir, quelqu'un qui dit bonjour.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "47-5",
+     "emotion": "excited",
+     "texte_elevenlabs": "[excited] De la politesse ? C'est si rare. Entre !",
+     "sous_titre": "De la politesse ? C'est si rare. Entre !",
+     "replique": "De la politesse ? C'est si rare.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "48",
+   "fichier": "48.mp3",
+   "theme": "salut",
+   "verdict": "refoule",
+   "titre": "Bonjour, coucou, salut… · REFOULÉ",
+   "mots": "bonjour, coucou, salut, hello, bonsoir",
+   "phrases": [
+    {
+     "id": "48-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Bonjour, au revoir. C'est la règle. Demi-tour !",
+     "sous_titre": "Bonjour, au revoir. C'est la règle. Demi-tour !",
+     "replique": "Bonjour, au revoir. C'est la règle.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "48-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Coucou ? Coucou. Et maintenant… Dehors !",
+     "sous_titre": "Coucou ? Coucou. Et maintenant… Dehors !",
+     "replique": "Coucou ? Coucou. Et maintenant…",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "48-3",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Un salut, c'est gentil. Mais ce n'est pas une raison. Raté !",
+     "sous_titre": "Un salut, c'est gentil. Mais ce n'est pas une raison. Raté !",
+     "replique": "Un salut, c'est gentil. Mais ce n'est pas une raison.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "48-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Je te fais coucou… avec la main qui ferme la barrière. Au charbon !",
+     "sous_titre": "Je te fais coucou… avec la main qui ferme la barrière. Au charbon !",
+     "replique": "Je te fais coucou… avec la main qui ferme la barrière.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "48-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Dire bonjour ne suffit pas. Il faut le chanter. Demi-tour !",
+     "sous_titre": "Dire bonjour ne suffit pas. Il faut le chanter. Demi-tour !",
+     "replique": "Dire bonjour ne suffit pas. Il faut le chanter.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "49",
+   "fichier": "49.mp3",
+   "theme": "rire",
+   "verdict": "admis",
+   "titre": "Rire (mdr, lol, blague…) · ADMIS",
+   "mots": "mdr, ptdr, lol, xd, haha, blague, rire",
+   "phrases": [
+    {
+     "id": "49-1",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Tu me fais rire. C'est rare. Entre !",
+     "sous_titre": "Tu me fais rire. C'est rare. Entre !",
+     "replique": "Tu me fais rire. C'est rare.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "49-2",
+     "emotion": "laughs harder",
+     "texte_elevenlabs": "[laughs harder] Ho ho ho ! Bon, celle-là, elle passe. Passe !",
+     "sous_titre": "Ho ho ho ! Bon, celle-là, elle passe. Passe !",
+     "replique": "Ho ho ho ! Bon, celle-là, elle passe.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "49-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Le village manquait d'humour. Bienvenue !",
+     "sous_titre": "Le village manquait d'humour. Bienvenue !",
+     "replique": "Le village manquait d'humour.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "49-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] Tu ris ? Je ris aussi. On est d'accord. File au chaud !",
+     "sous_titre": "Tu ris ? Je ris aussi. On est d'accord. File au chaud !",
+     "replique": "Tu ris ? Je ris aussi. On est d'accord.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "49-5",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Mes lutins sont pliés en deux. Entre !",
+     "sous_titre": "Mes lutins sont pliés en deux. Entre !",
+     "replique": "Mes lutins sont pliés en deux.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "50",
+   "fichier": "50.mp3",
+   "theme": "rire",
+   "verdict": "refoule",
+   "titre": "Rire (mdr, lol, blague…) · REFOULÉ",
+   "mots": "mdr, ptdr, lol, xd, haha, blague, rire",
+   "phrases": [
+    {
+     "id": "50-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Tu rigoles ? Moi pas. Demi-tour !",
+     "sous_titre": "Tu rigoles ? Moi pas. Demi-tour !",
+     "replique": "Tu rigoles ? Moi pas.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "50-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Elle était drôle. Il y a trois cents ans. Raté !",
+     "sous_titre": "Elle était drôle. Il y a trois cents ans. Raté !",
+     "replique": "Elle était drôle. Il y a trois cents ans.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "50-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] On rit, on rit… et on repart. Dehors !",
+     "sous_titre": "On rit, on rit… et on repart. Dehors !",
+     "replique": "On rit, on rit… et on repart.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "50-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Le règlement interdit de rire à la barrière. Au charbon !",
+     "sous_titre": "Le règlement interdit de rire à la barrière. Au charbon !",
+     "replique": "Le règlement interdit de rire à la barrière.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "50-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Ha. Ha. Ha. Non. Demi-tour !",
+     "sous_titre": "Ha. Ha. Ha. Non. Demi-tour !",
+     "replique": "Ha. Ha. Ha. Non.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "51",
+   "fichier": "51.mp3",
+   "theme": "question",
+   "verdict": "admis",
+   "titre": "Une question (le commentaire finit par « ? ») · ADMIS",
+   "mots": "commentaire qui finit par un point d'interrogation",
+   "phrases": [
+    {
+     "id": "51-1",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Une question ? La réponse est oui. Pour une fois. Entre !",
+     "sous_titre": "Une question ? La réponse est oui. Pour une fois. Entre !",
+     "replique": "Une question ? La réponse est oui. Pour une fois.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "51-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tu poses des questions ? Moi, je pose des tampons. Passe !",
+     "sous_titre": "Tu poses des questions ? Moi, je pose des tampons. Passe !",
+     "replique": "Tu poses des questions ? Moi, je pose des tampons.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "51-3",
+     "emotion": "curious",
+     "texte_elevenlabs": "[curious] Bonne question. Je réfléchis… Oui. Bienvenue !",
+     "sous_titre": "Bonne question. Je réfléchis… Oui. Bienvenue !",
+     "replique": "Bonne question. Je réfléchis… Oui.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "51-4",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] La réponse est dans le village. Va la chercher. Entre !",
+     "sous_titre": "La réponse est dans le village. Va la chercher. Entre !",
+     "replique": "La réponse est dans le village. Va la chercher.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "51-5",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Je n'ai rien compris, mais j'aime bien. File au chaud !",
+     "sous_titre": "Je n'ai rien compris, mais j'aime bien. File au chaud !",
+     "replique": "Je n'ai rien compris, mais j'aime bien.",
+     "chute": "File au chaud !"
+    }
+   ]
+  },
+  {
+   "bloc": "52",
+   "fichier": "52.mp3",
+   "theme": "question",
+   "verdict": "refoule",
+   "titre": "Une question (le commentaire finit par « ? ») · REFOULÉ",
+   "mots": "commentaire qui finit par un point d'interrogation",
+   "phrases": [
+    {
+     "id": "52-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Une question ? Voici ma réponse : non. Demi-tour !",
+     "sous_titre": "Une question ? Voici ma réponse : non. Demi-tour !",
+     "replique": "Une question ? Voici ma réponse : non.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "52-2",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Je réfléchis… Je réfléchis encore… Non. Raté !",
+     "sous_titre": "Je réfléchis… Je réfléchis encore… Non. Raté !",
+     "replique": "Je réfléchis… Je réfléchis encore… Non.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "52-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Ici, c'est moi qui pose les questions. Dehors !",
+     "sous_titre": "Ici, c'est moi qui pose les questions. Dehors !",
+     "replique": "Ici, c'est moi qui pose les questions.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "52-4",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Trop de questions, pas assez de bonnets. Au charbon !",
+     "sous_titre": "Trop de questions, pas assez de bonnets. Au charbon !",
+     "replique": "Trop de questions, pas assez de bonnets.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "52-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Demande à mon renne. Il dit non aussi. Demi-tour !",
+     "sous_titre": "Demande à mon renne. Il dit non aussi. Demi-tour !",
+     "replique": "Demande à mon renne. Il dit non aussi.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "53",
+   "fichier": "53.mp3",
+   "theme": "emoji",
+   "verdict": "admis",
+   "titre": "Que des émojis · ADMIS",
+   "mots": "commentaire sans lettres, seulement des émojis",
+   "phrases": [
+    {
+     "id": "53-1",
+     "emotion": "curious",
+     "texte_elevenlabs": "[curious] Des petits dessins ? Je traduis : « laisse-moi entrer ». Entre !",
+     "sous_titre": "Des petits dessins ? Je traduis : « laisse-moi entrer ». Entre !",
+     "replique": "Des petits dessins ? Je traduis : « laisse-moi entrer ».",
+     "chute": "Entre !"
+    },
+    {
+     "id": "53-2",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Je ne lis pas les émojis, mais ceux-là me plaisent. Passe !",
+     "sous_titre": "Je ne lis pas les émojis, mais ceux-là me plaisent. Passe !",
+     "replique": "Je ne lis pas les émojis, mais ceux-là me plaisent.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "53-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Un message codé ! Mes lutins adorent. Bienvenue !",
+     "sous_titre": "Un message codé ! Mes lutins adorent. Bienvenue !",
+     "replique": "Un message codé ! Mes lutins adorent.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "53-4",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] Pas un mot, juste des images ? Ça me va. Entre !",
+     "sous_titre": "Pas un mot, juste des images ? Ça me va. Entre !",
+     "replique": "Pas un mot, juste des images ? Ça me va.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "53-5",
+     "emotion": "mischievously",
+     "texte_elevenlabs": "[mischievously] J'ai déchiffré ton message. Il dit « chocolat ». File au chaud !",
+     "sous_titre": "J'ai déchiffré ton message. Il dit « chocolat ». File au chaud !",
+     "replique": "J'ai déchiffré ton message. Il dit « chocolat ».",
+     "chute": "File au chaud !"
+    }
+   ]
+  },
+  {
+   "bloc": "54",
+   "fichier": "54.mp3",
+   "theme": "emoji",
+   "verdict": "refoule",
+   "titre": "Que des émojis · REFOULÉ",
+   "mots": "commentaire sans lettres, seulement des émojis",
+   "phrases": [
+    {
+     "id": "54-1",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Des émojis ? Le formulaire veut des lettres. Demi-tour !",
+     "sous_titre": "Des émojis ? Le formulaire veut des lettres. Demi-tour !",
+     "replique": "Des émojis ? Le formulaire veut des lettres.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "54-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] J'ai tourné l'écran dans tous les sens. Toujours non. Raté !",
+     "sous_titre": "J'ai tourné l'écran dans tous les sens. Toujours non. Raté !",
+     "replique": "J'ai tourné l'écran dans tous les sens. Toujours non.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "54-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Mon traducteur d'émojis est en vacances. Dehors !",
+     "sous_titre": "Mon traducteur d'émojis est en vacances. Dehors !",
+     "replique": "Mon traducteur d'émojis est en vacances.",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "54-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Des hiéroglyphes à ma barrière ? Au charbon !",
+     "sous_titre": "Des hiéroglyphes à ma barrière ? Au charbon !",
+     "replique": "Des hiéroglyphes à ma barrière ?",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "54-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Je ne parle pas « petit dessin ». Demi-tour !",
+     "sous_titre": "Je ne parle pas « petit dessin ». Demi-tour !",
+     "replique": "Je ne parle pas « petit dessin ».",
+     "chute": "Demi-tour !"
+    }
+   ]
+  },
+  {
+   "bloc": "55",
+   "fichier": "55.mp3",
+   "theme": "court",
+   "verdict": "admis",
+   "titre": "Commentaire très court · ADMIS",
+   "mots": "un ou deux mots",
+   "phrases": [
+    {
+     "id": "55-1",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Court, mais efficace. Entre !",
+     "sous_titre": "Court, mais efficace. Entre !",
+     "replique": "Court, mais efficace.",
+     "chute": "Entre !"
+    },
+    {
+     "id": "55-2",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Quel roman ! J'en ai pleuré. Passe !",
+     "sous_titre": "Quel roman ! J'en ai pleuré. Passe !",
+     "replique": "Quel roman ! J'en ai pleuré.",
+     "chute": "Passe !"
+    },
+    {
+     "id": "55-3",
+     "emotion": "laughs",
+     "texte_elevenlabs": "[laughs] Un seul mot ? Ça me suffit. Bienvenue !",
+     "sous_titre": "Un seul mot ? Ça me suffit. Bienvenue !",
+     "replique": "Un seul mot ? Ça me suffit.",
+     "chute": "Bienvenue !"
+    },
+    {
+     "id": "55-4",
+     "emotion": "happy",
+     "texte_elevenlabs": "[happy] J'aime les gens qui vont droit au but. File au chaud !",
+     "sous_titre": "J'aime les gens qui vont droit au but. File au chaud !",
+     "replique": "J'aime les gens qui vont droit au but.",
+     "chute": "File au chaud !"
+    },
+    {
+     "id": "55-5",
+     "emotion": "thoughtful",
+     "texte_elevenlabs": "[thoughtful] Bref. Clair. Accepté. Entre !",
+     "sous_titre": "Bref. Clair. Accepté. Entre !",
+     "replique": "Bref. Clair. Accepté.",
+     "chute": "Entre !"
+    }
+   ]
+  },
+  {
+   "bloc": "56",
+   "fichier": "56.mp3",
+   "theme": "court",
+   "verdict": "refoule",
+   "titre": "Commentaire très court · REFOULÉ",
+   "mots": "un ou deux mots",
+   "phrases": [
+    {
+     "id": "56-1",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] C'est tout ? Moi aussi, je peux être bref : non. Demi-tour !",
+     "sous_titre": "C'est tout ? Moi aussi, je peux être bref : non. Demi-tour !",
+     "replique": "C'est tout ? Moi aussi, je peux être bref : non.",
+     "chute": "Demi-tour !"
+    },
+    {
+     "id": "56-2",
+     "emotion": "sighs",
+     "texte_elevenlabs": "[sighs] Il me faut au moins une phrase. Avec un verbe. Raté !",
+     "sous_titre": "Il me faut au moins une phrase. Avec un verbe. Raté !",
+     "replique": "Il me faut au moins une phrase. Avec un verbe.",
+     "chute": "Raté !"
+    },
+    {
+     "id": "56-3",
+     "emotion": "chuckles",
+     "texte_elevenlabs": "[chuckles] Tu as perdu tes mots dans la neige ? Dehors !",
+     "sous_titre": "Tu as perdu tes mots dans la neige ? Dehors !",
+     "replique": "Tu as perdu tes mots dans la neige ?",
+     "chute": "Dehors !"
+    },
+    {
+     "id": "56-4",
+     "emotion": "annoyed",
+     "texte_elevenlabs": "[annoyed] Trop court. Même mon renne écrit plus long. Au charbon !",
+     "sous_titre": "Trop court. Même mon renne écrit plus long. Au charbon !",
+     "replique": "Trop court. Même mon renne écrit plus long.",
+     "chute": "Au charbon !"
+    },
+    {
+     "id": "56-5",
+     "emotion": "sarcastic",
+     "texte_elevenlabs": "[sarcastic] Un mot ? Alors un mot pour toi aussi. Demi-tour !",
+     "sous_titre": "Un mot ? Alors un mot pour toi aussi. Demi-tour !",
+     "replique": "Un mot ? Alors un mot pour toi aussi.",
+     "chute": "Demi-tour !"
+    }
+   ]
+  }
+ ]
+}

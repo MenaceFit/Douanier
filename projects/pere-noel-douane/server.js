@@ -10,6 +10,8 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const { WebSocketServer } = require('ws');
 const { isBad, simple, estGrave } = require('./lib/filtre');
+const { Moments } = require('./lib/moments');
+const { Banque } = require('./lib/banque');
 const { creerTirage, ecrireLocal, propre, sansEmoji, lettres, mulberry32, PART_REFUS } = require('./lib/verdicts');
 const claude = require('./lib/claude');
 const { Voix } = require('./lib/voix');
@@ -31,13 +33,15 @@ const attendre = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r
 const prononcer = n => { const p = String(n || '').replace(/[_.\d]+/g, ' ').replace(/[^\p{L}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim(); return (p.match(/\p{L}/gu) || []).length >= 2 && p.length <= 20 ? p : ''; };
 
 // ---------- réglages (reglages.txt, relu à chaque modification, sans relancer)
-const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3 };
+const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3, heure_de_pointe: 40, journal_tiktok: 'non', moments: 'oui', voix_pere_noel: 'auto' };
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
   try { for (const l of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([a-z_]+)\s*[=:]\s*(.*?)\s*$/i); if (m && !l.trim().startsWith('#') && m[1].toLowerCase() in r) r[m[1].toLowerCase()] = m[2]; } } catch {}
   const num = (v, d, a, b) => { const x = +v; return Number.isFinite(x) && String(v).trim() !== '' ? Math.max(a, Math.min(b, x)) : d; };
   return { partRefus: num(r.part_refus, 40, 0, 100) / 100, palier: Math.round(num(r.palier_likes, 10000, 100, 1e9)), nuitMs: num(r.nuit_magique_secondes, 20, 5, 120) * 1000,
-    voix: oui(r.voix), ia: oui(r.ia), modele: /^claude-[a-z0-9.-]+$/i.test(r.modele) ? r.modele : claude.DEFAULT_MODEL, rejugeMs: num(r.nouvelle_demande_minutes, 3, 0, 120) * 60000 };
+    voix: oui(r.voix), ia: oui(r.ia), modele: /^claude-[a-z0-9.-]+$/i.test(r.modele) ? r.modele : claude.DEFAULT_MODEL, rejugeMs: num(r.nouvelle_demande_minutes, 3, 0, 120) * 60000,
+    pointe: Math.round(num(r.heure_de_pointe, 40, 0, 300)), journalTiktok: oui(r.journal_tiktok), moments: oui(r.moments),
+    voixPn: /^piper$/i.test(String(r.voix_pere_noel).trim()) ? 'piper' : 'auto' };
 }
 
 // ---------- phrases fixes du Père Noël (file vide : une toutes les 20 s)
@@ -84,7 +88,16 @@ function creerServeur(options = {}) {
   // réglages
   const REG_TXT = path.join(o.dossier, 'reglages.txt');
   let REG = lireReglages(REG_TXT);
-  const surReglages = () => { REG = lireReglages(REG_TXT); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'}`); };
+  const surReglages = () => { REG = lireReglages(REG_TXT); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'} · heure de pointe ${REG.pointe || 'jamais'}${REG.journalTiktok ? ' · journal TikTok brut' : ''}`); if (typeof envoyerRegie === 'function') envoyerRegie(); };
+  // part de refoulés réglée depuis la régie : réécrit la ligne part_refus= de reglages.txt (le reste du fichier est gardé)
+  function ecrireRefus(pc) {
+    pc = Math.max(0, Math.min(100, Math.round(+pc))); if (!Number.isFinite(pc)) return;
+    let t = ''; try { t = fs.readFileSync(REG_TXT, 'utf8'); } catch {}
+    const re = /^[ \t]*part_refus[ \t]*[=:][^\r\n]*/m, fin = t.includes('\r\n') ? '\r\n' : '\n';   // fichier Windows (CRLF) : fins de ligne gardées
+    t = re.test(t) ? t.replace(new RegExp(re.source, 'gm'), `part_refus=${pc}`) : t + (t && !t.endsWith('\n') ? fin : '') + `part_refus=${pc}${fin}`;
+    try { fs.writeFileSync(REG_TXT, t); } catch (e) { log('[RÉGIE] reglages.txt illisible : ' + e.message); }
+    surReglages();
+  }
   fs.watchFile(REG_TXT, { interval: 3000 }, surReglages);
 
   // Claude (facultatif) : ANTHROPIC_API_KEY, « ant auth login », ou cle_claude.txt (jamais dans le dépôt)
@@ -110,6 +123,9 @@ function creerServeur(options = {}) {
     try { fs.renameSync(path.join(VOIX_DIR, path.basename(r.url)), f); } catch { return { url: r.url, duree: r.duree }; }
     const v = { url: `/voix_live/${h}.wav`, duree: r.duree }; cacheFixe.set(h, v); return v;
   }
+  // voix ElevenLabs du Père Noël (si les phrases enregistrées sont là et voix_pere_noel=auto) ; sinon Piper
+  const banque = o.banque || new Banque({ dossier: path.join(o.dossier, 'voix_elevenlabs'), log });
+  const banqueOk = () => REG.voix && REG.voixPn !== 'piper' && banque.dispo > 0;
   const direVar = async (texte, locuteur, ms = 5000) => { if (!REG.voix || !texte || !lettres(texte)) return null; if (voix.attendrePret) await voix.attendrePret(8000);
     const r = await voix.dire(texte, ms, locuteur); return r.ok ? { url: r.url, duree: r.duree } : null; };
 
@@ -125,9 +141,20 @@ function creerServeur(options = {}) {
     compteurs.don({ id: 'demo-g1', name: 'Maëlys' }, 1460); compteurs.don({ id: 'demo-g2', name: 'karim.officiel' }, 830); compteurs.don({ id: 'demo-g3', name: 'Chloé 🎀' }, 312);
     compteurs.j.lutins['demo-g1'] = { name: 'Maëlys', avatar: null, ms: 41 * 60000 };
     compteurs.lutinChef({ id: 'demo-g2', name: 'karim.officiel', avatar: null });
+    compteurs.j.visites['demo-5'] = { n: 2, refus: 2 }; compteurs.j.visites['demo-1'] = { n: 1, refus: 0 };   // deux habitués : RÉCIDIVISTE, 2ᵉ visite
   }
+  // moments forts (clips) : notés pendant le vrai live (moments/), et en démo à part (moments_demo/) ; jamais pendant les tests
+  const moments = new Moments({ dossier: path.join(o.donnees, demo ? 'moments_demo' : 'moments'), voixDir: VOIX_DIR, horloge: maintenant, log,
+    actif: () => REG.moments && (o.moments ?? o.live) });
   const conf = { cadeaux: chargerCadeaux(path.join(o.dossier, 'cadeaux.json')) };
   const motsCles = creerMotsCles(path.join(o.dossier, 'mots_cles.json'), maintenant);
+  // bannis.txt : un pseudo par ligne (réglé depuis la régie ou à la main) ; leurs commentaires sont ignorés
+  const BANNIS_TXT = path.join(o.dossier, 'bannis.txt'), cleNom = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
+  let bannis = new Set();
+  const lireBannis = () => { try { bannis = new Set(fs.readFileSync(BANNIS_TXT, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(cleNom)); } catch { bannis = new Set(); } };
+  const ecrireBannis = () => { try { fs.writeFileSync(BANNIS_TXT, '# Pseudos bannis du poste (un par ligne). Leurs commentaires sont ignorés. Modifiable ici ou depuis la régie.\n' + [...bannis].join('\n') + '\n'); } catch (e) { log('[RÉGIE] bannis.txt : ' + e.message); } };
+  const estBanni = u => !!u && [u.id, u.handle, u.name].some(x => x && bannis.has(cleNom(x)));
+  lireBannis(); fs.watchFile(BANNIS_TXT, { interval: 3000 }, lireBannis);
   const lus = new Map();          // id -> heure du dernier passage à la barrière (nouvelle demande après quelques minutes)
   const recentes = [];
   const intermedes = [];          // annonces du Père Noël jouées entre deux visiteurs (nouveau lutin en chef, nuit magique)
@@ -185,17 +212,43 @@ function creerServeur(options = {}) {
       if (!/^[a-z0-9_-]+\.wav$/i.test(n) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' }); return fs.createReadStream(f).pipe(res);
     }
+    if (u.pathname.startsWith('/voix_elevenlabs/phrases/')) {
+      const n = path.basename(u.pathname), f = path.join(o.dossier, 'voix_elevenlabs', 'phrases', n);
+      if (!/^[\w-]+\.(mp3|wav|ogg)$/i.test(n) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(n).toLowerCase()] || 'audio/mpeg', 'Cache-Control': 'max-age=86400' }); return fs.createReadStream(f).pipe(res);
+    }
     if (u.pathname.startsWith('/vendor/three/')) return servirFichier(res, THREE_DIR, u.pathname.slice('/vendor/three/'.length));
     if (u.pathname === '/regie') return servirFichier(res, PUB, 'regie.html');
     if (musique.servir(req, res, u)) return;
     servirFichier(res, PUB, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
   });
   const wss = new WebSocketServer({ server, verifyClient: info => keyOk(info.req, new URL(info.req.url, 'http://x')) });
-  const send = obj => { const s = JSON.stringify(obj); wss.clients.forEach(c => c.readyState === 1 && c.send(s)); };
+  const send = obj => { moments.noter(obj); const s = JSON.stringify(obj); wss.clients.forEach(c => c.readyState === 1 && c.send(s)); };
   musique = o.sansMusique ? { radioPage: () => ({ actif: true, volume: 35, titres: true, pistes: [] }), radioMsg() {}, servir: () => false, arreter() {} } : creerMusique({ dossier: o.dossier, send, log });
 
   // ---------- messages vers la page
-  const msgFile = () => ({ type: 'file', visibles: file.visibles(6), total: file.total });
+  // heure de pointe : la file déborde (≥ heure_de_pointe), le poste accélère ; s'arrête quand elle redescend sous 60 %
+  let pointe = false;
+  function majPointe() {
+    const seuil = REG.pointe, avant = pointe;
+    if (!seuil) pointe = false; else if (!pointe && file.total >= seuil) pointe = true; else if (pointe && file.total < seuil * 0.6) pointe = false;
+    if (pointe !== avant) { log(pointe ? `[POINTE] ⚡ ${file.total} personnes dans la file : heure de pointe, le poste accélère` : '[POINTE] la file redescend : rythme normal'); if (typeof envoyerRegie === 'function') setImmediate(envoyerRegie); }
+    return pointe;
+  }
+  const msgFile = () => ({ type: 'file', visibles: file.visibles(6), total: file.total, pointe: majPointe() });
+  const msgRegie = () => ({ type: 'regie_etat', partRefus: Math.round(REG.partRefus * 100), bannis: [...bannis].slice(-50), total: file.total, pointe, pause });
+  const envoyerRegie = () => send(msgRegie());
+  // « @léa : 23ᵉ place » : annoncé à qui entre dans la file hors des 6 pseudos affichés (au plus un toutes les 1,5 s : le dernier gagne)
+  let placeMin = null, placeAttente = null;
+  function annoncerPlace(user, cadeau = false) {
+    const envoi = (id, name, kdo) => { const pos = file.position(id); if (pos) send({ type: 'place', name, position: pos, total: file.total, cadeau: kdo }); };
+    if (cadeau) return envoi(user.id, user.name, true);
+    if (file.position(user.id) <= 6) return;
+    if (placeMin) { placeAttente = user; return; }
+    envoi(user.id, user.name, false);
+    const suite = () => { placeMin = null; if (placeAttente) { const u = placeAttente; placeAttente = null; if (file.position(u.id) > 6) { envoi(u.id, u.name, false); placeMin = setTimeout(suite, 1500); } } };
+    placeMin = setTimeout(suite, 1500);
+  }
   const msgCompteurs = () => ({ type: 'compteurs', ...compteurs.compteurs() });
   const msgLikes = () => ({ type: 'likes', total: likes, objectif, palier: REG.palier });
   const msgRole = (annonce = false) => ({ type: 'role', chef: compteurs.chef(), annonce });
@@ -203,7 +256,7 @@ function creerServeur(options = {}) {
   const msgTop = () => ({ type: 'top', top: compteurs.top(3).map(g => ({ name: g.name, avatar: g.avatar, pieces: g.pieces })) });
   const msgPanneau = () => ({ type: 'panneau', lignes: EFFETS.map(e => ({ effet: e, libelle: LIBELLES[e], compte: compteurs.effets()[e] || 0, icone: icones[e] || null })) });
   const etat = () => ({ type: 'etat', boot: BOOT, demo, pause, ...compteurs.compteurs(), likes: msgLikes(), file: msgFile(), chef: compteurs.chef(), meilleur: msgMeilleur().meilleur,
-    top: msgTop().top, panneau: msgPanneau().lignes, nuit: Math.max(0, nuitJusqu - Date.now()), radio: musique.radioPage(), courant: !!courant });
+    top: msgTop().top, panneau: msgPanneau().lignes, nuit: Math.max(0, nuitJusqu - Date.now()), radio: musique.radioPage(), courant: !!courant, regie: msgRegie() });
   const BOOT = Date.now();
 
   // ---------- utilisateurs
@@ -230,7 +283,7 @@ function creerServeur(options = {}) {
     const chefNom = chefCitable(item);
     if (!grave && iaDispo()) {
       try {
-        const r = await claude.ecrireClaude(CLIENT, { raison, verdict, recentes, lutinChef: chefNom, model: REG.modele, timeoutMs: o.claudeDelaiMs });
+        const r = await claude.ecrireClaude(CLIENT, { raison, verdict, recentes, lutinChef: chefNom, deja: compteurs.deja(item.id), model: REG.modele, timeoutMs: o.claudeDelaiMs });
         iaPanne = 0; return r;
       } catch (e) {
         const st = e.status;
@@ -247,6 +300,11 @@ function creerServeur(options = {}) {
     const aDire = sansEmoji(raison);
     const pV1 = direVar(aDire, 'jessica', rapide ? 1200 : 5000);
     if (item.avatar) chercherImage(imgSrc(item.avatar)).catch(() => {});
+    const b = banqueOk() ? banque.choisir({ raison, verdict, grave, chef: !!chefCitable(item) }) : null;
+    if (b) {   // phrase enregistrée : pas d'appel à Claude (sa réplique ne pourrait pas être dite par cette voix)
+      const l = local(item, raison, verdict);
+      return { ...l, replique: b.replique, chute: b.chute, verdict: b.verdict, grave: grave || l.grave, source: 'elevenlabs', raison, voix_raison: await pV1, voix_pn: b.voix };
+    }
     const r = rapide ? local(item, raison, verdict) : await ecrire(item, raison, verdict, grave);
     const [v1, v2] = await Promise.all([pV1, direVar(`${r.replique} ${r.chute}`, 'pierre', rapide ? 1500 : 5000)]);
     return { ...r, raison, voix_raison: v1, voix_pn: v2 };
@@ -265,11 +323,12 @@ function creerServeur(options = {}) {
     const mc = motsCles.detecter(t);
     if (mc) { log(`[MOT-CLÉ] ${user.name} : ${mc.effet}`); send({ type: 'effet', effet: 'mot_cle', mot: mc.effet, name: user.name }); }
     const verdict = tirage();   // tiré AVANT toute règle qui dépend de la file : un cadeau ne peut pas décaler la suite des verdicts
+    if (estBanni(user)) return null;   // tiré avant : bannir quelqu'un ne décale pas les verdicts des autres
     if (courant && courant.id === user.id) return null;
     const vu = lus.get(user.id); if (vu && Date.now() - vu < REG.rejugeMs && !file.trouver(user.id)) return null;
     const r = file.ajouter(user, t, { verdict }); if (!r) return null;
     if (r.nouveau) log(`[DEMANDE] ${user.name} : ${t.slice(0, 80)}  (file : ${file.total})${r.jetons.length ? ' · jeton de cadeau appliqué : ' + r.jetons.join(', ') : ''}`);
-    send(msgFile()); precharger(); boucle();
+    send(msgFile()); if (r.nouveau) annoncerPlace(user); precharger(); boucle();
     return r;
   }
 
@@ -284,14 +343,14 @@ function creerServeur(options = {}) {
     send(msgTop()); send(msgPanneau());
     if (effet in EFFETS_FILE) {
       const r = file.cadeau(user, effet);
-      if (r.applique) { log(`   ${user.name} passe n°${r.position} dans la file`); send(msgFile()); precharger(); }
+      if (r.applique) { log(`   ${user.name} passe n°${r.position} dans la file`); send(msgFile()); annoncerPlace(user, true); precharger(); }
       else if (r.jeton) log(`   ${user.name} n'est pas dans la file : jeton de 10 min pour son prochain commentaire`);
     } else if (effet === 'avalanche') {
       send({ type: 'effet', effet: 'avalanche', name: user.name, ms: 4000 });
     } else if (effet === 'lutin_chef') {
       compteurs.lutinChef(user); send(msgRole(true)); send(msgMeilleur());
       const n = prononcer(user.name);
-      intermedes.push({ type: 'annonce', texte: `Nouveau lutin en chef : @${user.name} !`, dit: n ? `Nouveau lutin en chef : ${n} !` : 'Nouveau lutin en chef !', fixe: !n });
+      intermedes.push({ type: 'annonce', texte: `Nouveau lutin en chef : @${user.name} !`, dit: n ? `Nouveau lutin en chef : ${n} !` : 'Nouveau lutin en chef !', fixe: !n, banque: 'lutin_chef', nom: user.name });
       boucle();
     }
     return effet;
@@ -305,7 +364,7 @@ function creerServeur(options = {}) {
       objectif = objectifApres(likes); nuitJusqu = Date.now() + REG.nuitMs;
       log(`[LIKES] ${likes} likes : NUIT MAGIQUE pendant ${REG.nuitMs / 1000} s !`);
       send({ type: 'effet', effet: 'nuit_magique', ms: REG.nuitMs, likes });
-      intermedes.unshift({ type: 'annonce', texte: 'Ho ho ho ! Nuit magique au village !', dit: 'Ho ho ho ! Nuit magique au village !', fixe: true });
+      intermedes.unshift({ type: 'annonce', texte: 'Ho ho ho ! Nuit magique au village !', dit: 'Ho ho ho ! Nuit magique au village !', fixe: true, banque: 'nuit_magique' });
       boucle();
     }
     if (!likesMinuterie) likesMinuterie = setTimeout(() => { likesMinuterie = null; send(msgLikes()); }, Math.max(0, 250 - (Date.now() - likesEnvoi)));
@@ -315,18 +374,22 @@ function creerServeur(options = {}) {
   // ---------- boucle du poste : un visiteur à la fois, la page dit « fini »
   const pagesPretes = () => [...wss.clients].some(c => c.readyState === 1 && c.pret);
   function envoyerVisiteur(item, prep) {
-    const num = compteurs.numeroSuivant(), cpt = compteurs.verdict(prep.verdict), h = fnv(item.name);
-    const jid = ++jidSeq; courant = { jid, id: item.id, debut: Date.now(), max: 25000 };
+    moments.etatAvant(etat());   // l'écran juste avant ce visiteur : point de départ d'un clip
+    const num = compteurs.numeroSuivant(), cpt = compteurs.verdict(prep.verdict), h = fnv(item.name), vis = compteurs.visite(item, prep.verdict);
+    const jid = ++jidSeq; courant = { jid, id: item.id, name: item.name, debut: Date.now(), max: 25000 };
     lus.set(item.id, Date.now()); if (lus.size > 5000) lus.delete(lus.keys().next().value);
     recentes.push(prep.replique); if (recentes.length > 8) recentes.shift();
     recentsPostes.push(prep.poste); if (recentsPostes.length > 8) recentsPostes.shift();
     log(`[VISITEUR] n°${String(num).padStart(5, '0')} ${item.name} → ${prep.verdict === 'admis' ? 'ADMIS' : 'REFOULÉ'}${prep.grave ? ' (sujet grave : 3114)' : ''} · ${prep.source}${prep.voix_pn ? '' : ' · sans voix'} · ${prep.poste} · ${prep.replique} ${prep.chute}`);
     send({ type: 'visiteur', jid, num, pseudo: item.name, avatar: item.avatar, raison: item.raison, poste: prep.poste, verdict: prep.verdict, replique: prep.replique,
       chute: prep.chute, grave: !!prep.grave, voix_raison: prep.voix_raison, voix_pn: prep.voix_pn, vehicule: VEHICULES[h % 3], teinte: (h >>> 2) % 6,
-      variante: (h >>> 5) % 16, source: prep.source, compteurs: cpt, nuit: Date.now() < nuitJusqu });
+      variante: (h >>> 5) % 16, source: prep.source, compteurs: cpt, nuit: Date.now() < nuitJusqu,
+      visite: vis.n, recidiviste: !prep.grave && vis.n > 1 && vis.refusAvant > 0 });
     send(msgFile());
   }
   async function jouerIntermede(it) {
+    const b = it.banque && banqueOk() ? banque.annonce(it.banque) : null;
+    if (b) { const jid = ++jidSeq; courant = { jid, debut: Date.now(), max: 12000 }; return send({ type: 'parle', jid, genre: it.type, texte: it.nom ? `${b.texte} · @${it.nom}` : b.texte, voix: b.voix, attendre: true }); }
     const v = it.fixe ? await direFixe(it.dit) : await direVar(it.dit, 'pierre', 3000);
     const jid = ++jidSeq; courant = { jid, debut: Date.now(), max: 12000 };
     send({ type: 'parle', jid, genre: it.type, texte: it.texte, voix: v, attendre: true });
@@ -349,7 +412,10 @@ function creerServeur(options = {}) {
   }
   async function attente() {   // file vide : le Père Noël parle de temps en temps
     if (Date.now() - derniereActivite < 6000 || Date.now() - derniereAttente < 20000) return;
-    derniereAttente = Date.now(); const texte = ATTENTE[iAttente++ % ATTENTE.length];
+    derniereAttente = Date.now();
+    const b = banqueOk() ? banque.annonce('attente') : null;
+    if (b) return send({ type: 'parle', genre: 'attente', texte: b.texte, voix: b.voix, attendre: false });
+    const texte = ATTENTE[iAttente++ % ATTENTE.length];
     const v = await direFixe(texte);
     send({ type: 'parle', genre: 'attente', texte, voix: v, attendre: false });
   }
@@ -359,8 +425,18 @@ function creerServeur(options = {}) {
 
   // ---------- régie (clavier de la page ou /regie) : pause, suivant, démo
   let demoArret = null;
-  function regie(action) {
-    if (action === 'pause') { pause = !pause; log(pause ? '[RÉGIE] ⏸ pause : la barrière attend' : '[RÉGIE] ▶ reprise'); send({ type: 'etat_pause', pause }); boucle(); }
+  function regie(action, m = {}) {
+    if (action === 'pause') { pause = !pause; log(pause ? '[RÉGIE] ⏸ pause : la barrière attend' : '[RÉGIE] ▶ reprise'); send({ type: 'etat_pause', pause }); envoyerRegie(); boucle(); }
+    else if (action === 'refus') { ecrireRefus(m.valeur); log(`[RÉGIE] part de refoulés : ${Math.round(REG.partRefus * 100)} % (pour les prochains commentaires)`); }
+    else if (action === 'bannir') {
+      const n = cleNom(m.nom).slice(0, 40); if (!n) return;
+      bannis.add(n); ecrireBannis();
+      for (const it of [...file.items]) if (estBanni(it)) file.retirer(it.id);
+      log(`[RÉGIE] 🚫 ${n} banni : ses commentaires sont ignorés`); send(msgFile());
+      if (courant && courant.id && estBanni({ id: courant.id, name: courant.name })) { send({ type: 'passer', jid: courant.jid }); courant = null; boucle(); }
+      envoyerRegie();
+    }
+    else if (action === 'debannir') { const n = cleNom(m.nom); if (bannis.delete(n)) { ecrireBannis(); log(`[RÉGIE] ${n} n'est plus banni`); } envoyerRegie(); }
     else if (action === 'suivant') { if (courant) { log('[RÉGIE] ⏭ visiteur suivant'); send({ type: 'passer', jid: courant.jid }); courant = null; } boucle(); }
     else if (action === 'demo') { if (demoArret) { demoArret(); demoArret = null; log('[RÉGIE] démo arrêtée'); } else { demoArret = lancerDemo(); log('[RÉGIE] démo lancée'); } }
     else if (action === 'musique') { log('[RÉGIE] musique : coupée ou remise sur l\'écran'); send({ type: 'musique_bascule' }); }
@@ -388,8 +464,8 @@ function creerServeur(options = {}) {
         const autres = [...wss.clients].some(c => c !== ws && c.readyState === 1 && c.pret);
         ws.pret = true; if (courant && !autres) courant = null; return boucle();
       }
-      if (m.type === 'fini') { if (courant && m.jid === courant.jid) { courant = null; derniereActivite = Date.now(); boucle(); } return; }
-      if (m.type === 'regie') return regie(String(m.action || ''));
+      if (m.type === 'fini') { moments.terminer(m.jid); if (courant && m.jid === courant.jid) { courant = null; derniereActivite = Date.now(); boucle(); } return; }
+      if (m.type === 'regie') return regie(String(m.action || ''), m);
       if (m.type === 'ecran') return ecran(ws, m);
       if (m.type === 'perf') return perf(ws, m);
       if (m.type === 'radio') return musique.radioMsg(m);
@@ -419,14 +495,23 @@ function creerServeur(options = {}) {
     for (const [e, c] of Object.entries(choix)) icones[e] = imgUrl(c.img);
     if (Object.keys(choix).length) { log(`[CADEAUX] icônes du panneau : ${Object.keys(choix).length}/5 cadeaux TikTok trouvés`); send(msgPanneau()); }
   }
+  // journal_tiktok=oui : chaque événement reçu de TikTok est écrit tel quel dans journal_tiktok.jsonl (diagnostic ; 20 Mo max)
+  const JOURNAL_TT = path.join(o.donnees, 'journal_tiktok.jsonl'); let journalTaille = -1;
+  function journalBrut(type, d) {
+    if (!REG.journalTiktok) return;
+    if (journalTaille < 0) { try { journalTaille = fs.statSync(JOURNAL_TT).size; } catch { journalTaille = 0; } log(`[ESSAI] journal TikTok brut : ${JOURNAL_TT}`); }
+    if (journalTaille > 20e6) return;
+    let l; try { l = JSON.stringify({ t: new Date().toISOString(), type, d }, (k, v) => typeof v === 'string' && v.length > 300 ? v.slice(0, 300) + '…' : v) + '\n'; } catch { return; }
+    journalTaille += l.length; fs.appendFile(JOURNAL_TT, l, () => {});
+  }
   function live() {
     const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-live-connector');
     conn = new TikTokLiveConnection(o.utilisateur, { signApiKey: process.env.EULER_KEY || undefined, enableExtendedGiftInfo: true });
-    conn.on(WebcastEvent.CHAT, d => { const u = toUser(d.user); if (!u) return; nChats++; const t = String(d.comment ?? d.content ?? '');
+    conn.on(WebcastEvent.CHAT, d => { journalBrut('chat', d); const u = toUser(d.user); if (!u) return; nChats++; const t = String(d.comment ?? d.content ?? '');
       log(`[CHAT] ${u.name} : ${t.slice(0, 80)}`); chat(u, t); });
-    conn.on(WebcastEvent.LIKE, d => like(d.count ?? d.likeCount, d.total ?? d.totalLikeCount));
-    conn.on(WebcastEvent.FOLLOW, d => follow(toUser(d.user)));
-    conn.on(WebcastEvent.GIFT, d => { const c = lireCadeau(d); if (!c) return; cadeau(toUser(d.user), c).catch(e => log('[cadeau] ' + e.message)); });
+    conn.on(WebcastEvent.LIKE, d => { journalBrut('like', d); like(d.count ?? d.likeCount, d.total ?? d.totalLikeCount); });
+    conn.on(WebcastEvent.FOLLOW, d => { journalBrut('follow', d); follow(toUser(d.user)); });
+    conn.on(WebcastEvent.GIFT, d => { journalBrut('gift', d); const c = lireCadeau(d); if (!c) return; cadeau(toUser(d.user), c).catch(e => log('[cadeau] ' + e.message)); });
     conn.on(ControlEvent.DISCONNECTED, () => { log('Déconnecté — nouvelle tentative dans 20 s'); setTimeout(essayer, 20000); });
     conn.on(WebcastEvent.STREAM_END, () => log('Live terminé.'));
     async function essayer() {
@@ -486,7 +571,7 @@ function creerServeur(options = {}) {
   }
   function arreter() {
     clearInterval(minuterieBoucle); clearInterval(minuterieMeilleur); clearInterval(minuterieBilan); clearTimeout(minuterieAttente); clearTimeout(likesMinuterie);
-    fs.unwatchFile(REG_TXT, surReglages); fs.unwatchFile(LIEN_TXT, lienMaj); motsCles.arreter(); musique.arreter();
+    fs.unwatchFile(REG_TXT, surReglages); fs.unwatchFile(LIEN_TXT, lienMaj); fs.unwatchFile(BANNIS_TXT, lireBannis); clearTimeout(placeMin); motsCles.arreter(); musique.arreter();
     if (demoArret) demoArret(); try { conn && conn.disconnect(); } catch {}
     if (!o.voixObjet) try { voix.arreter(); } catch {}
     compteurs.persister();

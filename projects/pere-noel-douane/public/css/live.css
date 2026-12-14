@@ -37,6 +37,7 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
   filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
 #ruban svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #ruban span { position: relative; font: 30px/1 var(--lilita); color: #fff; letter-spacing: .5px; text-shadow: 0 2px 0 #8f1518; white-space: nowrap; }
+#ruban span.noel { color: #ffe27a; font-size: 34px; letter-spacing: 1.5px; }
 #titre-musique { left: 140px; top: 288px; width: 800px; text-align: center; font: 800 17px/1.2 var(--nunito); color: #fff; text-shadow: 0 1px 3px #000; z-index: 5;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -59,7 +60,10 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 .avatar.photo .initiales { display: none; }
 .avatar .initiales { font: 900 1em/1 var(--nunito); color: #fff; text-transform: uppercase; }
 #avatar { left: 30px; top: 88px; width: 150px; height: 150px; border-radius: 18px; border: 4px solid #1b1b2a; font-size: 60px; }
-#pseudo { left: 231px; top: 91px; height: 52px; font: 900 50px/52px var(--nunito); color: #111; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+#visite { left: 109px; top: 74px; z-index: 2; padding: 3px 10px 2px; border-radius: 7px; background: #ff8a00; border: 2.5px solid #1b1b2a; color: #fff;
+  font: 900 17px/20px var(--nunito); letter-spacing: .6px; white-space: nowrap; transform: translateX(-50%) rotate(-7deg); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+#visite.recidiviste { background: #d62d30; }
+#pseudo { left: 231px; top: 91px; height: 52px; font: 900 50px/52px var(--nunito); color: #111; white-space: nowrap; max-width: 286px; overflow: hidden; text-overflow: ellipsis; }   /* s'arrête avant le panneau (x 659) */
 .etiquette { font: 900 18px/20px var(--nunito); letter-spacing: .6px; white-space: nowrap; }
 #lbl-raison { left: 231px; top: 160px; color: #e8a33d; }
 #raison { left: 231px; top: 186px; width: 288px; font: 900 30px/34px var(--nunito); color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -72,13 +76,14 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #carte.fantome #pseudo { color: #4d2dc6; }
 
 /* ---------- panneau des cadeaux */
-#panneau { left: 659px; top: 386px; width: 287px; height: 385px; border-radius: 16px; z-index: 11; background: rgba(150,152,165,.55);
+#panneau { left: 659px; top: 386px; width: 287px; height: 385px; border-radius: 16px; z-index: 11; background: linear-gradient(180deg, rgba(34,38,86,.72), rgba(24,28,66,.72)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.28);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow: visible; }
 #panneau .ligne { position: absolute; left: 0; width: 287px; height: 77px; }
-#panneau .ligne .icone { position: absolute; left: 16px; top: 8px; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-#panneau .ligne .compte { position: absolute; left: 4px; top: 54px; width: 80px; text-align: center; font: 900 16px/1 var(--nunito); color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#panneau .ligne .icone { position: absolute; left: 12px; top: 4px; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+#panneau .ligne .compte { position: absolute; left: 2px; top: 50px; width: 88px; text-align: center; font: 900 22px/1 var(--nunito); color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; }
 #panneau .ligne .lib { position: absolute; left: 101px; top: 0; width: 178px; height: 77px; display: flex; align-items: center;
-  font: 900 24px/1.02 var(--nunito); color: #fff; white-space: nowrap; text-shadow: 0 2px 0 rgba(20,20,40,.55), 0 0 6px rgba(20,20,40,.55); }
+  font: 900 27px/1.02 var(--nunito); color: #fff; white-space: nowrap; -webkit-text-stroke: 6px #111; paint-order: stroke fill; letter-spacing: .3px; }
+#panneau .ligne + .ligne::before { content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; background: rgba(255,255,255,.14); }
 #panneau .ligne:last-child .lib { align-items: flex-end; padding-bottom: 3px; }
 #panneau .ligne.eclat { animation: eclat .4s ease-out; }
 @keyframes eclat { 0% { transform: scale(1); filter: none; } 35% { transform: scale(1.08); filter: drop-shadow(0 0 14px #ffd34d) brightness(1.25); } 100% { transform: scale(1); filter: none; } }
@@ -94,6 +99,11 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #likes .texte { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 19px/1 var(--nunito); color: #fff; text-shadow: 0 1px 2px rgba(80,0,30,.8); white-space: nowrap; }
 #file-reste { left: 638px; top: 712px; width: 238px; height: 34px; border-radius: 17px; z-index: 13; background: rgba(25,25,40,.78);
   display: flex; align-items: center; justify-content: center; font: 900 20px/1 var(--nunito); color: #ffe9a8; white-space: nowrap; }
+#file-reste.pointe { background: linear-gradient(90deg, #ff8a00, #ff4d1f); color: #fff; box-shadow: 0 0 14px rgba(255,120,0,.65); animation: pointe 1s ease-in-out infinite; }
+@keyframes pointe { 50% { box-shadow: 0 0 22px rgba(255,150,0,.95); } }
+#file-reste.place { width: auto; min-width: 238px; max-width: 308px; padding: 0 14px; background: #ffe27a; color: #3a2600; border: 2.5px solid #111; animation: none; }
+#file-reste.place .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#file-reste.place .p { flex: none; white-space: pre; }
 #chef { left: 624px; top: 771px; width: 252px; height: 77px; border-radius: 14px; z-index: 13; background: rgba(45,40,140,.88); border: 2px solid #8fb3ff;
   box-shadow: 0 6px 14px rgba(0,0,0,.35); }
 #chef .avatar { position: absolute; left: 9px; top: 8.5px; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; font-size: 22px; background: #6a5cff; }
@@ -120,12 +130,15 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 .pil { position: absolute; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; border: 2.5px solid #111; font: 900 18px/25px var(--nunito); color: #111;
   white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis; transform: translate(-50%, -50%); transition: left .35s ease, top .35s ease, opacity .35s ease;
   box-shadow: 0 3px 6px rgba(0,0,0,.25); }
+.pil[data-rang="0"] { background: #ffe27a; max-width: 300px; }
+.pil[data-rang="0"]::before { content: 'SUIVANT · '; font-size: 14px; letter-spacing: .5px; color: #8a4b00; }
 #pastille { left: 449px; top: 1006px; height: 46px; padding: 0 18px; border-radius: 23px; background: #fff4c2; border: 3px solid #111; z-index: 7;
   font: 900 30px/40px var(--nunito); color: #111; white-space: nowrap; transform: translate(-50%, -50%); box-shadow: 0 4px 10px rgba(0,0,0,.3); max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- sous-titre, aide, notifications, bandeaux */
-#sous-titre { left: 110px; top: 1065px; width: 860px; height: 120px; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; }
+#sous-titre { left: 110px; top: 1090px; width: 860px; height: 120px; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; }
 #sous-titre .ligne { font: 44px/1.1 var(--lilita); color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill; max-height: 2.2em; overflow: hidden; letter-spacing: .3px; }
+#sous-titre .chute { white-space: nowrap; }   /* « File au chaud ! » ne se coupe jamais en deux */
 #sous-titre .chute.admis { color: #39d353; }
 #sous-titre .chute.refoule { color: #ff4040; }
 #sous-titre .mot { opacity: 0; }

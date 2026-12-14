@@ -55,9 +55,9 @@
  },
  "pere_noel": {
   "tete": [
-   2.2235,
-   1.6111,
-   -16.0658
+   2.2148,
+   1.9826,
+   -15.9158
   ]
  },
  "renne": {
@@ -90,8 +90,8 @@
    1240
   ],
   "tete_pere_noel": [
-   860,
-   1080
+   862,
+   1028
   ],
   "bas_guerite": [
    640,
@@ -104,13 +104,13 @@
  },
  "lumiere": {
   "soleil": [
+   7.0,
    6.0,
-   9.0,
-   4.0
+   5.0
   ],
-  "couleur_soleil": "#ffe2b8",
-  "ciel": "#dbe6ff",
-  "sol": "#b9c6e0",
-  "brouillard": "#e3e9f6"
+  "couleur_soleil": "#ffcf94",
+  "ciel": "#c4d8ff",
+  "sol": "#a9b3d4",
+  "brouillard": "#f4d9c6"
  }
 }

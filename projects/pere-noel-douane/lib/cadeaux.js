@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { simple } = require('./filtre');
 
-const EFFETS = ['lutin_chef', 'plus_1', 'en_tete', 'plus_5', 'avalanche'];   // ordre des lignes du panneau (comme la référence)
+const EFFETS = ['lutin_chef', 'avalanche', 'en_tete', 'plus_5', 'plus_1'];   // ordre des lignes du panneau : du plus gros effet au plus petit
 const LIBELLES = { lutin_chef: 'DEVENIR LUTIN EN CHEF', plus_1: '+1 PLACE', en_tete: 'PASSE EN TÊTE', plus_5: '+5 PLACES', avalanche: 'AVALANCHE' };
 const DEFAUT = { par_nom: {}, tranches: [{ min: 1, max: 4, effet: 'plus_1' }, { min: 5, max: 29, effet: 'plus_5' }, { min: 30, max: 99, effet: 'en_tete' }, { min: 100, max: 999, effet: 'avalanche' }, { min: 1000, effet: 'lutin_chef' }] };
 

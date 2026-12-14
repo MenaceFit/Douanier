@@ -62,9 +62,10 @@ function ajuster(t, max) {
  * @returns {Promise<{poste, replique, chute, verdict, grave, source:'claude', model}>} : lève une erreur en cas d'échec,
  * de délai dépassé, de refus ou de sortie invalide (le serveur bascule alors sur le moteur local).
  */
-async function ecrireClaude(client, { raison, verdict, recentes = [], lutinChef = null, model = DEFAULT_MODEL, timeoutMs = 4000 }) {
+async function ecrireClaude(client, { raison, verdict, recentes = [], lutinChef = null, deja = null, model = DEFAULT_MODEL, timeoutMs = 4000 }) {
   const consigne = [`Verdict imposé : ${verdict === 'admis' ? 'ADMIS' : 'REFOULÉ'}.`];
   if (lutinChef) consigne.push(`Le lutin en chef du moment s'appelle « ${String(lutinChef).slice(0, 24)} » : tu peux le citer, rarement (« Mon lutin en chef ${String(lutinChef).slice(0, 24)} est d'accord »).`);
+  if (deja && deja.n >= 1) consigne.push(`Ce visiteur revient : déjà ${deja.n} passage${deja.n > 1 ? 's' : ''} à la barrière aujourd'hui${deja.refus ? `, dont ${deja.refus} refoulé${deja.refus > 1 ? 's' : ''}` : ''}. Tu peux le reconnaître (« Encore toi ? »), sans que ça change le verdict.`);
   if (recentes.length) consigne.push('Répliques récentes, à ne pas répéter :\n' + recentes.slice(-4).map(r => '- ' + r).join('\n'));
   consigne.push(`<raison>\n${propre(raison).slice(0, 200)}\n</raison>`);
   const r = await client.beta.messages.parse({

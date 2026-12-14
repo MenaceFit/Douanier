@@ -49,16 +49,19 @@ Socle repris du projet « Le Père Noël de mauvaise foi » (`projects/pere-noel
 | `scripts/composer_musique.py` | compose la musique originale (`public/assets/audio/musique_village.{ogg,mp3,json}`) |
 | `scripts/installer_voix.js` | télécharge la voix depuis Hugging Face (rhasspy/piper-voices), empreintes SHA-256 vérifiées |
 | `scripts/video_demo.js` | vidéo de démonstration (voir plus bas) |
+| `lib/moments.js`, `scripts/clips.js`, `Faire les clips.bat` | moments forts notés pendant le live, clips verticaux fabriqués après |
+| `lib/banque.js`, `scripts/decouper_elevenlabs.js`, `scripts/aligner_elevenlabs.py` | voix ElevenLabs du Père Noël : choix d'une phrase enregistrée ; découpe des fichiers reçus ; alignement et vérification par reconnaissance vocale (outil de Claude) |
 
 ## Protocole page ↔ serveur (JSON, champ `type`)
 - serveur → page : `etat` (tout l'état à la connexion), `visiteur` `{jid, num, pseudo, avatar, raison, poste,
   verdict, replique, chute, grave, voix_raison, voix_pn, vehicule, teinte, variante, compteurs}`, `file` (6 visibles
   + total), `compteurs`, `likes`, `role`, `meilleur`, `top`, `panneau`, `notif`, `effet` (`cadeau`, `avalanche`,
   `nuit_magique`, `mot_cle`), `parle` (phrases d'attente et annonces), `passer`, `etat_pause`, `radio`,
-  `musique_bascule`.
+  `musique_bascule`, `place {name, position, total, cadeau}`, `regie_etat {partRefus, bannis, total, pointe, pause}`.
+  `visiteur` porte aussi `visite` (n-ième passage du jour) et `recidiviste` ; `file` porte `pointe`.
 - page → serveur : `pret` (page chargée), `fini {jid}` (cycle terminé : le serveur envoie le visiteur suivant, déjà
   préparé), `ecran` (taille : le serveur prévient si ce n'est pas du 1080×1920), `perf` (images/s), `erreur`,
-  `regie {action: pause|suivant|musique|demo}`, `radio`.
+  `regie {action: pause|suivant|musique|demo|refus|bannir|debannir}`, `radio`.
 
 ## Le cycle d'un visiteur (≈ 7 à 8 s, section 5 du prompt)
 −1,2 s arrivée du véhicule et vol de la pilule · 0 carte (280 ms, ressort) + numéro qui roule · voix 1 (raison,
@@ -100,7 +103,10 @@ Toutes les boîtes ont `data-layout` ; `window.__layout()` les mesure (boîtes, 
 `file`, `verdict`, `filtre`, `claude-contrat` (faux serveur HTTP : `x-api-key` / `Bearer`, repli 401 / 404 / délai /
 refus), `serveur` (séquence `pret` → `visiteur` → `fini` → `visiteur` préchargé, persistance, minuit simulé),
 `navigateur` (Playwright + Chromium : 3D non noire, un cycle ADMIS et un REFOULÉ complets, `__layout()` à ±8 px, pas
-d'erreur console, secours sans WebGL ; ignoré si Playwright est absent).
+d'erreur console, secours sans WebGL ; ignoré si Playwright est absent), `regie` (bannir, % de refus en direct,
+place annoncée, heure de pointe, mémoire des visiteurs), `moments` (notes, copies de voix, meilleurs moments, extrait
+de clip, plafonds), `banque` (cohérence de la banque, thèmes joignables, choix sans répétition, découpe d'un faux
+bloc à bornes connues, serveur sans appel à Claude).
 
 Variables utiles : `SANS_VOIX`, `SANS_IA`, `GRAINE`, `DONNEES_DIR`, `PORT`, `TT_USER`, `DEMO_RYTHME`, `DEMO_STOP`,
 `DEMO_LIKES`, `CLAUDE_DELAI_MS`, `CLAUDE_FAUX_SERVEUR`, `ATTENTE_PRET_MS`, `RADIO`, `RADIO_VOLUME`, `PYTHON`.
@@ -118,29 +124,75 @@ prompt donnerait une vidéo saccadée. Méthode retenue, en deux passes :
    calculée, figée (animations CSS et WAAPI comprises), puis capturée par CDP ; les sons sont notés puis rendus
    hors ligne (`OfflineAudioContext`, mêmes synthèses et même chaîne de mixage) ; ffmpeg assemble à 30 i/s.
 
-## Voix ElevenLabs du Père Noël (en cours, 13/12/2026)
+## Voix ElevenLabs du Père Noël (branchement prêt, fichiers pas encore reçus au 14/12/2026)
 L'utilisateur enregistre lui-même la voix du Père Noël avec ElevenLabs (Eleven v3, balises d'émotion en anglais
 entre crochets). Rien n'est dépensé par Claude.
 - `voix_elevenlabs/repliques.json` : source de vérité. 56 blocs, 275 phrases. Un bloc = un fichier `NN.mp3`
   (`theme` × `verdict`). Chaque phrase : `id` (`NN-k`), `emotion`, `texte_elevenlabs` (avec balise),
   `sous_titre` (sans balise), `replique` + `chute` (une des 4 chutes du verdict) pour les blocs ADMIS/REFOULÉ.
-- `voix_elevenlabs/REPLIQUES_A_ENREGISTRER.txt` : le même contenu, prêt à copier (CRLF pour le Bloc-notes).
-  Priorité 1 (blocs 01-16) : passe-partout, grave, attente, nuit magique, lutin en chef ; priorité 2 (17-56) :
-  un bloc ADMIS + un bloc REFOULÉ par thème.
-- Thèmes de la banque = thèmes de `lib/verdicts.js`, plus `salut` (bonjour, coucou, salut… aujourd'hui dans `voir`) :
-  à l'intégration, sortir ces mots de `voir` dans un thème `salut`.
-- Intégration prévue quand les fichiers arrivent : découper chaque `NN.mp3` en phrases (les N−1 plus longs
-  silences, contrôle des durées attendues ; en cas de doute, alignement par reconnaissance vocale locale),
-  `voix_elevenlabs/audio/NN-k.wav`, mesurer (durée, LUFS) ; le serveur choisit une phrase enregistrée du bon
-  thème et du bon verdict (sinon passe-partout), sans répéter les dernières ; sous-titre = `replique` + `chute` ;
-  attente et annonces depuis les blocs 11-15. Le lutin qui lit le commentaire reste en Piper. Quand des
-  enregistrements existent, la réplique de Claude ne peut pas être dite par cette voix : on garde la banque.
+  `REPLIQUES_A_ENREGISTRER.txt` : le même contenu, prêt à copier (CRLF pour le Bloc-notes).
+- Quand les fichiers arrivent (dans `voix_elevenlabs/recus/`, noms `01.mp3`…) :
+  1. `python3 scripts/aligner_elevenlabs.py` → `recus/coupes.json`. Whisper « small » (faster-whisper, local) transcrit
+     chaque bloc avec l'heure des mots ; alignement lettre à lettre sur le texte attendu ; intervalle de chaque coupure.
+     Installation ici : `pip install faster-whisper` (le modèle vient de huggingface.co). Le décodage passe par
+     ffmpeg (`node_modules/ffmpeg-static`), pas par PyAV (version incompatible dans ce conteneur).
+  2. `node scripts/decouper_elevenlabs.js --coupes voix_elevenlabs/recus/coupes.json` → `phrases/NN-k.mp3` +
+     `index.json` (durée, `extrait` = début et fin dans le fichier reçu, alertes). Niveau −16,5 LUFS (celui de Piper),
+     crête ≤ −1 dBFS. Sans `--coupes` : silences seuls (ce que ferait l'utilisateur sous Windows).
+  3. `python3 scripts/aligner_elevenlabs.py --verifier` → `verification.json` : chaque phrase retranscrite seule,
+     sans indice de texte (l'indice fait halluciner Whisper sur une phrase courte : « Sous-titres réalisés par… »),
+     interjections exclues. **Contrôle grossier** : attrape une phrase absente, un mauvais fichier (rappel < 0,5),
+     pas une coupure décalée d'une demi-phrase (mesuré : les 6 mal coupées obtiennent 0,64 à 0,91, dans le bruit des
+     bonnes, qui descendent à 0,45 sur la voix Piper).
+  Mesuré sur 56 faux blocs fabriqués avec Piper (vérité connue) : silences seuls, 6 phrases sur 275 mal coupées
+  (pauses de fin de phrase aussi longues que celles entre deux répliques) ; avec Whisper, 0 sur 275, erreur de borne
+  médiane 0,04 s, maximum 0,25 s. Le vrai filet : `index.json` → `corrigees` (coupures où Whisper et les silences
+  seuls ne sont pas d'accord : ici exactement les 3 coupures fautives) et `alertes` (coupure hors de l'intervalle
+  entendu, durée bizarre). Ce sont les phrases à faire écouter à l'utilisateur ; Claude ne les entend pas.
+- `lib/banque.js` : le verdict est tiré avant ; phrase du bloc thème × verdict (`analyser()` de `lib/verdicts.js`),
+  25 % du temps mêlée aux passe-partout, passe-partout si le thème n'a pas de bloc ; sujet grave → bloc grave (ADMIS) ;
+  `cite_chef` 12 % quand il y a un lutin en chef ; jamais une des 40 dernières phrases. Annonces : `attente`,
+  `nuit_magique`, `lutin_chef` (le pseudo est ajouté au sous-titre, pas à la voix). Le serveur n'appelle pas Claude
+  quand la banque a une phrase (Claude ne peut pas être dit par cette voix) ; poste au village = moteur local.
+  `voix_pere_noel=piper` dans `reglages.txt` = toujours Piper. Le lutin reste en Piper.
+- Tous les thèmes de la banque sont produits par `analyser()` (test dans `tests/banque.test.js`) ; `salut` est en
+  dernier pour ne pas masquer un vrai thème.
 - Blocs 11-12 : trois phrases annoncent les mots-clés actuels de `mots_cles.json` (neige, renne, ho ho ho) ; si
   l'utilisateur change ces mots, ne plus tirer ces phrases.
 
+## Ajouts du 14/12/2026 (« améliore tout »)
+- **Père Noël** : visage visible (tête à y 1028), sourcils et mâchoire articulés ; `scene.expression()` par phase
+  (soupçon, sourire, sévère) ; la bouche suit l'enveloppe RMS de la voix (`enveloppe()` dans `main.js`).
+  Visiteur visible dans son véhicule, il fait coucou à l'arrivée. Ciel de jour en dégradé, lumière plus chaude.
+- **Écarts de mise en page voulus** : sous-titre centré à y 1150 (au lieu de la valeur de la section 4) pour ne pas
+  couvrir le visage du Père Noël ; toit du poste à 925 ; panneau des cadeaux bleu nuit plus opaque, icônes 66 px,
+  compteurs 22 px ; pseudo limité à 286 px pour s'arrêter avant le panneau ; ordre du panneau : lutin en chef,
+  avalanche, en tête, +5, +1.
+- **File** : débordement → sort celui qui ne s'est pas manifesté depuis le plus longtemps ; place annoncée
+  (`place` : au-delà de la 6ᵉ, une toutes les 1,5 s au plus ; toujours quand un cadeau fait avancer) ; heure de
+  pointe (`heure_de_pointe`, hystérésis à 60 %) : temps d'attente × 0,75, pilule orange (« ⚡ HEURE DE POINTE » si
+  personne au-delà des 6 visibles).
+- **Mémoire** : `jour.json` → `visites` (n, refus) ; `visiteur.visite`, `visiteur.recidiviste` (déjà refoulé, jamais
+  pour un sujet grave) ; autocollant sur la photo ; consigne à Claude « tu peux le reconnaître » (verdict inchangé).
+- **Calendrier** : ruban alterné titre / « J-N AVANT NOËL » ; 24/12 de 18 h à 6 h : nuit permanente, feu d'artifice
+  toutes les 4 min ; `?date=2026-12-24T19:30` pour tester.
+- **Moments et clips** : `lib/moments.js` note dans `moments/<jour>/journal.jsonl` les messages envoyés à la page et
+  un score par visiteur (récidiviste 2, habitué 1, Claude 1, mot-clé 1, cadeau 1, lutin en chef 2, avalanche 3, nuit
+  magique 3 ; grave = jamais) ; copie les voix des moments ≥ 2 ; 60 Mo par jour, 14 jours. `scripts/clips.js`
+  (`Faire les clips.bat`) rejoue chaque moment dans la page (`?video=1&clip=1`, sans la carte « @toi ? »), Edge ou
+  Chrome sous Windows, ffmpeg-static, loudnorm −14 LUFS. Bannis exclus.
+- **Régie** : part de refoulés ±10 (réécrit `reglages.txt` en gardant ses fins de ligne CRLF ; toutes les lignes
+  `part_refus`), bannir / débannir (`bannis.txt`, id, @pseudo ou nom), état de la file. Messages `regie_etat`,
+  actions `refus {valeur}`, `bannir {nom}`, `debannir {nom}`.
+- **Essai TikTok** : `journal_tiktok=oui` → `journal_tiktok.jsonl` (événements bruts, 20 Mo, chaînes coupées à 300).
+- **Lutin** : voix `jessica` +2,2 demi-tons et ≈ 20 % plus rapide (fréquence d'échantillonnage × 1,17 dans
+  `voix_douane.py`) ; mesuré : F0 médiane 227 → 258 Hz.
+- Dépendances facultatives (`optionalDependencies`) : `playwright-core`, `ffmpeg-static` (clips et découpe).
+
 ## Limites connues
-- Pas de bouche synchronisée : le Père Noël respire, cligne, fait des gestes (tampon, pouce, non, danse, coucou).
+- Bouche : ouverture au rythme de l'énergie de la voix, pas de vraie synchronisation des syllabes.
 - Voix Piper correcte mais synthétique.
 - Pas de Windows ici : `.bat` en ASCII + CRLF, calqué sur celui du Père Noël, non lancé.
 - Vraie connexion TikTok non testable ici (pas de live) ; le code suit les événements de la version installée
-  (`chat`, `gift` avec `repeatEnd`, `like` avec total, `follow`).
+  (`chat`, `gift` avec `repeatEnd`, `like` avec total, `follow`). Demander un `journal_tiktok.jsonl` d'un live d'essai.
+- `Faire les clips.bat` non lancé sous Windows (Edge par le canal `msedge` de Playwright).

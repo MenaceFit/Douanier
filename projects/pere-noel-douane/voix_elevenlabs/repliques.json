@@ -1,5 +1,5 @@
 {
- "_aide": "Banque de répliques du Père Noël enregistrées avec ElevenLabs (Eleven v3). Un bloc = un fichier audio (voix_elevenlabs/audio/<bloc>.mp3), découpé ensuite phrase par phrase. Le verdict est toujours tiré AVANT : la réplique est choisie dans le bloc du thème et du verdict, sinon dans « partout ». Un cadeau ne change jamais le verdict.",
+ "_aide": "Banque de répliques du Père Noël enregistrées avec ElevenLabs (Eleven v3). Un bloc = un fichier audio (voix_elevenlabs/recus/<bloc>.mp3), découpé ensuite phrase par phrase (voix_elevenlabs/phrases/<id>.mp3 + index.json). Le verdict est toujours tiré AVANT : la réplique est choisie dans le bloc du thème et du verdict, sinon dans « partout ». Un cadeau ne change jamais le verdict.",
  "modele_conseille": "eleven_v3",
  "blocs": [
   {

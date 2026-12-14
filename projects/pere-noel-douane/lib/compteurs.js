@@ -1,7 +1,8 @@
 // Compteurs persistants du poste-frontière (fichiers locaux, ignorés par git) :
 // - compteurs.json : numéro du prochain visiteur, VILLAGEOIS et REFOULÉS cumulés (jamais remis à zéro) ;
 // - jour.json : effets de cadeaux du jour, les plus généreux du jour (top 3), temps cumulé de chaque Lutin en chef
-//   (le plus long cumul = MEILLEUR LUTIN). Remis à zéro à minuit (heure locale du PC).
+//   (le plus long cumul = MEILLEUR LUTIN), visites de chaque personne (n-ième visite, refus déjà reçus). Remis à zéro à
+//   minuit (heure locale du PC).
 // Horloge injectable (tests : minuit simulé). Écriture atomique (fichier temporaire puis renommage).
 const fs = require('fs'), path = require('path');
 const { EFFETS } = require('./cadeaux');
@@ -20,8 +21,8 @@ class Compteurs {
     this.j = j && j.jour === jourDe(horloge()) ? this.normJour(j) : this.jourVide();
     if (!j) this.sauver();
   }
-  jourVide() { return { jour: jourDe(this.horloge()), effets: Object.fromEntries(EFFETS.map(e => [e, 0])), genereux: {}, lutins: {}, chef: null }; }
-  normJour(j) { const v = this.jourVide(); return { ...v, ...j, effets: { ...v.effets, ...(j.effets || {}) }, genereux: j.genereux || {}, lutins: j.lutins || {} }; }
+  jourVide() { return { jour: jourDe(this.horloge()), effets: Object.fromEntries(EFFETS.map(e => [e, 0])), genereux: {}, lutins: {}, chef: null, visites: {} }; }
+  normJour(j) { const v = this.jourVide(); return { ...v, ...j, effets: { ...v.effets, ...(j.effets || {}) }, genereux: j.genereux || {}, lutins: j.lutins || {}, visites: j.visites || {} }; }
   sauver() { ecrire(this.fC, this.c); ecrire(this.fJ, this.j); }
   // minuit passé ? -> remise à zéro du jour (le Lutin en chef en poste le reste, son compteur repart de minuit)
   verifierMinuit() {
@@ -41,6 +42,15 @@ class Compteurs {
     g.pieces += Math.max(0, Math.round(+pieces) || 0); g.name = user.name; if (user.avatar) g.avatar = user.avatar;
     this.j.genereux[user.id] = g; this.sauver(); return this.top();
   }
+  // passage à la barrière : renvoie {n: n-ième visite du jour, refusAvant: refus déjà reçus aujourd'hui} (le verdict, lui, est déjà tiré)
+  visite(user, verdict) {
+    this.verifierMinuit(); if (!user || !user.id) return { n: 1, refusAvant: 0 };
+    const V = this.j.visites, v = V[user.id] || { n: 0, refus: 0 }, avant = v.refus;
+    v.n++; if (verdict !== 'admis') v.refus++; delete V[user.id]; V[user.id] = v;   // en dernier : les plus anciennes sortent d'abord
+    const ids = Object.keys(V); if (ids.length > 20000) for (const id of ids.slice(0, ids.length - 20000)) delete V[id];
+    this.sauver(); return { n: v.n, refusAvant: avant };
+  }
+  deja(id) { const v = this.j.visites[id]; return v ? { n: v.n, refus: v.refus } : null; }   // avant le passage (pour la réplique)
   top(n = 3) { return Object.entries(this.j.genereux).map(([id, g]) => ({ id, ...g })).sort((a, b) => b.pieces - a.pieces).slice(0, n); }
   // nouveau Lutin en chef : le temps de l'ancien est ajouté à son cumul du jour
   lutinChef(user) {

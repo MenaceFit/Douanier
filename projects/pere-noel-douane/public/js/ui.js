@@ -1,5 +1,5 @@
 // Interface 2D du live (HTML par-dessus la 3D) : passeport, panneau des cadeaux, file, compteurs, classements, sous-titres.
-import { anime, attendre } from './horloge.js';
+import { anime, attendre, apres, annulerApres, now } from './horloge.js';
 
 const $ = (s) => document.querySelector(s);
 export const nombre = (n) => Math.round(+n || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
@@ -49,7 +49,7 @@ export function panneau(lignes) {
     if (img.dataset.src !== src) { img.dataset.src = src; img.onerror = () => { if (img.src.indexOf('/assets/ui/') < 0) img.src = `/assets/ui/cadeau_${l.effet}.png`; }; img.src = src; }
     d.querySelector('.compte').textContent = l.compte ? nombre(l.compte) : '';
     const lib = d.querySelector('.lib'), html = LIGNES[l.effet] || echap(l.libelle);
-    if (lib.innerHTML !== html) { lib.innerHTML = html; ajuster(lib, 24, 16); }
+    if (lib.innerHTML !== html) { lib.innerHTML = html; ajuster(lib, 27, 17); }
   });
 }
 export function eclatCadeau(effet, compte) {
@@ -61,7 +61,8 @@ export function eclatCadeau(effet, compte) {
 
 // ---------- file d'attente : pastilles en zigzag, la plus basse passe la première
 export const posFile = (i) => ({ x: 456 + (i % 2 ? -10 : 10), y: 911 - 35.6 * i });
-export function file(visibles, total) {
+let resteTxt = '', resteVu = false, restePointe = false, placeFin = 0, placeMin = null;
+export function file(visibles, total, pointe = false) {
   const box = $('#file'), vus = new Set();
   visibles.slice(0, 6).forEach((v, i) => {
     let el = box.querySelector(`.pil[data-id="${CSS.escape(v.id)}"]`);
@@ -71,8 +72,23 @@ export function file(visibles, total) {
     el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = i === 5 ? 0.5 : 1; el.dataset.rang = i;
   });
   [...box.children].forEach((el) => { if (!vus.has(el) && !el.classList.contains('envol')) el.remove(); });
-  const reste = Math.max(0, total - Math.min(6, visibles.length)), r = $('#file-reste');
-  r.hidden = !reste; r.textContent = `+${nombre(reste)} DANS LA FILE`;
+  const reste = Math.max(0, total - Math.min(6, visibles.length));
+  resteVu = !!reste || !!pointe; restePointe = !!pointe;   // en pointe sans personne au-delà des 6 visibles : pas de « +0 »
+  resteTxt = reste ? `${pointe ? '⚡ ' : ''}+${nombre(reste)} DANS LA FILE` : '⚡ HEURE DE POINTE';
+  if (now() >= placeFin) afficherReste();   // une place annoncée reste affichée jusqu'au bout
+}
+function afficherReste() {
+  const r = $('#file-reste'); r.classList.remove('place'); r.classList.toggle('pointe', restePointe); r.hidden = !resteVu; r.textContent = resteTxt;
+}
+// « @léa · 23ᵉ place » dans la pastille de la file, 2,6 s (la dernière annonce gagne)
+export const ordinal = (n) => n === 1 ? '1ʳᵉ' : `${n}ᵉ`;
+export function place(m, ms = 2600) {
+  const r = $('#file-reste');
+  r.innerHTML = `<span class="n">@${echap(m.name)}</span><span class="p">${m.cadeau ? ' ⏩ ' : ' · '}${ordinal(m.position)} place</span>`;
+  r.classList.remove('pointe'); r.classList.add('place'); r.hidden = false;
+  r.getAnimations().forEach((a) => a.cancel());
+  anime(r, [{ transform: 'scale(.86)', opacity: 0.4 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'none' });
+  placeFin = now() + ms; annulerApres(placeMin); placeMin = apres(ms, afficherReste);
 }
 // la pastille du bas s'envole vers la place du visiteur (400 ms)
 export async function envolerPremier(id, nom, cible) {

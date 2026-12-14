@@ -55,11 +55,12 @@ ROUTE_DIR = rayon(400, 880); ROUTE_DIR.z = 0; ROUTE_DIR.normalize()        # la 
 ARRET = sur_plan_z(440, 1180, 0.85); ARRET.z = 0                            # centre du véhicule à l'arrêt
 COIN_GUERITE = sur_plan_z(640, 1330, 0.0)                                   # bas gauche de la façade de la guérite
 FACADE_Y = COIN_GUERITE.y
-TOIT_Z = sur_plan_y(640, 975, FACADE_Y).z                                   # guirlande sous le toit
+TOIT_Z = sur_plan_y(640, 925, FACADE_Y).z                                   # guirlande sous le toit (relevée : la grande fenêtre montre le visage)
 ENSEIGNE_Z = sur_plan_y(860, 1250, FACADE_Y).z
 PIVOT = sur_plan_z(690, 1240, 1.02)                                         # pivot de la barrière
 BOUT_BARRIERE = sur_plan_y(300, 1240, PIVOT.y)
-TETE_PN = sur_plan_y(860, 1080, FACADE_Y + 0.7)                             # tête du Père Noël, derrière la vitre
+TETE_PN = sur_plan_y(862, 1028, FACADE_Y + 0.55)                            # tête du Père Noël, derrière la vitre, AU-DESSUS du sous-titre (y 1125)
+ECHELLE_PN = TETE_PN.z / 1.61                                               # le Père Noël est agrandi pour que sa tête tombe là
 
 
 def route_x(y):                     # abscisse du milieu de la route à la profondeur y
@@ -86,7 +87,7 @@ PALETTE = {
     'peau': '#f1c39b', 'nez': '#e5826f', 'joue': '#f2a59a', 'or': '#e8b23a', 'beige': '#e3d4b4', 'ecran': '#173426',
     'chalet_rouge': '#b4513c', 'chalet_brun': '#8a5a3b', 'chalet_vert': '#4e7a5c', 'chalet_bleu': '#4b6a9b', 'chalet_creme': '#e6d4b0',
     'montagne': '#9aaecb', 'montagne_fonce': '#7488ad', 'blanc': '#fbfbf8', 'gris': '#5b5f6b', 'carotte': '#f08a2c', 'brun_renne': '#8b5a36',
-    'brun_clair': '#c9a27a', 'charbon': '#2b2a30', 'bleu_glace': '#8fc7f2', 'violet': '#9b7be0', 'gant': '#f4f4f0',
+    'brun_clair': '#c9a27a', 'charbon': '#2b2a30', 'bouche': '#5a1c1e', 'bleu_glace': '#8fc7f2', 'violet': '#9b7be0', 'gant': '#f4f4f0',
 }
 EMISSIFS = {'fenetre': ('#ffcd78', 2.2), 'lanterne': ('#ffd98f', 3.0), 'ecran_texte': ('#63ffa2', 2.0), 'phare': ('#fff3c4', 2.5),
             'boule_rouge': ('#ff4b4b', 1.6), 'boule_or': ('#ffcf4a', 1.6), 'boule_bleue': ('#5fb7ff', 1.6),
@@ -294,7 +295,9 @@ def yeux_et_nez(parent, face_y, z, ecart=0.085, r_oeil=0.038, r_nez=0.05, nom=''
 def pere_noel():
     c = collection('pere_noel')
     racine = vide('pere_noel', None, (TETE_PN.x, TETE_PN.y, 0), (0, 0, math.radians(-12)))
+    racine.scale = (ECHELLE_PN,) * 3
     buste = vide('buste', racine, (0, 0, 0.95))
+    boite('bas_manteau', (0.64, 0.4, 0.42), (0, 0.02, -0.2), 'rouge_fonce', 0.05, buste)   # assis : le bas reste rouge derrière le comptoir
     boite('manteau', (0.66, 0.42, 0.62), (0, 0, 0.3), 'rouge', 0.06, buste)
     boite('fourrure_bas', (0.7, 0.46, 0.1), (0, 0, 0.0), 'creme', 0.04, buste)
     boite('fourrure_milieu', (0.1, 0.03, 0.56), (0, -0.21, 0.32), 'creme', 0.02, buste)
@@ -302,13 +305,20 @@ def pere_noel():
     boite('boucle', (0.14, 0.03, 0.1), (0, -0.225, 0.16), 'or', 0.015, buste)
     boite('col', (0.5, 0.36, 0.08), (0, 0, 0.62), 'creme', 0.035, buste)
     tete = vide('tete', buste, (0, 0, 0.66))
-    tz = TETE_PN.z - 0.95 - 0.66   # centre de la tête au-dessus du cou
+    tz = 0.0   # centre de la tête sur le cou (l'échelle de la racine place la tête au bon pixel)
     boite('visage', (0.46, 0.42, 0.44), (0, 0, tz), 'peau', 0.11, tete)
-    boite('barbe', (0.5, 0.2, 0.36), (0, -0.14, tz - 0.17), 'blanc', 0.1, tete)
-    boite('moustache', (0.3, 0.07, 0.08), (0, -0.235, tz - 0.07), 'blanc', 0.035, tete)
+    boite('barbe_haut', (0.5, 0.2, 0.14), (0, -0.14, tz - 0.06), 'blanc', 0.06, tete)
+    machoire = vide('machoire', tete, (0, 0, tz - 0.12))           # s'abaisse quand il parle (volume de la voix, en JS)
+    boite('barbe', (0.5, 0.2, 0.28), (0, -0.14, -0.1), 'blanc', 0.1, machoire)
+    bouche = vide('bouche', tete, (0, -0.245, tz - 0.115))          # s'ouvre (échelle verticale) quand il parle
+    boite('bouche_creux', (0.17, 0.03, 0.12), (0, 0, 0), 'bouche', 0.03, bouche)
+    boite('langue', (0.1, 0.02, 0.035), (0, -0.006, -0.025), 'nez', 0.012, bouche)
+    boite('moustache', (0.3, 0.07, 0.08), (0, -0.25, tz - 0.07), 'blanc', 0.035, tete)
     yeux_et_nez(tete, -0.212, tz + 0.04)
     sourcils = vide('sourcils', tete, (0, -0.215, tz + 0.115))
-    for s in (-1, 1): boite(f'sourcil_{s}', (0.12, 0.04, 0.045), (s * 0.09, 0, 0), 'blanc', 0.018, sourcils)
+    for s in (-1, 1):   # chaque sourcil a son pivot (expressions : soupçonneux, fâché, content)
+        sv = vide('sourcil_g' if s < 0 else 'sourcil_d', sourcils, (s * 0.09, 0, 0))
+        boite(f'sourcil_{s}', (0.13, 0.04, 0.05), (0, 0, 0), 'blanc', 0.018, sv)
     boite('bonnet_bord', (0.52, 0.48, 0.1), (0, 0, tz + 0.23), 'creme', 0.045, tete)
     objet('bonnet', transformer(bm_cylindre(0.22, 0.36, 10, r2=0.06, biseau=0.0), (0, 0.03, tz + 0.43), (math.radians(14), 0, 0)), 'rouge', tete, lisse=True)
     sphere('pompon', 0.075, (0, 0.13, tz + 0.6), 'creme', tete, seg=10, anneaux=7)
@@ -393,7 +403,7 @@ def voiturette():
         sphere(f'phare_{s}', 0.11, (s * 0.55, -1.15, 0.72), 'phare', v, ech=(1, 0.5, 1))
         for yy in (-0.72, 0.72): roue(f'roue_{s}_{yy}', v, s * 0.82, yy)
     boite('neige_coffre', (1.2, 0.45, 0.1), (0, 0.88, 1.1), 'neige', 0.05, v)
-    visiteur(v, (0, 0.28, 0.92), 0.95)
+    visiteur(v, (0, 0.3, 0.9), 1.2)     # plus grand : son visage tombe entre sa pastille (y 1006) et le sous-titre (y 1150)
     lisser_auto(c); return c
 
 
@@ -413,7 +423,7 @@ def traineau():
     boite('ruban_1', (0.42, 0.08, 0.4), (0.45, 0.95, 1.21), 'or', 0.02, v)
     boite('paquet_2', (0.32, 0.32, 0.3), (-0.5, 0.95, 1.15), 'bleu_glace', 0.05, v)
     sphere('grelot', 0.08, (0, -1.12, 1.25), 'or', v)
-    visiteur(v, (0, 0.38, 1.0), 0.95)
+    visiteur(v, (0, 0.4, 0.9), 1.2)
     lisser_auto(c); return c
 
 
@@ -431,7 +441,7 @@ def motoneige():
         boite(f'ski_{s}', (0.16, 1.1, 0.06), (s * 0.5, -1.0, 0.06), 'noir', 0.03, v)
         boite(f'bras_ski_{s}', (0.07, 0.07, 0.4), (s * 0.48, -1.0, 0.27), 'gris', 0.025, v)
         sphere(f'phare_{s}', 0.09, (s * 0.25, -1.4, 0.6), 'phare', v, ech=(1, 0.5, 1))
-    visiteur(v, (0, 0.45, 0.95), 0.95)
+    visiteur(v, (0, 0.45, 0.9), 1.2)
     lisser_auto(c); return c
 
 
@@ -442,7 +452,7 @@ def guerite():
     x1 = x0 + larg; cx = (x0 + x1) / 2; y0 = FACADE_Y; cy = y0 + prof / 2
     g = vide('guerite', None, (0, 0, 0))
     boite('socle', (larg + 0.16, prof + 0.16, 0.14), (cx, cy, 0.07), 'creme', 0.04, g)
-    bas_f, haut_f = 1.02, haut - 0.38               # fenêtre de façade
+    bas_f, haut_f = 1.02, haut - 0.1                # grande fenêtre de façade : le visage du Père Noël est visible en entier
     fx0, fx1 = x0 + 0.38, x1 - 0.32
     boite('mur_bas', (larg, 0.14, bas_f), (cx, y0 + 0.07, bas_f / 2), 'marine', 0.03, g)
     boite('mur_haut', (larg, 0.14, haut - haut_f), (cx, y0 + 0.07, (haut + haut_f) / 2), 'marine', 0.03, g)
@@ -684,7 +694,7 @@ def ecrire_scene():
                            'pivot_barriere': [round(c) for c in projeter(PIVOT)], 'bout_barriere': [round(c) for c in projeter(BOUT_BARRIERE)],
                            'tete_pere_noel': [round(c) for c in projeter(TETE_PN)], 'bas_guerite': [round(c) for c in projeter(COIN_GUERITE)],
                            'enseigne': [round(c) for c in projeter(Vector((COIN_GUERITE.x + 1.5, FACADE_Y, ENSEIGNE_Z)))]},
-        'lumiere': {'soleil': gltf(Vector((6, -4, 9))), 'couleur_soleil': '#ffe2b8', 'ciel': '#dbe6ff', 'sol': '#b9c6e0', 'brouillard': '#e3e9f6'},
+        'lumiere': {'soleil': gltf(Vector((7, -5, 6))), 'couleur_soleil': '#ffcf94', 'ciel': '#c4d8ff', 'sol': '#a9b3d4', 'brouillard': '#f4d9c6'},
     }
     with open(os.path.join(SORTIE_3D, 'scene.json'), 'w', encoding='utf-8') as f: json.dump(rep, f, ensure_ascii=False, indent=1)
     print('  scene.json :', rep['reperes_pixels'])
@@ -704,12 +714,14 @@ def ciels():
             acc += np.asarray(im, dtype=float)[:h, :w] / 255 / 2 ** o
         return acc / acc.max()
     y = np.linspace(0, 1, h)[:, None]
-    haut, bas = np.array([0xcf, 0xe3, 0xff]), np.array([0xe8, 0xe6, 0xf5])
-    fond = haut * (1 - y[..., None]) + bas * y[..., None]
+    # fin d'après-midi d'hiver : bleu franc en haut, pêche doré vers l'horizon (y 880 / 1920), plus de couleur que le blanc d'avant
+    arrets = [(0.0, (0x2f, 0x6c, 0xd0)), (0.22, (0x5a, 0x95, 0xe6)), (0.36, (0xa8, 0xc8, 0xf0)), (0.43, (0xff, 0xd9, 0xb0)), (0.5, (0xff, 0xc2, 0x8e)), (1.0, (0xf6, 0xb4, 0x8c))]
+    ys = [a for a, _ in arrets]; fond = np.stack([np.interp(y[:, 0], ys, [c[k] for _, c in arrets]) for k in range(3)], -1)[:, None, :]
     fond = np.broadcast_to(fond, (h, w, 3)).copy()
     n = bruit(70)
-    nuages = np.clip((n - 0.55) * 3.2, 0, 1) * np.clip(1 - np.abs(y - 0.3) * 2.2, 0, 1)
-    img = fond * (1 - nuages[..., None] * 0.75) + np.array([255, 255, 255]) * nuages[..., None] * 0.75
+    nuages = np.clip((n - 0.55) * 3.2, 0, 1) * np.clip(1 - np.abs(y - 0.27) * 2.6, 0, 1)
+    teinte = np.array([255, 236, 226]) * (1 - y[..., None]) + np.array([255, 214, 190]) * y[..., None]   # nuages éclairés par le soleil bas
+    img = fond * (1 - nuages[..., None] * 0.7) + teinte * nuages[..., None] * 0.7
     Image.fromarray(img.astype('uint8')).filter(ImageFilter.GaussianBlur(2)).resize((1080, 1920), Image.BICUBIC).save(os.path.join(SORTIE_3D, 'ciel.jpg'), quality=88)
     # aurore : nuit bleu profond, rubans verts et violets, étoiles
     haut, bas = np.array([0x0b, 0x12, 0x3a]), np.array([0x3a, 0x3f, 0x82])

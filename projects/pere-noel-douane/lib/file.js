@@ -2,7 +2,8 @@
 // - Une seule place par personne : un nouveau commentaire de quelqu'un qui attend met à jour sa raison, sans lui faire
 //   perdre sa place (ni son verdict, fixé à l'arrivée). Le tirage avance d'un cran à CHAQUE commentaire : la suite des
 //   verdicts ne dépend que de la suite des commentaires, jamais des cadeaux.
-// - 300 personnes au maximum : au-delà, les demandes les plus anciennes sortent en premier.
+// - 300 personnes au maximum : au-delà, sortent d'abord ceux qui ne se sont plus manifestés depuis le plus longtemps
+//   (dernier commentaire le plus ancien : ils ont sans doute quitté le live). Qui recommente garde sa place.
 // - Cadeaux : +1 place, +5 places, passe en tête. Si le donateur n'est pas dans la file, un jeton de priorité l'attend
 //   10 min et s'applique à son prochain commentaire. Un cadeau ne touche JAMAIS au verdict (champ `verdict`, fixé à
 //   l'arrivée par le tirage, jamais modifié ici).
@@ -31,8 +32,9 @@ class FileAttente {
     const item = { id: user.id, name: user.name, avatar: user.avatar || null, raison, arrivee: this.horloge(), ordre: ++this.seq, ...extra };
     if (item.verdict === undefined) item.verdict = tire;
     this.items.push(item);
-    while (this.items.length > this.max) {          // les plus anciennes demandes sortent en premier
-      let k = 0; for (let i = 1; i < this.items.length; i++) if (this.items[i].arrivee < this.items[k].arrivee || (this.items[i].arrivee === this.items[k].arrivee && this.items[i].ordre < this.items[k].ordre)) k = i;
+    const actif = (x) => Math.max(x.arrivee, x.maj || 0);
+    while (this.items.length > this.max) {          // sort celui qui ne s'est plus manifesté depuis le plus longtemps
+      let k = 0; for (let i = 1; i < this.items.length; i++) if (actif(this.items[i]) < actif(this.items[k]) || (actif(this.items[i]) === actif(this.items[k]) && this.items[i].ordre < this.items[k].ordre)) k = i;
       this.items.splice(k, 1);
     }
     if (!this.trouver(user.id)) return null;

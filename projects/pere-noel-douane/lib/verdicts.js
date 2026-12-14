@@ -32,14 +32,15 @@ const THEMES = [
   ['neige', /\b(neige|flocons?|ski|skier|luge|froid|glace|bonhomme|igloo|patiner|patinoire|hiver)\b/],
   ['famille', /\b(maman|mere|papa|pere|soeur|frere|cousins?|cousines?|tata|tonton|mamie|papi|famille|enfants?|fils|fille|bebe|parents)\b/],
   ['amour', /\b(amour|amoureux|amoureuse|copine|copain|cherie|cheri|crush|mariage|marier|bisous?|coeur|ma femme|mon mari)\b/],
-  ['travail', /\b(travail|travailler|bosser|boulot|job|metier|stage|usine|livrer|livreur|cuisinier|patron|emploi|taff)\b/],
+  ['travail', /\b(travail|travailler|bosser|boulot|job|metier|stage|usine|livrer|livreur|cuisinier|patron|emploi|taff?)\b/],
   ['ecole', /\b(ecole|college|lycee|fac|cours|profs?|devoirs?|maths?|notes?|bac|brevet|controles?|exams?)\b/],
   ['dormir', /\b(dormir|dodo|sieste|lit|fatigue|fatiguee?|repos|reposer|vacances|chill)\b/],
   ['jouer', /\b(jouer|joue|jeux?|foot|football|fortnite|minecraft|roblox|match|gagner|basket|sport)\b/],
   ['animaux', /\b(chiens?|chats?|rennes?|lapins?|chevaux|cheval|animal|animaux|pingouins?|ours|hamster|poney)\b/],
   ['fete', /\b(fete|feter|anniversaire|anniv|soiree|reveillon|danser|danse|chanter|musique|chorale|karaoke)\b/],
-  ['voir', /\b(voir|visiter|regarder|decouvrir|rencontrer|saluer|bonjour|coucou|salut|passer)\b/],
+  ['voir', /\b(voir|visiter|regarder|decouvrir|rencontrer|passer)\b/],
   ['rire', /(mdr|ptdr|\bxd\b|\blol\b|haha|blague|rigoler|rire)/],
+  ['salut', /\b(bonjour|bonsoir|coucou|salut|saluer|hello|hey|wesh)\b/],   // en dernier : « salut, je veux manger » reste « manger »
 ];
 
 const POSTES = {
@@ -58,6 +59,7 @@ const POSTES = {
   animaux: ['Brosseur de rennes', 'Nourrisseur de pingouins', 'Promeneur de chiens', 'Dresseur de flocons'],
   fete: ['Ambianceur de chalet', 'Démêleur de guirlandes', 'Souffleur de cotillons', 'Chef de chorale'],
   voir: ['Guide du village', 'Observateur de sapins', 'Contrôleur de vitrines', 'Guetteur de traîneau'],
+  salut: ["Agent d'accueil", 'Portier du village', 'Sonneur de clochettes', 'Serreur de moufles'],
   rire: ['Bouffon du village', 'Chatouilleur de lutins', 'Rigolo assermenté', 'Clown des neiges'],
   question: ['Répondeur automatique', 'Chercheur de réponses', 'Point d\'interrogation', 'Enquêteur polaire'],
   emoji: ['Traducteur d\'émojis', 'Peintre de hiéroglyphes', 'Décodeur officiel', 'Colleur de stickers'],
@@ -138,6 +140,10 @@ const REPLIQUES = {
   voir: {
     admis: ['{Mot} ? Bon… ça passe pour cette fois.', '{Mot} ? Regarde bien, c\'est gratuit.'],
     refoule: ['{Mot} ? Il y a une webcam pour ça.', '{Mot} ? Tu verras ça de l\'autre côté.'],
+  },
+  salut: {
+    admis: ['{Mot} ! Quelqu\'un de poli, enfin.', '{Mot} à toi aussi. La politesse ouvre.'],
+    refoule: ['{Mot} ? Et au revoir.', '{Mot} ! Joli bonjour, mauvaise raison.'],
   },
   rire: {
     admis: ['Tu rigoles ? Ici on aime les rigolos.', 'Ton rire est passé avant toi. Je suis.'],

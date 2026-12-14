@@ -10,6 +10,8 @@ nuit_magique_secondes=20
 
 # Voix du lutin et du Père Noël (oui / non) :
 voix=oui
+# Voix du Père Noël : auto (les phrases ElevenLabs enregistrées si elles sont là, sinon la voix locale) / piper (toujours la voix locale) :
+voix_pere_noel=auto
 
 # Répliques écrites par Claude : auto (si une clé est présente) / non (toujours le moteur local, gratuit) :
 ia=auto
@@ -18,3 +20,12 @@ modele=claude-opus-5-5
 
 # Minutes avant qu'une personne déjà passée à la barrière puisse redemander à entrer :
 nouvelle_demande_minutes=3
+
+# Heure de pointe : à partir de ce nombre de personnes dans la file, le poste accélère (0 = jamais) :
+heure_de_pointe=40
+
+# Moments forts notés pendant le live, pour fabriquer des clips ensuite (« Faire les clips.bat ») : oui / non
+moments=oui
+
+# Essai TikTok : écrit tout ce que TikTok envoie dans journal_tiktok.jsonl (à n'activer que pour un live d'essai) :
+journal_tiktok=non

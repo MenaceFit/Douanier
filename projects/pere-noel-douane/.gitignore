@@ -27,3 +27,9 @@ cloudflared.exe
 lien_live.txt
 lien_choix.txt
 __pycache__/
+# moments forts notés pendant le live, clips fabriqués, bannis, journal TikTok brut (données personnelles du live)
+moments/
+moments_demo/
+clips/
+bannis.txt
+journal_tiktok.jsonl

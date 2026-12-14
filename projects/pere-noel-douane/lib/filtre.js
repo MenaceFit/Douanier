@@ -11,7 +11,7 @@ const isBad = t => { const n = norm(t).replace(/pique[\s-]*nique/g, 'piquenic'),
   return BAD.some(b => DEBUT.has(b) ? words.some(w => w.startsWith(b))
     : b.length <= 4 ? words.includes(b.replace(' ', '')) || (b.includes(' ') && n.includes(b)) : flat.includes(b.replace(' ', ''))); };
 // texte sans accents ni majuscules, ponctuation conservée (pour les mots-clés du moteur local)
-const simple = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const simple = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');   // « sœur » = « soeur »
 module.exports = { BAD, norm, isBad, simple };
 
 // Sujets graves (suicide, violence, harcèlement, deuil, maladie, détresse) : jamais de blague. Le verdict devient ADMIS,

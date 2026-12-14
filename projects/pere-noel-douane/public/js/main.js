@@ -8,11 +8,11 @@ import { dessinerTampon } from './tampon.js';
 import * as UI from './ui.js';
 
 const Q = new URLSearchParams(location.search);
-const CAPTURE = Q.get('capture');
+const CAPTURE = Q.get('capture'), CLIP = Q.has('clip');   // clip : pas de carte « @toi ? » au début (scripts/clips.js)
 const $ = (s) => document.querySelector(s);
 const stage = $('#scene-ui'), vue = $('#vue'), fxAvant = $('#fx-avant');
 const etat = window.__etat = { phase: 'chargement', jid: null, cycles: { admis: 0, refoule: 0 }, webgl: null, gpu: '', fps: 0, erreurs: [], pret: false, parle: 0 };
-let aide3114 = null, ws = null, scene = null, sons = null, boot = null, cycle = null, fileTotal = 0, numero = 0, nuitFin = 0, qualite = Q.get('qualite') === 'basse' ? 0.5 : 1;
+let pointe = false, aide3114 = null, ws = null, scene = null, sons = null, boot = null, cycle = null, fileTotal = 0, numero = 0, nuitFin = 0, qualite = Q.get('qualite') === 'basse' ? 0.5 : 1;
 const envoyer = (o) => { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } } catch {} return false; };
 
 addEventListener('error', (e) => { etat.erreurs.push(String(e.message)); envoyer({ type: 'erreur', texte: `${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})` }); });
@@ -57,7 +57,7 @@ class Secours2D {
   ancreVisiteur() { return this.visible ? { x: 400 + 40 * this.k + this.dx * this.k + 9 * this.k, y: 880 + 300 * this.k - 174 * this.k, echelle: this.k } : null; }
   centreVehicule() { return this.visible ? { x: 400 + 40 * this.k + this.dx * this.k, y: 880 + 300 * this.k - 140 * this.k } : null; }
   charbon() { const c = this.centreVehicule(); c && effets.charbon(c.x, c.y); }
-  jouerGeste() {} passerRenne() {} nuit() {} secousse() {} image() {} taille() {}
+  jouerGeste() {} passerRenne() {} nuit() {} secousse() {} image() {} taille() {} expression() {} parler() {}
 }
 const lerpN = (a, b, p) => a + (b - a) * p;
 
@@ -88,7 +88,7 @@ async function demarrer() {
   else requestAnimationFrame(image);
   etat.pret = true; etat.phase = 'attente';
   connecter();
-  fantome(true);
+  if (!CLIP) fantome(true); ruban();
 }
 
 // ---------- connexion au serveur
@@ -109,14 +109,15 @@ function traiter(m) {
       UI.likes(m.likes.total, m.likes.objectif); majFile(m.file); UI.chef(m.chef); UI.meilleur(m.meilleur); UI.top(m.top); UI.panneau(m.panneau);
       if (m.nuit > 0) nuitMagique(m.nuit);
       $('#pause').hidden = !m.pause; sons && m.radio && sons.regler(m.radio);
-      if (!cycle) fantome(true);
+      if (!cycle && !CLIP) fantome(true);
       break;
     case 'visiteur': visiteur(m); break;
     case 'parle': parle(m); break;
     case 'file': majFile(m); break;
+    case 'place': UI.place(m); break;
     case 'compteurs': if (!cycle) { UI.compteur('villageois', m.villageois); UI.compteur('refoules', m.refoules); } numero = m.numero; break;
     case 'likes': UI.likes(m.total, m.objectif); break;
-    case 'role': UI.chef(m.chef, m.annonce); if (m.annonce) { sons && sons.dingDore(); effets.etincelles(750, 809, 34); } break;
+    case 'role': UI.chef(m.chef, m.annonce); if (m.annonce) { sons && sons.dingDore(); effets.etincelles(657, 809, 30); } break;   // étincelles depuis l'avatar : le texte reste lisible
     case 'meilleur': UI.meilleur(m.meilleur); break;
     case 'top': UI.top(m.top); break;
     case 'panneau': UI.panneau(m.lignes); break;
@@ -129,7 +130,9 @@ function traiter(m) {
   }
 }
 
-function majFile(f) { fileTotal = f.total; UI.file(f.visibles, f.total); $('#cta').classList.toggle('fort', !f.total && !cycle); }
+// heure de pointe (file ≥ heure_de_pointe) : les temps morts du cycle raccourcissent d'un quart, la voix n'est jamais coupée
+const R = (ms) => pointe ? Math.round(ms * 0.75) : ms;
+function majFile(f) { fileTotal = f.total; pointe = !!f.pointe; UI.file(f.visibles, f.total, pointe); $('#cta').classList.toggle('fort', !f.total && !cycle); }
 
 // ---------- carte fantôme quand personne n'attend
 function fantome(on) {
@@ -141,7 +144,7 @@ function fantome(on) {
     UI.avatar($('#avatar'), '/assets/ui/bonhomme.png', '?'); $('#avatar').style.background = '#e9f1ff';
     $('#raison').textContent = '« … »'; $('#lbl-poste').hidden = true;
     $('#poste').textContent = 'LE POSTE EST OUVERT'; $('#poste').classList.remove('attente'); UI.ajuster($('#poste'), 34, 24);
-    UI.rouleau($('#numero'), numero + 1); $('#tampon').hidden = true;
+    UI.rouleau($('#numero'), numero + 1); $('#tampon').hidden = true; $('#visite').hidden = true;
     c.style.opacity = ''; c.getAnimations().forEach((a) => a.cancel());
     anime(c, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 0.94, transform: 'none' }], 300);
     $('#cta').classList.toggle('fort', !fileTotal);
@@ -174,22 +177,23 @@ async function visiteur(m) {
   anime(carte, [{ opacity: 0, transform: 'translateY(-30px) scale(.92)' }, { opacity: 1, transform: 'none' }], 280, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   apres(80, () => UI.rouleau($('#numero'), m.num));
   sons.pop(); sons.papier();
+  if (m.visite > 1 || m.recidiviste) apres(420, () => { if (ok()) { montrerVisite(m); sons.pop(); } });
   const v1 = await delai(pV1, 700); if (!ok()) return;
   const d1 = v1 ? v1.duration * 1000 * VITESSE : estimer(m.raison);
-  sons.jouerVoix(v1);
+  sons.jouerVoix(v1); scene.expression('soupcon');   // le lutin lit la raison : le Père Noël plisse les yeux
   UI.sousTitreMots(`« ${m.raison} »`, 40);
-  const T1 = Math.max(2200, d1 + 400);
+  const T1 = Math.max(R(2200), d1 + R(400));
   await attendre(T1 - 60); if (!ok()) return;
 
   // T1 : le Père Noël répond (réplique + chute), le poste s'affiche ; il lève le tampon…
-  etat.phase = 'replique'; scene.jouerGeste('tampon');
+  etat.phase = 'replique'; scene.jouerGeste('tampon'); scene.expression(m.grave ? 'neutre' : m.verdict === 'admis' ? 'content' : 'fache');
   await attendre(60); if (!ok()) return;
   const poste = $('#poste'); poste.textContent = m.poste; poste.classList.remove('attente'); UI.ajuster(poste, 34, 22); poste.classList.remove('revele'); void poste.offsetWidth; poste.classList.add('revele');
   UI.sousTitreReplique(m.replique, m.chute, m.verdict);
   if (m.grave) { $('#aide-3114').hidden = false; annulerApres(aide3114); }
   const v2 = await delai(pV2, 250); if (!ok()) return;
   const d2 = v2 ? v2.duration * 1000 * VITESSE : estimer(m.replique + ' ' + m.chute);
-  sons.jouerVoix(v2);
+  sons.jouerVoix(v2); scene.parler(enveloppe(v2), d2);
   await attendre(Math.max(0, 350 - 0)); if (!ok()) return;
 
   // T1 + 0,35 s : TCHAC
@@ -206,16 +210,16 @@ async function visiteur(m) {
     const p = scene.centreVehicule() || { x: 440, y: 1080 };
     effets.confettis(p.x, p.y, nuitFin > now() ? 120 : 80); effets.etoiles(p.x, p.y - 40, 12);
     UI.compteur('villageois', m.compteurs.villageois, true);
-    await attendre(1100); if (!ok()) return;
+    await attendre(R(1100)); if (!ok()) return;
   } else {
     scene.jouerGeste('non'); scene.charbon(); sons.buzzer(); apres(420, () => sons.clonk());
     await attendre(200); if (!ok()) return;
     cacherPastille(); scene.demiTour(600, 700);
     UI.compteur('refoules', m.compteurs.refoules, true);
-    await attendre(1300); if (!ok()) return;
+    await attendre(R(1300)); if (!ok()) return;
   }
   // T2 + 1,4 s : tout s'en va, la barrière redescend ; le visiteur suivant démarre déjà son arrivée (1,2 s)
-  etat.phase = 'sortie'; sortieCarte();
+  etat.phase = 'sortie'; sortieCarte(); scene.expression('neutre');
   if (m.verdict === 'admis') scene.barriere(false, 400);
   if (m.grave) aide3114 = apres(6000, () => { $('#aide-3114').hidden = true; });
   scene.occupe = false; cycle = null; etat.phase = 'attente'; etat.jid = null; etat.cycles[m.verdict === 'admis' ? 'admis' : 'refoule']++;
@@ -223,6 +227,14 @@ async function visiteur(m) {
   apres(1500, () => { if (!cycle && !fileTotal) fantome(true); });
 }
 
+// volume de la voix, 60 valeurs par seconde, de 0 à 1 (la bouche du Père Noël le suit)
+function enveloppe(buf) {
+  if (!buf || !buf.getChannelData) return null; if (buf.__env) return buf.__env;
+  const d = buf.getChannelData(0), pas = buf.sampleRate / 60, n = Math.ceil(d.length / pas), env = new Float32Array(n); let max = 1e-6;
+  for (let i = 0; i < n; i++) { const k0 = Math.floor(i * pas), k1 = Math.min(d.length, Math.floor((i + 1) * pas)); let q = 0; for (let k = k0; k < k1; k++) q += d[k] * d[k]; env[i] = Math.sqrt(q / Math.max(1, k1 - k0)); if (env[i] > max) max = env[i]; }
+  for (let i = 0; i < n; i++) env[i] = Math.min(1, Math.max(0, env[i] / (max * 0.6) - 0.08));
+  return (buf.__env = env);
+}
 // durée de la chute à la fin de la voix 2 (part des lettres + la pause entre les deux phrases)
 function dureeChute(d2, replique, chute) {
   const n = (t) => (String(t || '').match(/[\p{L}\p{N}]/gu) || []).length, a = n(replique), b = n(chute);
@@ -234,7 +246,13 @@ function remplirCarte(m) {
   UI.avatar($('#avatar'), m.avatar, m.pseudo);
   $('#raison').textContent = UI.fr(`« ${m.raison} »`);
   const poste = $('#poste'); poste.textContent = '• • •'; poste.style.fontSize = '34px'; poste.classList.add('attente');
-  $('#tampon').hidden = true;
+  $('#tampon').hidden = true; $('#visite').hidden = true;
+}
+// autocollant « 2ᵉ VISITE » / « RÉCIDIVISTE » (déjà refoulé aujourd'hui) sur la photo : il ne change rien au verdict
+function montrerVisite(m) {
+  const v = $('#visite'); v.textContent = m.recidiviste ? 'RÉCIDIVISTE' : `${UI.ordinal(m.visite).toUpperCase()} VISITE`;
+  v.classList.toggle('recidiviste', !!m.recidiviste); v.hidden = false;
+  anime(v, [{ transform: 'translateX(-50%) rotate(-7deg) scale(2.2)', opacity: 0 }, { transform: 'translateX(-50%) rotate(-7deg) scale(1)', opacity: 1 }], 180, { easing: 'cubic-bezier(.55,.085,.68,.53)' });
 }
 function frapperTampon(verdict) {
   const t = $('#tampon'), can = t.querySelector('canvas'), rot = -15 + (Math.random() * 6 - 3);
@@ -260,17 +278,21 @@ function cacherPastille() { const p = $('#pastille'); if (p.hidden) return; anim
 function annuler(c, vite = false) {
   c.annule = true; if (cycle === c) cycle = null;
   sortieCarte(vite ? 60 : 200); cacherPastille(); $('#aide-3114').hidden = true;
-  scene.barriere(false, 300); scene.occupe = false; if (vite && scene.cacherVehicule) scene.cacherVehicule(); else if (scene.demiTour) scene.demiTour(500, 600);
+  scene.barriere(false, 300); scene.occupe = false; scene.expression('neutre'); if (vite && scene.cacherVehicule) scene.cacherVehicule(); else if (scene.demiTour) scene.demiTour(500, 600);
   etat.phase = 'attente'; etat.jid = null;
 }
 
 // ---------- le Père Noël parle (file vide, annonces)
 async function parle(m) {
-  etat.parle++;
+  etat.parle++; etat.enParole = (etat.enParole || 0) + 1;
+  try { await parler(m); } finally { etat.enParole--; }
+}
+async function parler(m) {
   scene.jouerGeste(m.genre === 'annonce' ? 'pouce' : 'coucou');
   const buf = await delai(sons.charger(m.voix && m.voix.url), 1500);
-  UI.sousTitreTexte(m.texte);
+  UI.sousTitreTexte(m.texte); scene.parler(enveloppe(buf), estimer(m.texte)); if (m.genre === 'annonce') scene.expression('content');
   await (buf ? sons.jouerVoix(buf) : attendre(estimer(m.texte)));
+  if (!cycle) scene.expression('neutre');
   await attendre(700); UI.effacerSousTitre();
   if (m.attendre && m.jid) { await attendre(300); envoyer({ type: 'fini', jid: m.jid }); }
 }
@@ -292,7 +314,40 @@ function effet(m) {
 }
 function nuitMagique(ms) {
   nuitFin = now() + ms; document.body.classList.add('nuit'); scene.nuit(true); effets.feuxArtifice(ms);
-  annulerApres(nuitMagique._m); nuitMagique._m = apres(ms, () => { document.body.classList.remove('nuit'); scene.nuit(false); });
+  annulerApres(nuitMagique._m); nuitMagique._m = apres(ms, () => { if (soiree) return; document.body.classList.remove('nuit'); scene.nuit(false); });
+}
+
+// ---------- calendrier : « J-11 AVANT NOËL » en alternance avec le titre ; le 24 de 18 h au 25 à 6 h, nuit magique permanente.
+// Heure locale du PC (?date=2026-12-24T19:00 pour essayer). Purement visuel : rien ne change dans les verdicts.
+let soiree = false;
+const dateLive = () => { const d = Q.get('date'); return d && !isNaN(new Date(d)) ? new Date(new Date(d).getTime() + now() / VITESSE) : new Date(); };
+function texteNoel(d) {
+  const an = d.getMonth() === 11 && d.getDate() > 25 ? d.getFullYear() + 1 : d.getFullYear();
+  const jours = Math.round((new Date(an, 11, 25) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (jours === 0) return '🎁 JOYEUX NOËL ! 🎁';
+  if (jours === 1) return d.getHours() >= 18 ? '✨ C\'EST CE SOIR ! ✨' : '🎄 C\'EST CE SOIR ! 🎄';
+  return jours <= 60 ? `🎄 J-${jours} AVANT NOËL 🎄` : null;
+}
+const estSoiree = (d) => (d.getMonth() === 11 && d.getDate() === 24 && d.getHours() >= 18) || (d.getMonth() === 11 && d.getDate() === 25 && d.getHours() < 6);
+function calendrier() {
+  const d = dateLive(), s = estSoiree(d);
+  if (s !== soiree) {
+    soiree = s;
+    if (s) { document.body.classList.add('nuit'); scene.nuit(true); effets.feuxArtifice(15000); }
+    else if (nuitFin <= now()) { document.body.classList.remove('nuit'); scene.nuit(false); }
+  } else if (s && d.getMinutes() % 4 === 0 && d.getSeconds() < 30) effets.feuxArtifice(12000);   // un bouquet toutes les 4 min
+}
+const RUBAN_TITRE = '🎄 EN DIRECT · LE POSTE-FRONTIÈRE DU PÔLE NORD 🎄';
+function ruban(i = 0) {
+  calendrier();
+  const span = $('#ruban span'), noel = texteNoel(dateLive()), texte = noel && i % 2 ? noel : RUBAN_TITRE;
+  if (span.textContent !== texte) {
+    anime(span, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], 180).finished.catch(() => {}).then(() => {
+      span.textContent = texte; span.classList.toggle('noel', texte !== RUBAN_TITRE);
+      anime(span, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 220, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    });
+  }
+  apres(i % 2 ? 6000 : 9000, () => ruban(i + 1));   // titre 9 s, compte à rebours 6 s
 }
 
 // ---------- image par image

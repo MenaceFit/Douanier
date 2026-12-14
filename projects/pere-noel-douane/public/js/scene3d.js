@@ -62,7 +62,9 @@ export class Scene3D {
     this.leveSigne = yA > y0 ? -1 : 1; this.levee = 0;
     // Père Noël
     this.pn = { racine: pn.getObjectByName('pere_noel'), buste: pn.getObjectByName('buste'), tete: pn.getObjectByName('tete'), yeux: pn.getObjectByName('yeux'),
-      bd: pn.getObjectByName('bras_d'), bg: pn.getObjectByName('bras_g'), abd: pn.getObjectByName('avant_bras_d'), sourcils: pn.getObjectByName('sourcils') };
+      bd: pn.getObjectByName('bras_d'), bg: pn.getObjectByName('bras_g'), abd: pn.getObjectByName('avant_bras_d'), sourcils: pn.getObjectByName('sourcils'),
+      sg: pn.getObjectByName('sourcil_g'), sd: pn.getObjectByName('sourcil_d'), machoire: pn.getObjectByName('machoire'), bouche: pn.getObjectByName('bouche') };
+    this.expr = { cible: 'neutre', w: { soupcon: 0, fache: 0, content: 0 } }; this.voix = null;
     this.pnRepos = {}; for (const [k, o] of Object.entries(this.pn)) if (o) this.pnRepos[k] = { r: o.rotation.clone(), p: o.position.clone(), s: o.scale.clone() };
     // renne (traverse le fond de temps en temps)
     this.renne = renne.getObjectByName('renne') || renne; this.renne.visible = false; this.renneAnim = null;
@@ -142,6 +144,8 @@ export class Scene3D {
     this.placer(v, D, dir); v.racine.visible = true;
     let avant = D.clone();
     await this.animer(ms, (p) => { const pos = D.clone().lerp(A, p); this.tournerRoues(v, pos.distanceTo(avant)); avant = pos; this.placer(v, pos, dir); }, E.outCubic);
+    const g = v.gen, bras = v.bras, r0 = v.brasRepos;   // arrivé : le visiteur fait coucou
+    if (bras && r0) this.animer(1100, (p) => { if (v.gen !== g) return; const e = Math.min(1, p / 0.2, (1 - p) / 0.25); bras.rotation.z = r0.z + 2.3 * e + Math.sin(p * 22) * 0.3 * e; });
   }
   async sortieAdmis(ms = 1000) {
     const v = this.vehicule; if (!v) return;
@@ -189,6 +193,15 @@ export class Scene3D {
   }
 
   // ---------- Père Noël
+  // expression du visage : neutre (repos), soupcon (il lit la raison), content (ADMIS), fache (REFOULÉ) ; fondu de 200 ms environ
+  expression(nom) { this.expr.cible = nom in this.expr.w ? nom : 'neutre'; }
+  // la bouche suit la voix : env = volume (0 à 1) toutes les 1000/60 ms, mesuré sur le fichier de voix ; sans fichier, un rythme de parole
+  parler(env, ms) { this.voix = { t0: now(), env, ms: env ? env.length * 1000 / 60 : ms }; }
+  ouvertureBouche(t) {
+    const v = this.voix; if (!v) return 0; const dt = t - v.t0; if (dt < 0) return 0; if (dt > v.ms) { this.voix = null; return 0; }
+    if (v.env) { const i = Math.floor(dt * 60 / 1000); return v.env[Math.min(v.env.length - 1, i)] || 0; }
+    return Math.max(0, Math.sin(dt / 1000 * 2 * Math.PI * 4.2)) * (0.55 + 0.45 * Math.sin(dt / 1000 * 2.3));
+  }
   jouerGeste(nom) { const d = { tampon: 900, pouce: 1700, non: 1900, danse: 3000, coucou: 1300 }[nom] || 1000; this.geste = { nom, t0: now(), ms: d }; this.prochainCoucou = now() + 9000; }
   poserPereNoel(t) {
     const P = this.pn, R = this.pnRepos; if (!P.buste) return;
@@ -196,9 +209,22 @@ export class Scene3D {
     const s = t / 1000;
     P.buste.scale.y = R.buste.s.y * (1 + 0.015 * Math.sin(s * 2 * Math.PI / 3)); P.buste.scale.x = R.buste.s.x * (1 - 0.006 * Math.sin(s * 2 * Math.PI / 3));
     P.tete.rotation.y += Math.sin(s * 0.7) * 0.08; P.tete.rotation.z += Math.sin(s * 0.53) * 0.03;
+    // expressions (poids qui glissent vers la cible) : sourcils, yeux, tête
+    const W = this.expr.w; for (const k of Object.keys(W)) W[k] += ((this.expr.cible === k ? 1 : 0) - W[k]) * 0.14;
+    if (P.sg && P.sd) {
+      P.sg.position.y += 0.022 * W.soupcon - 0.016 * W.fache + 0.018 * W.content; P.sg.rotation.z += 0.32 * W.soupcon - 0.42 * W.fache + 0.18 * W.content;
+      P.sd.position.y += -0.012 * W.soupcon - 0.016 * W.fache + 0.018 * W.content; P.sd.rotation.z += 0.12 * W.soupcon + 0.42 * W.fache - 0.18 * W.content;
+    }
+    P.tete.rotation.z += 0.07 * W.soupcon - 0.03 * W.fache; P.tete.rotation.x += 0.06 * W.fache - 0.05 * W.content;
+    const plisse = 1 - 0.35 * W.soupcon - 0.2 * W.fache - 0.3 * W.content;   // yeux plissés
+    // la bouche et la mâchoire suivent la voix
+    const o = Math.min(1, this.ouvertureBouche(t) * 1.25);
+    this.bouche_o = (this.bouche_o || 0) + (o - (this.bouche_o || 0)) * 0.55;
+    if (P.bouche) P.bouche.scale.y = R.bouche.s.y * (0.18 + 1.25 * this.bouche_o + 0.22 * W.content);
+    if (P.machoire) P.machoire.position.y = R.machoire.p.y - 0.04 * this.bouche_o;
     // clignement
     if (t > this.prochainClin) { this.clin = t; this.prochainClin = t + 2000 + Math.random() * 3200; }
-    if (P.yeux) P.yeux.scale.y = R.yeux.s.y * (this.clin && t - this.clin < 130 ? 0.12 : 1);
+    if (P.yeux) P.yeux.scale.y = R.yeux.s.y * (this.clin && t - this.clin < 130 ? 0.12 : plisse);
     // coucou de temps en temps quand rien ne se passe
     if (!this.geste && t > this.prochainCoucou && !this.occupe) this.jouerGeste('coucou');
     const g = this.geste; if (!g) return;

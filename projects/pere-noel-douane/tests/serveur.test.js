@@ -26,7 +26,7 @@ test('séquence pret -> visiteur -> fini -> visiteur préparé à l\'avance, com
     await e.ouvert;
     const etat = await e.attendre(o => o.type === 'etat');
     assert.equal(etat.numero, 1); assert.equal(etat.villageois, 0); assert.equal(etat.refoules, 0);
-    assert.deepEqual(etat.panneau.map(l => l.effet), ['lutin_chef', 'plus_1', 'en_tete', 'plus_5', 'avalanche']);
+    assert.deepEqual(etat.panneau.map(l => l.effet), ['lutin_chef', 'avalanche', 'en_tete', 'plus_5', 'plus_1']);
     s.chat(U(1, 'Inès'), 'je veux voir la neige ❄️');
     s.chat(U(2, 'Karim'), 'je viens manger des bûches');
     s.chat(U(3, 'Lou'), 'pour mes enfants');

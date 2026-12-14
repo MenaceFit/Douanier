@@ -50,7 +50,7 @@ test('jeton de priorité : donateur hors file, appliqué à son prochain comment
   assert.equal(f.position('u43'), 7);
 });
 
-test('taille maximale : les plus anciennes demandes sortent en premier', () => {
+test('taille maximale : ceux qui ne se manifestent plus sortent en premier', () => {
   let t = 0; const f = new FileAttente({ max: 5, horloge: () => ++t }); remplir(f, 7);
   assert.equal(f.total, 5);
   assert.deepEqual(noms(f), ['u3', 'u4', 'u5', 'u6', 'u7']);
@@ -58,6 +58,9 @@ test('taille maximale : les plus anciennes demandes sortent en premier', () => {
   f.ajouter(U(8), 'x');
   assert.ok(!f.trouver('u3'));
   assert.equal(noms(f)[0], 'u7');
+  f.ajouter(U(4), 'je suis toujours là');      // u4 recommente : c'est u5, resté muet, qui sort au débordement suivant
+  f.ajouter(U(9), 'x');
+  assert.ok(f.trouver('u4') && !f.trouver('u5'), noms(f).join(','));
 });
 
 test('cadeaux TikTok : une série est comptée à la fin, pièces = valeur × répétitions', () => {

@@ -42,6 +42,25 @@ Titre de live conseillé : **« Le Père Noël garde la frontière : ADMIS ou RE
   **M** = couper / remettre la musique, **D** = démo marche / arrêt.
 - Les mêmes boutons sur ton téléphone : ouvre `/regie` à la place de la page (par exemple
   `http://localtest.me:8765/regie` sur le PC, ou le lien https en remplaçant la fin par `/regie?k=…` avec la même clé).
+- La régie sert aussi à :
+  - **régler la part de refoulés en direct** (−10 / +10). Ça vaut pour les prochains commentaires ; ceux déjà tirés ne
+    changent pas. La valeur est écrite dans `reglages.txt` ;
+  - **bannir un pseudo** (un troll, quelqu'un qui insiste) : il sort de la file et ses commentaires sont ignorés. La
+    liste est gardée dans `bannis.txt`. Le ✕ à côté d'un pseudo le reprend ;
+  - voir combien de personnes attendent, et si l'**heure de pointe** est en cours.
+
+## Ce que les spectateurs voient (automatique)
+- **Leur place dans la file** : « @léa · 23ᵉ place », en jaune, en bas du panneau des cadeaux. Quand la file est
+  longue, une annonce toutes les 1,5 s au plus (la dernière gagne). Quand un cadeau fait avancer quelqu'un, c'est
+  toujours annoncé (« @léa ⏩ 2ᵉ place »).
+- **Heure de pointe** : à partir de 40 personnes dans la file (`heure_de_pointe`), les pauses du poste sont raccourcies
+  d'un quart et le compteur passe en orange « ⚡ +N DANS LA FILE ». Ça s'arrête sous 24 personnes (60 % du seuil). Quand la file
+  déborde, ceux qui ne se manifestent plus sortent en premier : quelqu'un qui recommente reste dans la file.
+- **2ᵉ VISITE / RÉCIDIVISTE** : un autocollant sur la photo de celui qui revient le même jour. RÉCIDIVISTE s'il a
+  déjà été refoulé. Quand Claude écrit les répliques, le Père Noël peut le reconnaître (« Encore toi ? »).
+  Le verdict reste tiré au sort.
+- **Compte à rebours** : le ruban du haut alterne avec « J-11 AVANT NOËL ». Le 24 décembre de 18 h au matin, c'est
+  la **soirée de Noël** : nuit permanente, « C'EST CE SOIR ! » et un feu d'artifice toutes les 4 minutes.
 
 ## Les réglages (sans relancer)
 Ouvre **`reglages.txt`** (à côté de `server.js`), modifie, enregistre : c'est pris en compte en quelques secondes.
@@ -54,6 +73,10 @@ Ouvre **`reglages.txt`** (à côté de `server.js`), modifie, enregistre : c'est
 | `ia=auto` | répliques écrites par Claude si une clé est présente ; `non` = moteur local gratuit |
 | `modele=claude-opus-5-5` | modèle Claude (ne pas changer sans raison) |
 | `nouvelle_demande_minutes=3` | délai avant qu'une personne déjà passée puisse redemander à entrer |
+| `voix_pere_noel=auto` | voix ElevenLabs du Père Noël si elles sont installées ; `piper` = toujours la voix locale |
+| `heure_de_pointe=40` | personnes dans la file à partir desquelles le poste accélère (`0` = jamais) |
+| `moments=oui` | note les moments forts pour faire des clips ensuite |
+| `journal_tiktok=non` | `oui` le temps d'un **live d'essai** (voir plus bas) |
 
 Effets des cadeaux : `cadeaux.json` (par nom de cadeau, sinon par nombre de pièces). Par défaut : 1 à 4 pièces = +1
 place ; 5 à 29 = +5 places ; 30 à 99 = en tête ; 100 à 999 = avalanche ; 1000 et plus = Lutin en chef.
@@ -117,6 +140,29 @@ gratuites, sans Internet, sans limite.
 - Le lien est dans la fenêtre « Poste-Frontiere - lien https », dans `lien_live.txt`, et déjà copié (Ctrl+V).
 - Il change à chaque lancement : recolle-le dans LIVE Studio. « Accès refusé » = la fin `?k=…` manque.
 - En cas de souci : l'adresse locale `http://localtest.me:8765` marche toujours sur le PC du live.
+
+## Faire des clips des meilleurs moments
+Pendant le live, le poste note les moments forts (récidiviste, gros cadeau, nouveau lutin en chef, avalanche, nuit
+magique, mot-clé…) dans le dossier `moments`. Jamais un sujet grave, jamais un pseudo banni. Après le live :
+1. double-clic sur **`Faire les clips.bat`** ;
+2. il demande combien de clips (5 par défaut) et fabrique des vidéos verticales de 10 à 20 s, prêtes à poster, dans le
+   dossier `clips` (il s'ouvre à la fin). Il faut Microsoft Edge ou Chrome (déjà sur Windows) ;
+3. **regarde chaque clip avant de le poster** : on y voit le pseudo et le commentaire de quelqu'un. Supprime ceux
+   où la personne pourrait ne pas vouloir être montrée.
+Les moments de plus de 14 jours sont effacés tout seuls.
+
+## Voix ElevenLabs du Père Noël
+Les répliques à enregistrer sont dans `voix_elevenlabs/REPLIQUES_A_ENREGISTRER.txt` (mode d'emploi au début du
+fichier). Envoie-moi les fichiers reçus (01.mp3, 02.mp3…) : je les découpe phrase par phrase, je vérifie chaque
+phrase et je les branche. Une fois en place, le Père Noël prend sa voix ElevenLabs quand une phrase convient au
+commentaire et au verdict, sinon la voix locale. Le lutin garde la voix locale. Pour revenir à la voix locale
+seule : `voix_pere_noel=piper`.
+
+## Live d'essai (vérifier que TikTok envoie bien tout)
+Avant un vrai live important, fais un court live d'essai avec `journal_tiktok=oui` dans `reglages.txt` : tout ce
+que TikTok envoie (commentaires, likes, abonnements, cadeaux) est écrit dans `journal_tiktok.jsonl`.
+Demande à un ami de commenter, liker, s'abonner et envoyer un petit cadeau, puis envoie-moi ce fichier : je vérifie
+que chaque cadeau a le bon effet. Remets ensuite `journal_tiktok=non` (le fichier contient des pseudos).
 
 ## Le serveur s'est arrêté
 La fenêtre « Poste-Frontiere - serveur » le relance toute seule au bout de 5 s ; la page se reconnecte d'elle-même.

@@ -9,7 +9,9 @@ import array, json, os, sys, time, wave, re
 ICI = os.path.dirname(os.path.abspath(__file__))
 MODELE = os.path.join(ICI, 'voix', 'fr_FR-upmc-medium.onnx')
 SORTIE = os.path.join(ICI, 'voix_live')
-LOCUTEURS = {'jessica': (0, 0.95), 'pierre': (1, 0.97)}   # (speaker_id, length_scale : > 1 = plus lent et posé)
+# (speaker_id, length_scale : > 1 = plus lent et posé, aigu : le fichier est relu plus vite que synthétisé, voix plus haute et plus rapide)
+# lutin : × 1,17 = environ 2,7 demi-tons plus haut et 17 % plus rapide (voix de lutin, bien distincte du Père Noël)
+LOCUTEURS = {'jessica': (0, 1.0, 1.17), 'pierre': (1, 0.97, 1.0)}
 
 
 def charger():
@@ -18,7 +20,9 @@ def charger():
     except ImportError:
         from piper import PiperVoice, SynthesisConfig
     voix = PiperVoice.load(MODELE)
-    confs = {nom: SynthesisConfig(speaker_id=sid, length_scale=ls, noise_scale=0.55, noise_w_scale=0.7) for nom, (sid, ls) in LOCUTEURS.items()}
+    confs = {nom: SynthesisConfig(speaker_id=sid, length_scale=ls, noise_scale=0.55, noise_w_scale=0.7) for nom, (sid, ls, _) in LOCUTEURS.items()}
+    for nom, (_, _, aigu) in LOCUTEURS.items():
+        confs[nom].aigu = aigu
     return voix, confs
 
 
@@ -29,8 +33,9 @@ def prononcable(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
-def rogner(fichier, marge=0.04, seuil=330):
-    # coupe le silence du début et de la fin (garde 40 ms) : le cycle du visiteur suit la durée de la voix
+def rogner(fichier, marge=0.04, seuil=330, aigu=1.0):
+    # coupe le silence du début et de la fin (garde 40 ms) : le cycle du visiteur suit la durée de la voix.
+    # aigu > 1 : fréquence d'échantillonnage annoncée plus haute (mêmes échantillons) : relu plus vite et plus haut
     with wave.open(fichier, 'rb') as w:
         p, sr, n = w.getparams(), w.getframerate(), w.getnframes()
         if p.sampwidth != 2 or p.nchannels != 1 or n == 0:
@@ -42,19 +47,22 @@ def rogner(fichier, marge=0.04, seuil=330):
     bloc = max(1, sr // 100)
     fort = [i for i in range(0, len(x), bloc) if max(abs(v) for v in x[i:i + bloc]) > seuil]
     if not fort:
-        return n / sr
-    a = max(0, fort[0] - int(marge * sr)); b = min(len(x), fort[-1] + bloc + int(marge * sr))
+        a, b = 0, len(x)
+    else:
+        a = max(0, fort[0] - int(marge * sr)); b = min(len(x), fort[-1] + bloc + int(marge * sr))
+    sr2 = int(round(sr * aigu))
     with wave.open(fichier, 'wb') as w:
         w.setparams(p)
+        w.setframerate(sr2)
         w.writeframes(brut[2 * a:2 * b])
-    return (b - a) / sr
+    return (b - a) / sr2
 
 
 def dire(voix, conf, texte, fichier):
     with wave.open(fichier, 'wb') as w:
         voix.synthesize_wav(prononcable(texte) or 'Hmm.', w, syn_config=conf)
     try:
-        return rogner(fichier)
+        return rogner(fichier, aigu=getattr(conf, 'aigu', 1.0))
     except Exception:
         with wave.open(fichier, 'rb') as w:
             return w.getnframes() / w.getframerate()

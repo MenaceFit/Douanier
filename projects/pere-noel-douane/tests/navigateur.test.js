@@ -57,7 +57,7 @@ test('la page du live : 3D, cycles ADMIS et REFOULÉ complets, mise en page, auc
     }
     for (const [k, [x, base]] of Object.entries(TEXTES)) assert.ok(pres(L[k].x, x) && pres(L[k].base, base), `${k} : x ${L[k].x}, ligne de base ${L[k].base} au lieu de ${x}, ${base}`);
     const pa = L.pastille; assert.ok(pres(pa.x + pa.w / 2, 449) && pres(pa.y + pa.h / 2, 1006) && pres(pa.h, 46), `pastille du visiteur : ${JSON.stringify(pa)}`);
-    const st = L['sous-titre']; assert.ok(pres(st.x + st.w / 2, 540) && pres(st.y + st.h / 2, 1125), `sous-titre centré en (540, 1125) : ${JSON.stringify(st)}`);
+    const st = L['sous-titre']; assert.ok(pres(st.x + st.w / 2, 540) && pres(st.y + st.h / 2, 1150), `sous-titre centré en (540, 1150) : ${JSON.stringify(st)}`);   // 1125 dans le prompt : descendu de 25 px pour dégager les visages
     assert.ok(L.pilules.length >= 4, 'des pastilles dans la file');
     L.pilules.forEach((q, i) => assert.ok(pres(q.y, 911 - 35.6 * i, 3) && pres(q.x, 456, 12) && q.h === 30, `pastille ${i} de la file : ${JSON.stringify(q)}`));
     assert.equal(L.pilules[5] ? L.pilules[5].opacite : 0.5, 0.5, 'la plus haute pastille est à moitié transparente');

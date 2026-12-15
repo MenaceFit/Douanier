@@ -1,4 +1,4 @@
-// Interface 2D du live (HTML par-dessus la 3D) : passeport, panneau des cadeaux, file, compteurs, classements, sous-titres.
+// Interface 2D du live (HTML par-dessus la 3D) : passeport, file, compteurs, classements, sous-titres, ligne d'abonnement.
 import { anime, attendre, apres, annulerApres, now } from './horloge.js';
 
 const $ = (s) => document.querySelector(s);
@@ -37,30 +37,22 @@ export function compteur(id, n, pulse = false) {
   if (pulse) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
 }
 
-// ---------- panneau des cadeaux (5 lignes, aucun appel à offrir : seulement ce que fait chaque cadeau)
-const LIGNES = { lutin_chef: 'DEVENIR<br>LUTIN EN CHEF', plus_1: '+1 PLACE', en_tete: 'PASSE<br>EN TÊTE', plus_5: '+5 PLACES', avalanche: 'AVALANCHE' };
-export function panneau(lignes) {
-  const p = $('#panneau');
-  if (p.children.length !== lignes.length) {
-    p.innerHTML = lignes.map((l, i) => `<div class="ligne" data-effet="${l.effet}" style="top:${i * 77}px"><img class="icone" alt=""><span class="compte"></span><div class="lib"></div></div>`).join('');
-  }
-  lignes.forEach((l, i) => {
-    const d = p.children[i], img = d.querySelector('.icone'), src = l.icone || `/assets/ui/cadeau_${l.effet}.png`;
-    if (img.dataset.src !== src) { img.dataset.src = src; img.onerror = () => { if (img.src.indexOf('/assets/ui/') < 0) img.src = `/assets/ui/cadeau_${l.effet}.png`; }; img.src = src; }
-    d.querySelector('.compte').textContent = l.compte ? nombre(l.compte) : '';
-    const lib = d.querySelector('.lib'), html = LIGNES[l.effet] || echap(l.libelle);
-    if (lib.innerHTML !== html) { lib.innerHTML = html; ajuster(lib, 27, 17); }
-  });
+// ---------- « si tu t'abonnes : +20 places dans la file » sous le bouton jaune (0 = ligne cachée)
+export function abonnement(places) {
+  const el = $('#abo'), n = Math.max(0, Math.round(+places) || 0);
+  el.hidden = !n; if (!n) return;
+  const b = el.querySelector('b'), t = `+${n} PLACE${n > 1 ? 'S' : ''}`;
+  b.textContent = t; ajuster(el.querySelector('.txt'), 23, 16);
 }
-export function eclatCadeau(effet, compte) {
-  const d = document.querySelector(`#panneau .ligne[data-effet="${effet}"]`); if (!d) return null;
-  if (compte != null) d.querySelector('.compte').textContent = nombre(compte);
-  d.classList.remove('eclat'); void d.offsetWidth; d.classList.add('eclat');
-  return { x: 659 + 44, y: 386 + d.offsetTop + 36 };
+// centre de la pastille de quelqu'un dans la file (étincelles d'un cadeau), ou null s'il n'est pas parmi les 6 affichés
+export function centrePilule(id) {
+  const el = id && document.querySelector(`#file .pil[data-id="${CSS.escape(String(id))}"]:not(.envol)`);
+  return el ? { x: parseFloat(el.style.left), y: parseFloat(el.style.top) } : null;
 }
 
 // ---------- file d'attente : pastilles en zigzag, la plus basse passe la première
-export const posFile = (i) => ({ x: 456 + (i % 2 ? -10 : 10), y: 911 - 35.6 * i });
+// colonne entre le cadre Meilleur lutin (bord droit x 393) et la carte Lutin en chef (x 624) : rien ne se chevauche
+export const posFile = (i) => ({ x: 510 + (i % 2 ? -8 : 8), y: 911 - 35.6 * i });
 let resteTxt = '', resteVu = false, restePointe = false, placeFin = 0, placeMin = null;
 export function file(visibles, total, pointe = false) {
   const box = $('#file'), vus = new Set();
@@ -139,7 +131,10 @@ const notifs = []; let notifEnCours = false;
 export function notif(m) { notifs.push(m); if (notifs.length > 6) notifs.shift(); if (!notifEnCours) suivanteNotif(); }
 async function suivanteNotif() {
   const m = notifs.shift(); if (!m) { notifEnCours = false; return; } notifEnCours = true;
-  const el = $('#notif'); avatar(el.querySelector('.avatar'), m.avatar, m.name); el.querySelector('.texte').textContent = m.texte; el.hidden = false;
+  const el = $('#notif'), tx = el.querySelector('.texte'); avatar(el.querySelector('.avatar'), m.avatar, m.name);
+  tx.textContent = ''; String(m.texte || '').split('❤').forEach((bout, i) => { if (i) { const c = document.createElement('span'); c.className = 'coeur'; c.textContent = '❤'; tx.append(c); } tx.append(bout); });
+  if (m.places > 0) { const b = document.createElement('b'); b.className = 'places'; b.textContent = `+${m.places} places`; tx.append(' ', b); }
+  el.hidden = false; el.style.left = Math.round(540 - el.offsetWidth / 2) + 'px';   // largeur selon le texte, toujours centrée
   anime(el, [{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   await attendre(3000);
   await anime(el, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px)' }], 220).finished.catch(() => {});

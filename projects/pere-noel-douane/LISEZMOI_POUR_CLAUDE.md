@@ -40,7 +40,7 @@ Socle repris du projet « Le Père Noël de mauvaise foi » (`projects/pere-noel
 | `public/index.html` + `public/css/live.css` | interface au pixel près (section 4), scène 1080×1920 mise à l'échelle |
 | `public/js/main.js` | chef d'orchestre : connexion, cycle du visiteur, effets, régie au clavier, secours 2D sans WebGL, mode vidéo |
 | `public/js/scene3d.js` | Three.js r187 (servi depuis `node_modules` sous `/vendor/three/`) : village, barrière, Père Noël animé, véhicules, renne, nuit magique ; ciel peint, fumées, halo (bloom) et étalonnage (voir « Style graphique ») |
-| `public/js/ui.js` | carte passeport, file en pilules, panneau des cadeaux, compteurs, sous-titres, mesures `__layout()` |
+| `public/js/ui.js` | carte passeport, file en pilules, compteurs, ligne d'abonnement, sous-titres, mesures `__layout()` |
 | `public/js/sons.js` | SFX synthétisés (Web Audio), bus voix / SFX −6 dB / musique baissée de 10 dB sous les voix, compresseur + limiteur ; `JournalSons` + rendu hors ligne pour la vidéo |
 | `public/js/effets2d.js`, `tampon.js`, `horloge.js` | neige, confettis, avalanche, feux d'artifice ; tampon dessiné au canevas (creux, double cadre, grunge) ; horloge (temps réel ou virtuel) |
 | `public/regie.html` | petite régie `/regie` (pause, suivant, musique, démo), protégée par la même clé que la page quand on passe par Internet |
@@ -55,7 +55,7 @@ Socle repris du projet « Le Père Noël de mauvaise foi » (`projects/pere-noel
 ## Protocole page ↔ serveur (JSON, champ `type`)
 - serveur → page : `etat` (tout l'état à la connexion), `visiteur` `{jid, num, pseudo, avatar, raison, poste,
   verdict, replique, chute, grave, voix_raison, voix_pn, vehicule, teinte, variante, compteurs}`, `file` (6 visibles
-  + total), `compteurs`, `likes`, `role`, `meilleur`, `top`, `panneau`, `notif`, `effet` (`cadeau`, `avalanche`,
+  + total), `compteurs`, `likes`, `role`, `meilleur`, `top`, `abonnement {places}`, `notif {texte, places}`, `effet` (`cadeau` avec `id`, `avalanche`,
   `nuit_magique`, `mot_cle`), `parle` (phrases d'attente et annonces), `passer`, `etat_pause`, `radio`,
   `musique_bascule`, `place {name, position, total, cadeau}`, `regie_etat {partRefus, bannis, total, pointe, pause}`.
   `visiteur` porte aussi `visite` (n-ième passage du jour) et `recidiviste` ; `file` porte `pointe`.
@@ -165,7 +165,7 @@ entre crochets). Rien n'est dépensé par Claude.
   (soupçon, sourire, sévère) ; la bouche suit l'enveloppe RMS de la voix (`enveloppe()` dans `main.js`).
   Visiteur visible dans son véhicule, il fait coucou à l'arrivée. Ciel de jour en dégradé, lumière plus chaude.
 - **Écarts de mise en page voulus** : sous-titre centré à y 1150 (au lieu de la valeur de la section 4) pour ne pas
-  couvrir le visage du Père Noël ; toit du poste à 925 ; panneau des cadeaux bleu nuit plus opaque, icônes 66 px,
+  couvrir le visage du Père Noël ; toit du poste à 925 ; panneau des cadeaux (retiré le 15/12) bleu nuit plus opaque, icônes 66 px,
   compteurs 22 px ; pseudo limité à 286 px pour s'arrêter avant le panneau ; ordre du panneau : lutin en chef,
   avalanche, en tête, +5, +1.
 - **File** : débordement → sort celui qui ne s'est pas manifesté depuis le plus longtemps ; place annoncée
@@ -220,13 +220,29 @@ entre crochets). Rien n'est dépensé par Claude.
   - ciels peints 1080×1920 : cumulus en grappes de bulles, cirrus, aurore à rayons irréguliers, étoiles.
   - sapins : graine stable `zlib.crc32(nom)` (l'ancien `hash()` changeait à chaque lancement de Python).
 - **Interface** (`live.css`, `index.html`, mise en page inchangée au pixel) : passeport guilloché à bord pointillé,
-  pilules et CTA brillants (reflet `::before`), panneau des cadeaux en verre bleu nuit, ruban en dégradé avec plis et
+  pilules et CTA brillants (reflet `::before`), panneau des cadeaux en verre bleu nuit (retiré le 15/12), ruban en dégradé avec plis et
   liseré doré (sapins SVG retirés).
 - **Octets des GLB** : l'export glTF de Blender n'est pas identique d'un lancement à l'autre (même taille, md5
   différent) ; la géométrie, elle, est reproductible. Ne commiter que les GLB vraiment modifiés.
 - **Test** : `navigateur` accepte pour `file-reste` la largeur de l'annonce de place (classe `place`, jusqu'à 308 px)
   car le rendu plus lent peut faire tomber la mesure dessus.
 - Après toute retouche du décor : `node scripts/captures_secours.js` (secours 2D) puis vérifier les images.
+
+## Panneau des cadeaux retiré, abonnement = +20 places (15/12/2026, demande de l'utilisateur)
+- « Les cadeaux, t'as pas besoin de les mettre : je les mets directement dans LIVE Studio. » → plus de `#panneau` ni de
+  message `panneau` ; les icônes des cadeaux TikTok ne sont plus récupérées. Les **effets** des cadeaux restent
+  (file, avalanche, lutin en chef, Meilleur lutin, Les plus généreux) ; un cadeau fait jaillir des étincelles sur la
+  pastille du donateur s'il est parmi les 6 affichés. Texte prêt pour LIVE Studio dans `DEPANNAGE.md`.
+- Carte passeport : pseudo jusqu'à 540 px et raison sur 540 px (le panneau ne les coupe plus) ; tampon entier visible.
+- **Abonnement** : `follow` → notification « … rejoint le village ! ❤ +20 places » et `file.cadeau(user, 'abonnement')`
+  (+`places_abonnement` places, 20 par défaut, 0 = rien et ligne cachée ; jeton 10 min si la personne n'a pas encore
+  commenté). Une seule fois par personne et par jour (`jour.json` → `abonnes`), jamais pour un banni, verdict jamais
+  touché (testé). Démo : 60 % des abonnés sont pris loin dans la file pour qu'on les voie avancer.
+- Ligne `#abo` « ❤ SI TU T'ABONNES : +20 PLACES DANS LA FILE » sous le bouton jaune (220, 1497, 640, 42) ;
+  « Les plus généreux » descend de 1500 à 1556.
+- File en pilules : colonne à x 510 ± 8 (au lieu de 456 ± 10), pilules ≤ 206 px (la suivante ≤ 244 px) pour ne plus
+  mordre sur le cadre Meilleur lutin (bord x 393) ni sur la carte Lutin en chef (x 624).
+- `cloche()` (sons) : plus de partiel au-dessus de 0,45 × fréquence d'échantillonnage (avertissement Web Audio à 23,5 kHz).
 
 ## Limites connues
 - Bouche : ouverture au rythme de l'énergie de la voix, pas de vraie synchronisation des syllabes.

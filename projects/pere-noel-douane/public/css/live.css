@@ -67,10 +67,10 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #visite { left: 109px; top: 74px; z-index: 2; padding: 3px 10px 2px; border-radius: 7px; background: #ff8a00; border: 2.5px solid #1b1b2a; color: #fff;
   font: 900 17px/20px var(--nunito); letter-spacing: .6px; white-space: nowrap; transform: translateX(-50%) rotate(-7deg); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
 #visite.recidiviste { background: #d62d30; }
-#pseudo { left: 231px; top: 91px; height: 52px; font: 900 50px/52px var(--nunito); color: #111; white-space: nowrap; max-width: 286px; overflow: hidden; text-overflow: ellipsis; }   /* s'arrête avant le panneau (x 659) */
+#pseudo { left: 231px; top: 91px; height: 52px; font: 900 50px/52px var(--nunito); color: #111; white-space: nowrap; max-width: 540px; overflow: hidden; text-overflow: ellipsis; }   /* jusqu'à x 908, avant le bord de la carte */
 .etiquette { font: 900 18px/20px var(--nunito); letter-spacing: .6px; white-space: nowrap; }
 #lbl-raison { left: 231px; top: 160px; color: #e8a33d; }
-#raison { left: 231px; top: 186px; width: 288px; font: 900 30px/34px var(--nunito); color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#raison { left: 231px; top: 186px; width: 540px; font: 900 30px/34px var(--nunito); color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #lbl-poste { left: 30px; top: 240px; color: #8b8fa3; }
 #poste { left: 30px; top: 260px; width: 486px; font: 900 34px/38px var(--nunito); color: #5b3fd6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #poste.attente { color: #c9cbe0; letter-spacing: 4px; }
@@ -78,20 +78,6 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 @keyframes revele { from { transform: translateY(10px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 #carte.fantome #carte-tete { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%), linear-gradient(90deg, #6e5bc9, #7a66db); }
 #carte.fantome #pseudo { color: #4d2dc6; }
-
-/* ---------- panneau des cadeaux */
-#panneau { left: 659px; top: 386px; width: 287px; height: 385px; border-radius: 16px; z-index: 11; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 22%), linear-gradient(180deg, rgba(36,36,104,.8), rgba(20,22,64,.84));
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), inset 0 2px 0 rgba(255,255,255,.35), 0 10px 24px rgba(8,8,40,.4);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow: visible; }
-#panneau .ligne { position: absolute; left: 0; width: 287px; height: 77px; }
-#panneau .ligne .icone { position: absolute; left: 12px; top: 4px; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-#panneau .ligne .compte { position: absolute; left: 2px; top: 50px; width: 88px; text-align: center; font: 900 22px/1 var(--nunito); color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; }
-#panneau .ligne .lib { position: absolute; left: 101px; top: 0; width: 178px; height: 77px; display: flex; align-items: center;
-  font: 900 27px/1.02 var(--nunito); color: #fff; white-space: nowrap; -webkit-text-stroke: 6px #111; paint-order: stroke fill; letter-spacing: .3px; }
-#panneau .ligne + .ligne::before { content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; background: rgba(255,255,255,.14); }
-#panneau .ligne:last-child .lib { align-items: flex-end; padding-bottom: 3px; }
-#panneau .ligne.eclat { animation: eclat .4s ease-out; }
-@keyframes eclat { 0% { transform: scale(1); filter: none; } 35% { transform: scale(1.08); filter: drop-shadow(0 0 14px #ffd34d) brightness(1.25); } 100% { transform: scale(1); filter: none; } }
 
 /* ---------- tampon */
 #tampon { left: 490px; top: 455px; width: 420px; height: 130px; z-index: 12; transform: rotate(-15deg); will-change: transform, opacity; }
@@ -135,9 +121,9 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 /* ---------- file d'attente (pastilles) et pastille du visiteur */
 #file { left: 0; top: 0; width: 0; height: 0; z-index: 9; }
 .pil { position: absolute; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; border: 2.5px solid #111; font: 900 18px/25px var(--nunito); color: #111;
-  white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis; transform: translate(-50%, -50%); transition: left .35s ease, top .35s ease, opacity .35s ease;
+  white-space: nowrap; max-width: 206px; overflow: hidden; text-overflow: ellipsis; transform: translate(-50%, -50%); transition: left .35s ease, top .35s ease, opacity .35s ease;
   box-shadow: 0 3px 6px rgba(0,0,0,.25); }
-.pil[data-rang="0"] { background: #ffe27a; max-width: 300px; }
+.pil[data-rang="0"] { background: #ffe27a; max-width: 244px; }
 .pil[data-rang="0"]::before { content: 'SUIVANT · '; font-size: 14px; letter-spacing: .5px; color: #8a4b00; }
 #pastille { left: 449px; top: 1006px; height: 46px; padding: 0 18px; border-radius: 23px; background: #fff4c2; border: 3px solid #111; z-index: 7;
   font: 900 30px/40px var(--nunito); color: #111; white-space: nowrap; transform: translate(-50%, -50%); box-shadow: 0 4px 10px rgba(0,0,0,.3); max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
@@ -152,10 +138,12 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #sous-titre .mot.vu { opacity: 1; }
 #aide-3114 { left: 290px; top: 1178px; width: 500px; height: 44px; border-radius: 22px; z-index: 21; background: #1f5fbf; border: 3px solid #fff; color: #fff;
   display: flex; align-items: center; justify-content: center; font: 900 22px/1 var(--nunito); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
-#notif { left: 358px; top: 1221px; width: 364px; height: 40px; border-radius: 20px; z-index: 21; background: #fff; border: 3px solid #ff6fa3;
+#notif { left: 358px; top: 1221px; min-width: 364px; max-width: 760px; height: 40px; border-radius: 20px; z-index: 21; background: #fff; border: 3px solid #ff6fa3;
   display: flex; align-items: center; gap: 8px; padding: 0 12px 0 3px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
 #notif .avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; font-size: 13px; background: #ff6fa3; }
 #notif .texte { font: 900 20px/1 var(--nunito); color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#notif .coeur { color: #ff4f8e; }
+#notif .places { display: inline-block; margin-left: 4px; padding: 3px 9px 2px; border-radius: 11px; background: linear-gradient(180deg, #ff86b4, #ff4f8e); color: #fff; font: 900 18px/1 var(--nunito); }
 #bandeau-avalanche { left: 140px; top: 1268px; width: 800px; height: 64px; z-index: 22; border-radius: 32px; background: linear-gradient(90deg, #7fd3ff, #e8f7ff, #7fd3ff);
   border: 4px solid #1b4f9c; display: flex; align-items: center; justify-content: center; font: 34px/1 var(--lilita); color: #123a78; white-space: nowrap; overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.35); }
@@ -178,11 +166,19 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
   animation: respire 2s ease-in-out infinite; }
 @keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 #cta.fort { animation: respireFort 1.1s ease-in-out infinite; }
+/* ligne d'abonnement sous le bouton jaune */
+#abo { left: 220px; top: 1497px; width: 640px; height: 42px; border-radius: 21px; z-index: 9; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(42,22,72,.9), rgba(26,14,48,.92));
+  border: 2.5px solid #ff6fa3; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 5px 12px rgba(0,0,0,.3); }
+#abo .txt { display: block; width: 612px; text-align: center; overflow: hidden; font: 900 23px/1.15 var(--nunito); color: #fff; letter-spacing: .4px; white-space: nowrap; }
+#abo b { color: #ffd34d; font-weight: 900; }
+#abo .coeur { display: inline-block; color: #ff6fa3; animation: battement 1.3s ease-in-out infinite; }
+@keyframes battement { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.28); } 30% { transform: scale(.95); } 45% { transform: scale(1.15); } }
 @keyframes respireFort { 0%, 100% { transform: scale(1); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(150,90,0,.25), 0 6px 14px rgba(0,0,0,.3); }
   50% { transform: scale(1.07); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(150,90,0,.25), 0 0 0 6px rgba(255,230,120,.55), 0 6px 18px rgba(0,0,0,.35); } }
 
 /* ---------- les plus généreux */
-#top { left: 599px; top: 1500px; width: 375px; height: 175px; border-radius: 18px; z-index: 9; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 25%), linear-gradient(180deg, rgba(30,34,78,.9), rgba(14,16,38,.9));
+#top { left: 599px; top: 1556px; width: 375px; height: 175px; border-radius: 18px; z-index: 9; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 25%), linear-gradient(180deg, rgba(30,34,78,.9), rgba(14,16,38,.9));
   box-shadow: inset 0 0 0 2px rgba(245,197,66,.45), inset 0 2px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,0,0,.38); }
 #top .titre { position: absolute; left: 0; top: 12px; width: 375px; text-align: center; font: 20px/1 var(--lilita); color: #f5c542; letter-spacing: .6px; }
 #top .lignes { position: absolute; left: 0; top: 40px; width: 375px; }

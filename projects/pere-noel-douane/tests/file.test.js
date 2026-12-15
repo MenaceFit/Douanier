@@ -36,6 +36,20 @@ test('cadeaux de file : +1 place, +5 places, passe en tête', () => {
   assert.equal(f.total, 10);
 });
 
+test('abonnement : +20 places (réglable, 0 = rien), jeton si pas encore dans la file, verdict jamais touché', () => {
+  let places = 20; const f = new FileAttente({ placesAbonnement: () => places }); remplir(f, 30);
+  f.items.forEach((it, i) => { it.verdict = i % 2 ? 'refoule' : 'admis'; });
+  const v = f.trouver('u25').verdict;
+  assert.equal(f.cadeau(U(25), 'abonnement').position, 5);
+  assert.equal(f.trouver('u25').verdict, v, 'le verdict ne bouge pas');
+  assert.equal(f.cadeau(U(12), 'abonnement').position, 1, 'jamais avant la tête de file');
+  assert.deepEqual(f.cadeau(U(99), 'abonnement'), { applique: false, jeton: true });
+  assert.deepEqual(f.ajouter(U(99), 'coucou').jetons, ['abonnement']); assert.equal(f.position('u99'), 31 - 20);
+  places = 0; const avant = f.position('u30');
+  assert.deepEqual(f.cadeau(U(30), 'abonnement'), { applique: false, jeton: false }); assert.equal(f.position('u30'), avant);
+  assert.equal(new FileAttente().placesAbonnement, 20, '20 places par défaut');
+});
+
 test('jeton de priorité : donateur hors file, appliqué à son prochain commentaire, expire après 10 min', () => {
   let t = 1_000_000; const f = new FileAttente({ horloge: () => t }); remplir(f, 5);
   assert.deepEqual(f.cadeau(U(42), 'en_tete'), { applique: false, jeton: true });

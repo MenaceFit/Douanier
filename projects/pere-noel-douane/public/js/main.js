@@ -106,7 +106,7 @@ function traiter(m) {
       if (boot && m.boot !== boot) { location.reload(); return; }
       boot = m.boot; numero = m.numero;
       UI.compteur('villageois', m.villageois); UI.compteur('refoules', m.refoules);
-      UI.likes(m.likes.total, m.likes.objectif); majFile(m.file); UI.chef(m.chef); UI.meilleur(m.meilleur); UI.top(m.top); UI.panneau(m.panneau);
+      UI.likes(m.likes.total, m.likes.objectif); majFile(m.file); UI.chef(m.chef); UI.meilleur(m.meilleur); UI.top(m.top); UI.abonnement(m.abonnement);
       if (m.nuit > 0) nuitMagique(m.nuit);
       $('#pause').hidden = !m.pause; sons && m.radio && sons.regler(m.radio);
       if (!cycle && !CLIP) fantome(true);
@@ -120,7 +120,7 @@ function traiter(m) {
     case 'role': UI.chef(m.chef, m.annonce); if (m.annonce) { sons && sons.dingDore(); effets.etincelles(657, 809, 30); } break;   // étincelles depuis l'avatar : le texte reste lisible
     case 'meilleur': UI.meilleur(m.meilleur); break;
     case 'top': UI.top(m.top); break;
-    case 'panneau': UI.panneau(m.lignes); break;
+    case 'abonnement': UI.abonnement(m.places); break;
     case 'notif': UI.notif(m); break;
     case 'effet': effet(m); break;
     case 'passer': if (cycle && cycle.jid === m.jid) annuler(cycle); break;
@@ -299,7 +299,7 @@ async function parler(m) {
 
 // ---------- cadeaux, avalanche, nuit magique, mots-clés
 function effet(m) {
-  if (m.effet === 'cadeau') { const p = UI.eclatCadeau(m.cle, m.compte); sons.etincelle(); if (p) effets.etincelles(p.x, p.y, 16); }
+  if (m.effet === 'cadeau') { const p = UI.centrePilule(m.id); sons.etincelle(); if (p) effets.etincelles(p.x, p.y, 16); }   // le détail des cadeaux est affiché par LIVE Studio
   else if (m.effet === 'avalanche') {
     const ms = m.ms || 4000; effets.avalanche(ms); scene.secousse(ms * 0.6, 0.09); sons.avalanche();
     const b = $('#bandeau-avalanche'); b.textContent = `❄ AVALANCHE de @${m.name} ❄`; b.hidden = false;

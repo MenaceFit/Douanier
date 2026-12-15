@@ -50,9 +50,13 @@ Titre de live conseillé : **« Le Père Noël garde la frontière : ADMIS ou RE
   - voir combien de personnes attendent, et si l'**heure de pointe** est en cours.
 
 ## Ce que les spectateurs voient (automatique)
-- **Leur place dans la file** : « @léa · 23ᵉ place », en jaune, en bas du panneau des cadeaux. Quand la file est
-  longue, une annonce toutes les 1,5 s au plus (la dernière gagne). Quand un cadeau fait avancer quelqu'un, c'est
-  toujours annoncé (« @léa ⏩ 2ᵉ place »).
+- **Leur place dans la file** : « @léa · 23ᵉ place », en jaune, à droite sous le passeport. Quand la file est
+  longue, une annonce toutes les 1,5 s au plus (la dernière gagne). Quand un cadeau ou un abonnement fait avancer
+  quelqu'un, c'est toujours annoncé (« @léa ⏩ 2ᵉ place »).
+- **Abonnement = +20 places** : sous le bouton jaune, la ligne « ❤ SI TU T'ABONNES : +20 PLACES DANS LA FILE ».
+  Quand quelqu'un s'abonne, la notification « … rejoint le village ! ❤ +20 places » s'affiche et il avance de 20 places
+  (s'il n'a pas encore commenté, ses places l'attendent 10 min). Une seule fois par personne et par jour : se
+  désabonner puis se réabonner ne redonne rien. Ça ne change jamais le verdict. Nombre de places : `places_abonnement`.
 - **Heure de pointe** : à partir de 40 personnes dans la file (`heure_de_pointe`), les pauses du poste sont raccourcies
   d'un quart et le compteur passe en orange « ⚡ +N DANS LA FILE ». Ça s'arrête sous 24 personnes (60 % du seuil). Quand la file
   déborde, ceux qui ne se manifestent plus sortent en premier : quelqu'un qui recommente reste dans la file.
@@ -75,11 +79,24 @@ Ouvre **`reglages.txt`** (à côté de `server.js`), modifie, enregistre : c'est
 | `nouvelle_demande_minutes=3` | délai avant qu'une personne déjà passée puisse redemander à entrer |
 | `voix_pere_noel=auto` | voix ElevenLabs du Père Noël si elles sont installées ; `piper` = toujours la voix locale |
 | `heure_de_pointe=40` | personnes dans la file à partir desquelles le poste accélère (`0` = jamais) |
+| `places_abonnement=20` | places gagnées en s'abonnant (`0` = pas de bonus, la ligne disparaît de l'écran) |
 | `moments=oui` | note les moments forts pour faire des clips ensuite |
 | `journal_tiktok=non` | `oui` le temps d'un **live d'essai** (voir plus bas) |
 
 Effets des cadeaux : `cadeaux.json` (par nom de cadeau, sinon par nombre de pièces). Par défaut : 1 à 4 pièces = +1
 place ; 5 à 29 = +5 places ; 30 à 99 = en tête ; 100 à 999 = avalanche ; 1000 et plus = Lutin en chef.
+
+**Le poste n'affiche plus la liste des cadeaux** : c'est à toi de la mettre dans LIVE Studio (texte, image ou
+objectif de cadeaux). Texte prêt à copier, à adapter si tu modifies `cadeaux.json` :
+```
+CE QUE FAIT CHAQUE CADEAU
+1 à 4 pièces : +1 place dans la file
+5 à 29 pièces : +5 places
+30 à 99 pièces : passe en tête
+100 à 999 pièces : AVALANCHE
+1000 pièces et plus : devient Lutin en chef
+(le verdict du Père Noël ne change jamais)
+```
 
 ## Musique
 - Sans rien faire : **la musique originale du poste** (créée pour ce live, libre de droits), plus douce quand quelqu'un

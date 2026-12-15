@@ -49,7 +49,7 @@ export class Sons {
     s.start(t, Math.random() * 1.5); s.stop(t + a + dur + 0.05);
   }
   cloche(f, t, pic = 0.3, dur = 1.2) {   // cloche douce : fondamentale + partiels inharmoniques
-    [[1, 1], [2.76, 0.32], [5.4, 0.12], [8.93, 0.05]].forEach(([k, a]) => this.osc('sine', f * k, t, dur / (k ** 0.5), pic * a, this.busSfx, null, 0.003));
+    [[1, 1], [2.76, 0.32], [5.4, 0.12], [8.93, 0.05]].forEach(([k, a]) => { if (f * k < this.ctx.sampleRate * 0.45) this.osc('sine', f * k, t, dur / (k ** 0.5), pic * a, this.busSfx, null, 0.003); });   // pas de partiel au-dessus de ce que la carte son sait jouer
   }
 
   // ---------- bruitages du live

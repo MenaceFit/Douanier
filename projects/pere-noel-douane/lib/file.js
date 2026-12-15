@@ -4,16 +4,17 @@
 //   verdicts ne dépend que de la suite des commentaires, jamais des cadeaux.
 // - 300 personnes au maximum : au-delà, sortent d'abord ceux qui ne se sont plus manifestés depuis le plus longtemps
 //   (dernier commentaire le plus ancien : ils ont sans doute quitté le live). Qui recommente garde sa place.
-// - Cadeaux : +1 place, +5 places, passe en tête. Si le donateur n'est pas dans la file, un jeton de priorité l'attend
-//   10 min et s'applique à son prochain commentaire. Un cadeau ne touche JAMAIS au verdict (champ `verdict`, fixé à
-//   l'arrivée par le tirage, jamais modifié ici).
+// - Cadeaux : +1 place, +5 places, passe en tête ; abonnement : +20 places (réglable). Si la personne n'est pas dans la
+//   file, un jeton de priorité l'attend 10 min et s'applique à son prochain commentaire. Ni un cadeau ni un abonnement
+//   ne touchent JAMAIS au verdict (champ `verdict`, fixé à l'arrivée par le tirage, jamais modifié ici).
 // Horloge injectable (tests).
 
-const EFFETS_FILE = { plus_1: 1, plus_5: 5, en_tete: Infinity };
+const EFFETS_FILE = { plus_1: 1, plus_5: 5, en_tete: Infinity, abonnement: 20 };
 
 class FileAttente {
-  constructor({ max = 300, jetonMs = 10 * 60000, horloge = Date.now, tirage = null } = {}) {
+  constructor({ max = 300, jetonMs = 10 * 60000, horloge = Date.now, tirage = null, placesAbonnement = 20 } = {}) {
     this.max = max; this.jetonMs = jetonMs; this.horloge = horloge; this.tirage = tirage;
+    this.pas = { ...EFFETS_FILE }; this.abo = placesAbonnement;   // nombre, ou fonction relue à chaque abonnement (reglages.txt)
     this.items = [];          // ordre de passage : items[0] = le prochain
     this.jetons = new Map();  // id -> [{effet, expire}]
     this.seq = 0;
@@ -45,18 +46,20 @@ class FileAttente {
   // déplace la personne selon l'effet ; renvoie true si elle est dans la file
   avancer(id, effet) {
     const i = this.items.findIndex(x => x.id === id); if (i < 0) return false;
-    const pas = EFFETS_FILE[effet]; if (!pas) return true;
+    const pas = effet === 'abonnement' ? this.placesAbonnement : this.pas[effet]; if (!pas) return true;
     const [it] = this.items.splice(i, 1);
     this.items.splice(pas === Infinity ? 0 : Math.max(0, i - pas), 0, it);
     return true;
   }
   // cadeau de file : appliqué tout de suite, ou gardé en jeton 10 min pour le prochain commentaire
   cadeau(user, effet) {
-    if (!(effet in EFFETS_FILE) || !user || !user.id) return { applique: false, jeton: false };
+    if (!(effet in this.pas) || (effet === 'abonnement' && !this.placesAbonnement) || !user || !user.id) return { applique: false, jeton: false };
     if (this.avancer(user.id, effet)) return { applique: true, jeton: false, position: this.position(user.id) };
     const l = this.jetons.get(user.id) || []; l.push({ effet, expire: this.horloge() + this.jetonMs }); this.jetons.set(user.id, l);
     return { applique: false, jeton: true };
   }
+  // nombre de places gagnées en s'abonnant (0 = rien)
+  get placesAbonnement() { const v = typeof this.abo === 'function' ? this.abo() : this.abo; return Math.max(0, Math.round(+v) || 0); }
   prendreJetons(id) {
     const l = (this.jetons.get(id) || []).filter(j => j.expire > this.horloge()); this.jetons.delete(id);
     return l;

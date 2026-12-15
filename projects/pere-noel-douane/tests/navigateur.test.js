@@ -13,9 +13,9 @@ const PASSE = !chromium && 'Playwright absent (outil de développement, inutile 
 
 // la maquette (PROMPT.md, section 6) : boîtes [x, y, l, h] en pixels de la scène 1080 × 1920
 const MAQUETTE = {
-  ruban: [150, 226, 780, 56], carte: [137, 317, 812, 321], 'carte-tete': [137, 317, 812, 62], avatar: [167, 405, 150, 150], panneau: [659, 386, 287, 385],
+  ruban: [150, 226, 780, 56], carte: [137, 317, 812, 321], 'carte-tete': [137, 317, 812, 62], avatar: [167, 405, 150, 150],
   likes: [176, 664, 448, 36], 'file-reste': [638, 712, 238, 34], chef: [624, 771, 252, 77], meilleur: [109, 736, 284, 175],
-  villageois: [169, 1347, 343, 63], refoules: [596, 1347, 315, 63], cta: [197, 1420, 686, 66], top: [599, 1500, 375, 175], tampon: [490, 455, 420, 130],
+  villageois: [169, 1347, 343, 63], refoules: [596, 1347, 315, 63], cta: [197, 1420, 686, 66], abo: [220, 1497, 640, 42], top: [599, 1556, 375, 175], tampon: [490, 455, 420, 130],
 };
 const TEXTES = { pseudo: [368, 450], 'lbl-raison': [368, 492], raison: [368, 530], 'lbl-poste': [167, 572], poste: [167, 605] };   // x et ligne de base
 const pres = (a, b, tol = 8) => Math.abs(a - b) <= tol;
@@ -61,7 +61,7 @@ test('la page du live : 3D, cycles ADMIS et REFOULÉ complets, mise en page, auc
     const pa = L.pastille; assert.ok(pres(pa.x + pa.w / 2, 449) && pres(pa.y + pa.h / 2, 1006) && pres(pa.h, 46), `pastille du visiteur : ${JSON.stringify(pa)}`);
     const st = L['sous-titre']; assert.ok(pres(st.x + st.w / 2, 540) && pres(st.y + st.h / 2, 1150), `sous-titre centré en (540, 1150) : ${JSON.stringify(st)}`);   // 1125 dans le prompt : descendu de 25 px pour dégager les visages
     assert.ok(L.pilules.length >= 4, 'des pastilles dans la file');
-    L.pilules.forEach((q, i) => assert.ok(pres(q.y, 911 - 35.6 * i, 3) && pres(q.x, 456, 12) && q.h === 30, `pastille ${i} de la file : ${JSON.stringify(q)}`));
+    L.pilules.forEach((q, i) => assert.ok(pres(q.y, 911 - 35.6 * i, 3) && pres(q.x, 510, 10) && q.h === 30, `pastille ${i} de la file : ${JSON.stringify(q)}`));
     assert.equal(L.pilules[5] ? L.pilules[5].opacite : 0.5, 0.5, 'la plus haute pastille est à moitié transparente');
 
     // un cycle ADMIS et un cycle REFOULÉ jusqu'au bout (la page renvoie « fini », le suivant arrive)

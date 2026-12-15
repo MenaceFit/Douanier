@@ -33,7 +33,7 @@ const attendre = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r
 const prononcer = n => { const p = String(n || '').replace(/[_.\d]+/g, ' ').replace(/[^\p{L}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim(); return (p.match(/\p{L}/gu) || []).length >= 2 && p.length <= 20 ? p : ''; };
 
 // ---------- réglages (reglages.txt, relu à chaque modification, sans relancer)
-const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3, heure_de_pointe: 40, journal_tiktok: 'non', moments: 'oui', voix_pere_noel: 'auto' };
+const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3, heure_de_pointe: 40, journal_tiktok: 'non', moments: 'oui', voix_pere_noel: 'auto', places_abonnement: 20 };
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
   try { for (const l of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([a-z_]+)\s*[=:]\s*(.*?)\s*$/i); if (m && !l.trim().startsWith('#') && m[1].toLowerCase() in r) r[m[1].toLowerCase()] = m[2]; } } catch {}
@@ -41,7 +41,7 @@ function lireReglages(fichier) {
   return { partRefus: num(r.part_refus, 40, 0, 100) / 100, palier: Math.round(num(r.palier_likes, 10000, 100, 1e9)), nuitMs: num(r.nuit_magique_secondes, 20, 5, 120) * 1000,
     voix: oui(r.voix), ia: oui(r.ia), modele: /^claude-[a-z0-9.-]+$/i.test(r.modele) ? r.modele : claude.DEFAULT_MODEL, rejugeMs: num(r.nouvelle_demande_minutes, 3, 0, 120) * 60000,
     pointe: Math.round(num(r.heure_de_pointe, 40, 0, 300)), journalTiktok: oui(r.journal_tiktok), moments: oui(r.moments),
-    voixPn: /^piper$/i.test(String(r.voix_pere_noel).trim()) ? 'piper' : 'auto' };
+    voixPn: /^piper$/i.test(String(r.voix_pere_noel).trim()) ? 'piper' : 'auto', placesAbo: Math.round(num(r.places_abonnement, 20, 0, 300)) };
 }
 
 // ---------- phrases fixes du Père Noël (file vide : une toutes les 20 s)
@@ -88,7 +88,7 @@ function creerServeur(options = {}) {
   // réglages
   const REG_TXT = path.join(o.dossier, 'reglages.txt');
   let REG = lireReglages(REG_TXT);
-  const surReglages = () => { REG = lireReglages(REG_TXT); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'} · heure de pointe ${REG.pointe || 'jamais'}${REG.journalTiktok ? ' · journal TikTok brut' : ''}`); if (typeof envoyerRegie === 'function') envoyerRegie(); };
+  const surReglages = () => { REG = lireReglages(REG_TXT); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'} · heure de pointe ${REG.pointe || 'jamais'}${REG.journalTiktok ? ' · journal TikTok brut' : ''} · abonnement ${REG.placesAbo ? '+' + REG.placesAbo + ' places' : 'sans bonus'}`); if (typeof envoyerRegie === 'function') { envoyerRegie(); envoyerAbo(); } };
   // part de refoulés réglée depuis la régie : réécrit la ligne part_refus= de reglages.txt (le reste du fichier est gardé)
   function ecrireRefus(pc) {
     pc = Math.max(0, Math.min(100, Math.round(+pc))); if (!Number.isFinite(pc)) return;
@@ -132,7 +132,7 @@ function creerServeur(options = {}) {
   // ---------- état du poste
   const graine = o.graine ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   const tirage = creerTirage({ graine, partRefus: () => REG.partRefus });
-  const file = new FileAttente({ horloge: maintenant });   // le verdict est tiré dans chat(), un cran par commentaire accepté
+  const file = new FileAttente({ horloge: maintenant, placesAbonnement: () => REG.placesAbo });   // le verdict est tiré dans chat(), un cran par commentaire accepté
   const prefixe = demo ? 'demo_' : '';
   if (demo && !o.garderDemo) for (const n of ['compteurs.json', 'jour.json']) try { fs.unlinkSync(path.join(o.donnees, prefixe + n)); } catch {}
   const compteurs = new Compteurs({ dossier: o.donnees, prefixe, horloge: maintenant, depart: demo ? { numero: 698, villageois: 412, refoules: 285 } : null });
@@ -162,7 +162,6 @@ function creerServeur(options = {}) {
   let likes = demo ? (process.env.DEMO_LIKES !== undefined ? +process.env.DEMO_LIKES || 0 : 9400) : 0;
   const objectifApres = l => (Math.floor(l / REG.palier) + 1) * REG.palier;
   let objectif = objectifApres(likes), nuitJusqu = 0, likesEnvoi = 0, likesMinuterie = null;
-  const icones = {};              // effet -> image du cadeau TikTok qui le déclenche (proxy /img), sinon icône du village
 
   // ---------- serveur HTTP
   let PAGE_KEY = null, pageKeyAt = 0;
@@ -238,6 +237,7 @@ function creerServeur(options = {}) {
   const msgFile = () => ({ type: 'file', visibles: file.visibles(6), total: file.total, pointe: majPointe() });
   const msgRegie = () => ({ type: 'regie_etat', partRefus: Math.round(REG.partRefus * 100), bannis: [...bannis].slice(-50), total: file.total, pointe, pause });
   const envoyerRegie = () => send(msgRegie());
+  const envoyerAbo = () => send({ type: 'abonnement', places: REG.placesAbo });
   // « @léa : 23ᵉ place » : annoncé à qui entre dans la file hors des 6 pseudos affichés (au plus un toutes les 1,5 s : le dernier gagne)
   let placeMin = null, placeAttente = null;
   function annoncerPlace(user, cadeau = false) {
@@ -254,9 +254,8 @@ function creerServeur(options = {}) {
   const msgRole = (annonce = false) => ({ type: 'role', chef: compteurs.chef(), annonce });
   const msgMeilleur = () => { const m = compteurs.meilleur(); return { type: 'meilleur', meilleur: m ? { name: m.name, avatar: m.avatar, minutes: Math.round(m.ms / 60000) } : null }; };
   const msgTop = () => ({ type: 'top', top: compteurs.top(3).map(g => ({ name: g.name, avatar: g.avatar, pieces: g.pieces })) });
-  const msgPanneau = () => ({ type: 'panneau', lignes: EFFETS.map(e => ({ effet: e, libelle: LIBELLES[e], compte: compteurs.effets()[e] || 0, icone: icones[e] || null })) });
   const etat = () => ({ type: 'etat', boot: BOOT, demo, pause, ...compteurs.compteurs(), likes: msgLikes(), file: msgFile(), chef: compteurs.chef(), meilleur: msgMeilleur().meilleur,
-    top: msgTop().top, panneau: msgPanneau().lignes, nuit: Math.max(0, nuitJusqu - Date.now()), radio: musique.radioPage(), courant: !!courant, regie: msgRegie() });
+    top: msgTop().top, abonnement: REG.placesAbo, nuit: Math.max(0, nuitJusqu - Date.now()), radio: musique.radioPage(), courant: !!courant, regie: msgRegie() });
   const BOOT = Date.now();
 
   // ---------- utilisateurs
@@ -336,11 +335,10 @@ function creerServeur(options = {}) {
   async function cadeau(user, { nom = '', pieces = 1, image = null } = {}) {
     if (!user) return null;
     const effet = effetDe(conf.cadeaux, { nom, pieces });
-    if (image && !icones[effet]) { icones[effet] = imgUrl(image); }
     const effets = compteurs.effet(effet); compteurs.don(user, pieces);
     log(`[CADEAU] ${user.name} · ${nom || 'cadeau'} (${pieces} pièce${pieces > 1 ? 's' : ''}) → ${LIBELLES[effet]}`);
-    send({ type: 'effet', effet: 'cadeau', cle: effet, compte: effets[effet], name: user.name, avatar: user.avatar });
-    send(msgTop()); send(msgPanneau());
+    send({ type: 'effet', effet: 'cadeau', cle: effet, compte: effets[effet], id: user.id, name: user.name, avatar: user.avatar });
+    send(msgTop());
     if (effet in EFFETS_FILE) {
       const r = file.cadeau(user, effet);
       if (r.applique) { log(`   ${user.name} passe n°${r.position} dans la file`); send(msgFile()); annoncerPlace(user, true); precharger(); }
@@ -369,7 +367,17 @@ function creerServeur(options = {}) {
     }
     if (!likesMinuterie) likesMinuterie = setTimeout(() => { likesMinuterie = null; send(msgLikes()); }, Math.max(0, 250 - (Date.now() - likesEnvoi)));
   }
-  function follow(user) { if (!user) return; log(`[ABONNÉ] ${user.name}`); send({ type: 'notif', name: user.name, avatar: user.avatar, texte: `${user.name} rejoint le village ! ❤` }); }
+  // abonnement : notification + REG.placesAbo places dans la file (une fois par personne et par jour ; jeton de 10 min
+  // si la personne n'a pas encore commenté). Comme un cadeau, ça ne change jamais le verdict.
+  function follow(user) {
+    if (!user) return; log(`[ABONNÉ] ${user.name}`);
+    const n = REG.placesAbo, bonus = n > 0 && !estBanni(user) && compteurs.premierAbonnement(user.id);
+    send({ type: 'notif', name: user.name, avatar: user.avatar, texte: `${user.name} rejoint le village ! ❤`, places: bonus ? n : 0 });
+    if (!bonus) return;
+    const r = file.cadeau(user, 'abonnement');
+    if (r.applique) { log(`   +${n} places : ${user.name} passe n°${r.position} dans la file`); send(msgFile()); annoncerPlace(user, true); precharger(); }
+    else if (r.jeton) log(`   ${user.name} n'est pas encore dans la file : +${n} places à son prochain commentaire (10 min)`);
+  }
 
   // ---------- boucle du poste : un visiteur à la fois, la page dit « fini »
   const pagesPretes = () => [...wss.clients].some(c => c.readyState === 1 && c.pret);
@@ -420,7 +428,7 @@ function creerServeur(options = {}) {
     send({ type: 'parle', genre: 'attente', texte, voix: v, attendre: false });
   }
   const minuterieBoucle = setInterval(boucle, 300);
-  const minuterieMeilleur = setInterval(() => { if (compteurs.verifierMinuit()) { log('[MINUIT] nouveau jour : compteurs du jour remis à zéro'); send(msgPanneau()); send(msgTop()); } send(msgMeilleur()); }, 30000);
+  const minuterieMeilleur = setInterval(() => { if (compteurs.verifierMinuit()) { log('[MINUIT] nouveau jour : compteurs du jour remis à zéro'); send(msgTop()); } send(msgMeilleur()); }, 30000);
   const minuterieAttente = setTimeout(() => { if (REG.voix) (async () => { for (const t of [...ATTENTE, 'Ho ho ho ! Nuit magique au village !', 'Nouveau lutin en chef !']) await direFixe(t); })().catch(() => {}); }, 2500);
 
   // ---------- régie (clavier de la page ou /regie) : pause, suivant, démo
@@ -484,17 +492,6 @@ function creerServeur(options = {}) {
     if (/ENOTFOUND|ECONN|ETIMEDOUT|network|fetch failed/i.test(t)) return `pas d'accès à TikTok (connexion Internet, pare-feu ou VPN ?) [${nom} : ${msg.slice(0, 100)}]`;
     return `${nom} : ${msg.slice(0, 160)}`;
   }
-  function iconesDepuisListe(liste) {   // cadeaux disponibles dans le live : une icône par effet (le moins cher de chaque tranche)
-    const gifts = Array.isArray(liste) ? liste : liste?.gifts || liste?.data?.gifts || [];
-    const choix = {};
-    for (const g of gifts) {
-      const pieces = +(g.diamond_count ?? g.diamondCount) || 0, img = (g.image?.url_list || g.image?.urlList || [])[0]; if (!pieces || !img) continue;
-      const e = effetDe(conf.cadeaux, { nom: g.name, pieces });
-      if (!choix[e] || pieces < choix[e].pieces) choix[e] = { pieces, img };
-    }
-    for (const [e, c] of Object.entries(choix)) icones[e] = imgUrl(c.img);
-    if (Object.keys(choix).length) { log(`[CADEAUX] icônes du panneau : ${Object.keys(choix).length}/5 cadeaux TikTok trouvés`); send(msgPanneau()); }
-  }
   // journal_tiktok=oui : chaque événement reçu de TikTok est écrit tel quel dans journal_tiktok.jsonl (diagnostic ; 20 Mo max)
   const JOURNAL_TT = path.join(o.donnees, 'journal_tiktok.jsonl'); let journalTaille = -1;
   function journalBrut(type, d) {
@@ -523,7 +520,6 @@ function creerServeur(options = {}) {
           const ri = conn.roomInfo?.data || conn.roomInfo || {}; const lc = Math.round(+(ri.like_count ?? ri.stats?.like_count ?? 0)) || 0;
           if (lc) { likes = lc; objectif = objectifApres(likes); send(msgLikes()); }
           lastRoom = s.roomId;
-          try { iconesDepuisListe(conn.availableGifts || await conn.fetchAvailableGifts()); } catch {}
         }
       } catch (e) { log(`⏳ Pas connecté au live de @${o.utilisateur} : ${aideConnexion(e)} — nouvel essai dans 20 s`); setTimeout(essayer, 20000); }
     }
@@ -549,7 +545,9 @@ function creerServeur(options = {}) {
     const donsAuHasard = () => { const p = [1, 1, 1, 5, 10, 30, 99, 199, 1000][Math.floor(rnd() * 9)]; const q = file.items[Math.floor(rnd() * Math.max(1, file.total))];
       cadeau(q ? { id: q.id, name: q.name, avatar: q.avatar } : user(600 + k), { nom: '', pieces: p }); plus(9000 + rnd() * 12000, donsAuHasard); };
     plus(40000, donsAuHasard);
-    const abonnes = () => { follow(user(300 + Math.floor(rnd() * 40))); plus(7000 + rnd() * 6000, abonnes); };
+    // abonnés : souvent quelqu'un qui attend loin dans la file (on le voit gagner ses places), sinon un nouveau
+    const abonnes = () => { const q = file.total > 8 && rnd() < 0.6 ? file.items[6 + Math.floor(rnd() * (file.total - 6))] : null;
+      follow(q ? { id: q.id, name: q.name, avatar: q.avatar } : user(300 + Math.floor(rnd() * 40))); plus(7000 + rnd() * 6000, abonnes); };
     plus(3500, abonnes);
     return () => { arrete = true; minuteries.forEach(clearTimeout); };
   }

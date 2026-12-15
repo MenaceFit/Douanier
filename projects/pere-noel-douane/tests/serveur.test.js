@@ -26,7 +26,7 @@ test('séquence pret -> visiteur -> fini -> visiteur préparé à l\'avance, com
     await e.ouvert;
     const etat = await e.attendre(o => o.type === 'etat');
     assert.equal(etat.numero, 1); assert.equal(etat.villageois, 0); assert.equal(etat.refoules, 0);
-    assert.deepEqual(etat.panneau.map(l => l.effet), ['lutin_chef', 'avalanche', 'en_tete', 'plus_5', 'plus_1']);
+    assert.equal(etat.panneau, undefined, 'plus de panneau des cadeaux : LIVE Studio les affiche'); assert.equal(etat.abonnement, 20);
     s.chat(U(1, 'Inès'), 'je veux voir la neige ❄️');
     s.chat(U(2, 'Karim'), 'je viens manger des bûches');
     s.chat(U(3, 'Lou'), 'pour mes enfants');
@@ -147,7 +147,7 @@ test('cadeaux, likes, abonnements, mots-clés : messages vers la page', async ()
     s.like(5, 9990); s.like(20, 10010);
     const nm = await e.attendre(o => o.type === 'effet' && o.effet === 'nuit_magique'); assert.equal(nm.ms, 20000);
     const l = await e.attendre(o => o.type === 'likes' && o.total === 10010); assert.equal(l.objectif, 20000);
-    s.follow(U(50, 'Zoé')); const n = await e.attendre(o => o.type === 'notif'); assert.equal(n.texte, 'Zoé rejoint le village ! ❤');
+    s.follow(U(50, 'Zoé')); const n = await e.attendre(o => o.type === 'notif'); assert.equal(n.texte, 'Zoé rejoint le village ! ❤'); assert.equal(n.places, 20);
     s.chat(U(60), 'HO HO HO'); const m = await e.attendre(o => o.type === 'effet' && o.effet === 'mot_cle'); assert.equal(m.mot, 'danse');
     assert.ok(s.file.trouver('u60'), 'le commentaire entre aussi dans la file');
     // entre deux visiteurs : annonces du Père Noël (nuit magique, nouveau lutin en chef)
@@ -155,6 +155,22 @@ test('cadeaux, likes, abonnements, mots-clés : messages vers la page', async ()
     const a1 = await e.attendre(o => o.type === 'parle'); assert.equal(a1.attendre, true); e.envoyer({ type: 'fini', jid: a1.jid });
     const a2 = await e.attendre(o => o.type === 'parle'); assert.match(a2.texte, /Nouveau lutin en chef : @Chef/); e.envoyer({ type: 'fini', jid: a2.jid });
     await e.attendre(o => o.type === 'visiteur');
+  } finally { e.fermer(); await s.arreter(); }
+});
+
+test('abonnement : +20 places une seule fois par jour, annonce de la place, verdict inchangé', async () => {
+  const s = creerServeur(base({ donnees: dossierTemp() }));
+  const port = await s.demarrer(); const e = ecran(port);
+  try {
+    await e.ouvert; await e.attendre(o => o.type === 'etat');
+    for (let i = 1; i <= 30; i++) s.chat(U(i), 'raison numéro ' + i);
+    const v = s.file.trouver('u28').verdict;
+    s.follow(U(28, 'Nina'));
+    const n = await e.attendre(o => o.type === 'notif'); assert.equal(n.places, 20);
+    const pl = await e.attendre(o => o.type === 'place' && o.name === 'Nina'); assert.equal(pl.position, 8); assert.equal(pl.cadeau, true);
+    assert.equal(s.file.position('u28'), 8); assert.equal(s.file.trouver('u28').verdict, v);
+    s.follow(U(28, 'Nina'));   // désabonné puis réabonné : rien de plus
+    const n2 = await e.attendre(o => o.type === 'notif'); assert.equal(n2.places, 0); assert.equal(s.file.position('u28'), 8);
   } finally { e.fermer(); await s.arreter(); }
 });
 

@@ -1,8 +1,8 @@
 // Compteurs persistants du poste-frontière (fichiers locaux, ignorés par git) :
 // - compteurs.json : numéro du prochain visiteur, VILLAGEOIS et REFOULÉS cumulés (jamais remis à zéro) ;
 // - jour.json : effets de cadeaux du jour, les plus généreux du jour (top 3), temps cumulé de chaque Lutin en chef
-//   (le plus long cumul = MEILLEUR LUTIN), visites de chaque personne (n-ième visite, refus déjà reçus). Remis à zéro à
-//   minuit (heure locale du PC).
+//   (le plus long cumul = MEILLEUR LUTIN), visites de chaque personne (n-ième visite, refus déjà reçus), abonnés déjà
+//   récompensés (+N places une seule fois par jour). Remis à zéro à minuit (heure locale du PC).
 // Horloge injectable (tests : minuit simulé). Écriture atomique (fichier temporaire puis renommage).
 const fs = require('fs'), path = require('path');
 const { EFFETS } = require('./cadeaux');
@@ -21,8 +21,8 @@ class Compteurs {
     this.j = j && j.jour === jourDe(horloge()) ? this.normJour(j) : this.jourVide();
     if (!j) this.sauver();
   }
-  jourVide() { return { jour: jourDe(this.horloge()), effets: Object.fromEntries(EFFETS.map(e => [e, 0])), genereux: {}, lutins: {}, chef: null, visites: {} }; }
-  normJour(j) { const v = this.jourVide(); return { ...v, ...j, effets: { ...v.effets, ...(j.effets || {}) }, genereux: j.genereux || {}, lutins: j.lutins || {}, visites: j.visites || {} }; }
+  jourVide() { return { jour: jourDe(this.horloge()), effets: Object.fromEntries(EFFETS.map(e => [e, 0])), genereux: {}, lutins: {}, chef: null, visites: {}, abonnes: {} }; }
+  normJour(j) { const v = this.jourVide(); return { ...v, ...j, effets: { ...v.effets, ...(j.effets || {}) }, genereux: j.genereux || {}, lutins: j.lutins || {}, visites: j.visites || {}, abonnes: j.abonnes || {} }; }
   sauver() { ecrire(this.fC, this.c); ecrire(this.fJ, this.j); }
   // minuit passé ? -> remise à zéro du jour (le Lutin en chef en poste le reste, son compteur repart de minuit)
   verifierMinuit() {
@@ -36,6 +36,8 @@ class Compteurs {
   compteurs() { return { villageois: this.c.villageois, refoules: this.c.refoules, numero: this.c.numero }; }
   effet(e) { this.verifierMinuit(); if (e in this.j.effets) { this.j.effets[e]++; this.sauver(); } return this.j.effets; }
   effets() { return { ...this.j.effets }; }
+  // vrai la première fois du jour seulement : se désabonner puis se réabonner ne redonne pas de places
+  premierAbonnement(id) { this.verifierMinuit(); if (!id || this.j.abonnes[id]) return false; this.j.abonnes[id] = 1; this.sauver(); return true; }
   don(user, pieces) {
     this.verifierMinuit(); if (!user || !user.id) return this.top();
     const g = this.j.genereux[user.id] || { name: user.name, avatar: user.avatar || null, pieces: 0 };

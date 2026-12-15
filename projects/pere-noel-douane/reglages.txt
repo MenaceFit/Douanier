@@ -24,6 +24,10 @@ nouvelle_demande_minutes=3
 # Heure de pointe : à partir de ce nombre de personnes dans la file, le poste accélère (0 = jamais) :
 heure_de_pointe=40
 
+# Places gagnées dans la file en s'abonnant (une fois par personne et par jour ; 0 = pas de bonus et la ligne
+# « SI TU T'ABONNES » disparaît de l'écran). Ça ne change jamais le verdict :
+places_abonnement=20
+
 # Moments forts notés pendant le live, pour fabriquer des clips ensuite (« Faire les clips.bat ») : oui / non
 moments=oui
 

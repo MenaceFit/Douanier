@@ -319,7 +319,8 @@ function effet(m) {
 }
 // HUSS HUSS HUSS ! / ALLÔ DOUDOU ? : le texte claque mot par mot, le Père Noël et le visiteur s'y mettent, sons synthétisés
 let criFin = 0; const criDe = new Map();   // pseudo → heure de son dernier cri (pas deux fois le même cri pour un même commentaire)
-const CRIS = { huss: { mots: ['HUSS', 'HUSS', 'HUSS !'], pas: 280, icone: '📣', ms: 2600, geste: 1 }, allo: { mots: ['ALLÔ', 'DOUDOU ?'], pas: 420, icone: '📞', ms: 2800, rose: 1, geste: 1 },
+// temps : apparition de chaque mot (ms), calée sur les extraits sonores (« huss » à 0 / 0,54 / 0,92 s ; « allô » 0, « doudou » 0,34 s)
+const CRIS = { huss: { mots: ['HUSS', 'HUSS', 'HUSS !'], temps: [60, 560, 940], icone: '📣', ms: 2900, geste: 1 }, allo: { mots: ['ALLÔ', 'DOUDOU ?'], temps: [40, 360], icone: '📞', ms: 2600, rose: 1, geste: 1 },
   gel: { mots: ['BRRR…', 'AU FRIGO !'], pas: 300, icone: '🧊', ms: 2000, rose: 1 } };
 // tirage stable par visiteur (le même commentaire donne la même variante, aussi dans la vidéo de démo)
 const aleaGel = (jid) => { let h = 2166136261; for (const c of String(jid)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
@@ -329,7 +330,7 @@ function cri(nom) {
   el.querySelector('.icone').textContent = c.icone;
   el.querySelector('.mots').innerHTML = c.mots.map((w, i) => `<span class="mot${i === c.rose ? ' rose' : ''}">${w}</span>`).join('');
   if (c.geste) { sons[nom](); scene.jouerGeste(nom); scene.feteVisiteur(nom, c.ms); }
-  [...el.querySelectorAll('.mot')].forEach((s, i) => apres(c.pas * (i + 1), () => { s.classList.add('vu'); if (nom === 'huss') scene.secousse(160, 0.035); }));
+  [...el.querySelectorAll('.mot')].forEach((s, i) => apres(c.temps ? c.temps[i] : c.pas * (i + 1), () => { s.classList.add('vu'); if (nom === 'huss') scene.secousse(160, 0.035); }));
   if (nom === 'allo') apres(1300, () => effets.etincelles(540, 950, 26));
   annulerApres(cri._fin); cri._fin = apres(c.ms - 300, () => { el.classList.add('sortie'); apres(300, () => { el.hidden = true; el.className = ''; }); });
 }

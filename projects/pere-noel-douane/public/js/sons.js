@@ -1,9 +1,11 @@
-// Sons du poste : bruitages synthétisés (Web Audio, rien d'enregistré), voix Piper (WAV du serveur), musique.
+// Sons du poste : bruitages synthétisés (Web Audio), sauf HUSS et ALLÔ DOUDOU (extraits fournis par l'utilisateur,
+// public/assets/sons/ ; bruitage synthétisé si le fichier manque), voix Piper (WAV du serveur), musique.
 // Mixage : voix d'abord ; bruitages 6 dB dessous ; musique en fond (≈ −24 dB), baissée de 10 dB sous les voix ;
 // compresseur puis limiteur en sortie.
 import { now, attendre } from './horloge.js';
 
 const dB = (x) => 10 ** (x / 20);
+export const EXTRAITS = { huss: '/assets/sons/huss.mp3', allo: '/assets/sons/allo_doudou.mp3' };
 
 export class Sons {
   constructor({ signaler = () => {}, ctx = null } = {}) {
@@ -23,12 +25,23 @@ export class Sons {
     this.duck = c.createGain(); this.duck.connect(this.entree);
     this.busMus = c.createGain(); this.busMus.gain.value = 0; this.busMus.connect(this.duck);
     this.voixActives = 0; this.cache = new Map();
+    this.extraits = {}; this.extraitsPrets = this.prechargerExtraits();
     const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     this.bruitBuf = b;
     this.musique = { mode: null, source: null, audio: null, radio: null, coupee: false };
     this.debloquer = () => { if (c.state !== 'running' && !this.horsLigne) c.resume().catch(() => {}); };
     if (!this.horsLigne) ['pointerdown', 'keydown'].forEach((e) => addEventListener(e, this.debloquer));
+  }
+  // extraits sonores fournis par l'utilisateur (mots-clés) : chargés une fois, joués tels quels sur le bus des bruitages
+  prechargerExtraits() {
+    return Promise.all(Object.entries(EXTRAITS).map(([nom, url]) => fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((b) => this.ctx.decodeAudioData(b)).then((b) => { this.extraits[nom] = b; }).catch(() => {})));
+  }
+  jouerExtrait(nom, gain = 1) {
+    const b = this.extraits[nom]; if (!b) return false;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = gain;
+    s.connect(g); g.connect(this.busSfx); s.start(this.t); return true;
   }
   get pret() { return this.horsLigne || this.ctx.state === 'running'; }
   get t() { return this.tForce ?? this.ctx.currentTime; }
@@ -107,6 +120,7 @@ export class Sons {
   sifflet() { const t = this.t; this.osc('sine', 1900, t, 0.25, 0.12, this.busSfx, 2400); }
   // HUSS HUSS HUSS ! : souffle qui monte, puis trois frappes (grosse caisse + « sss » soufflé) toutes les 0,28 s, la dernière plus forte
   huss() {
+    if (this.jouerExtrait('huss', dB(4))) return;   // le bus des bruitages est à −6 dB : l'extrait ressort à −2 dB sous la voix
     const t = this.t; this.bruit(t, 0.26, { type: 'highpass', f: 900, f2: 5200, q: 0.7, pic: 0.18, a: 0.2 });
     [0.28, 0.56, 0.84].forEach((d, i) => {
       const k = i === 2 ? 1.25 : 1;
@@ -124,6 +138,7 @@ export class Sons {
     this.osc('triangle', 180, t + 0.05, 0.25, 0.25, this.busSfx, 90, 0.004);
   }
   allo() {
+    if (this.jouerExtrait('allo', dB(4))) return;
     const t = this.t;
     for (const d of [0, 0.55]) for (let i = 0; i < 8; i++) this.osc('square', i % 2 ? 1320 : 1660, t + d + i * 0.045, 0.04, 0.045, this.busSfx, null, 0.003);
     this.osc('sine', 330, t + 1.15, 0.35, 0.35, this.busSfx, 660, 0.005);
@@ -212,6 +227,7 @@ for (const n of BRUITAGES) JournalSons.prototype[n] = function (...a) { this.not
 
 export async function rendreJournal(journal, duree, sr = 48000) {
   const off = new OfflineAudioContext(2, Math.ceil(duree * sr), sr), s = new Sons({ ctx: off });
+  await s.extraitsPrets;
   for (const ev of journal) {
     if (ev.t > duree) continue;
     if (ev.nom === 'voix') { const b = await s.charger(ev.args[0]); s.tForce = ev.t; s.jouerVoix(b); continue; }

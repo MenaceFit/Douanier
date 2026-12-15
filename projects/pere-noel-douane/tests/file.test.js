@@ -125,3 +125,12 @@ test('mots-clés HUSS et ALLÔ DOUDOU : variantes reconnues, 10 s entre deux dé
     assert.equal(m.detecter('allo maman'), null);
   } finally { m.arreter(); }
 });
+
+test('extraits sonores HUSS et ALLÔ DOUDOU fournis : présents, servis par la page', () => {
+  const sons = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'sons.js'), 'utf8');
+  for (const f of ['huss.mp3', 'allo_doudou.mp3']) {
+    const p = path.join(__dirname, '..', 'public', 'assets', 'sons', f);
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 20000, f);
+    assert.ok(sons.includes('/assets/sons/' + f), 'sons.js charge ' + f);
+  }
+});

@@ -384,8 +384,8 @@ export class Scene3D {
     } else if (g.nom === 'danse') {
       P.buste.rotation.z += Math.sin(q * 2 * Math.PI * 2) * 0.2 * env; P.buste.position.y += Math.abs(Math.sin(q * 2 * Math.PI * 2)) * 0.07 * env;
       P.bd.rotation.z += (1.9 + Math.sin(q * 12) * 0.4) * env; P.bg.rotation.z -= (1.9 + Math.cos(q * 12) * 0.4) * env; P.tete.rotation.z += Math.sin(q * 2 * Math.PI * 2 + 1) * 0.15 * env;
-    } else if (g.nom === 'huss') {   // poings levés sur chaque « HUSS » (0,28 s), la tête hoche fort
-      const frappe = Math.max(0, 1 - ((q + 0.02) % 0.28) / 0.14);
+    } else if (g.nom === 'huss') {   // poings levés au tempo de l'extrait (143 bpm, 0,418 s), la tête hoche fort
+      const frappe = Math.max(0, 1 - ((q + 0.02) % 0.418) / 0.18);
       P.bd.rotation.z += (2.4 + frappe * 0.5) * env; P.bg.rotation.z -= (2.4 + frappe * 0.5) * env;
       P.buste.position.y += frappe * 0.06 * env; P.tete.rotation.x += frappe * 0.22 * env; P.buste.rotation.z += Math.sin(q * 2 * Math.PI * 1.8) * 0.12 * env;
     } else if (g.nom === 'allo') {   // la main contre l'oreille, la tête penchée, sourire
@@ -410,7 +410,7 @@ export class Scene3D {
     const g = v.gen, b = v.bras, r0 = v.brasRepos, y0 = v.visiteur.position.y, t0 = v.tete ? v.tete.rotation.clone() : null;
     this.animer(ms, (p) => {
       if (v.gen !== g) return; const e = Math.min(1, p / 0.1, (1 - p) / 0.15), q = p * ms / 1000;
-      if (nom === 'huss') { const f = Math.max(0, 1 - ((q + 0.02) % 0.28) / 0.14); v.visiteur.position.y = y0 + f * 0.12 * e; if (b && r0) b.rotation.z = r0.z + (2.6 + f * 0.4) * e; if (t0) v.tete.rotation.x = t0.x + f * 0.2 * e; }
+      if (nom === 'huss') { const f = Math.max(0, 1 - ((q + 0.02) % 0.418) / 0.18); v.visiteur.position.y = y0 + f * 0.12 * e; if (b && r0) b.rotation.z = r0.z + (2.6 + f * 0.4) * e; if (t0) v.tete.rotation.x = t0.x + f * 0.2 * e; }
       else { if (b && r0) { b.rotation.z = r0.z + 2.2 * e; b.rotation.x = r0.x - 0.6 * e; } if (t0) v.tete.rotation.z = t0.z + 0.25 * e; v.visiteur.position.y = y0 + Math.abs(Math.sin(q * 6)) * 0.04 * e; }
     }).then(() => { if (v.gen !== g) return; v.visiteur.position.y = y0; if (b && r0) b.rotation.copy(r0); if (t0) v.tete.rotation.copy(t0); });
   }

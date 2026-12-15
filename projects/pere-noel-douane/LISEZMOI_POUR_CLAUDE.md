@@ -270,6 +270,18 @@ deux lives de référence]. Améliore grandement le design, vraiment des beaux r
   `RoomEnvironment` seulement sur les matériaux vernis (sur toute la scène, tout devenait blanc), lumière de contour
   froide derrière le poste. Test navigateur : pastilles triées par hauteur avant comparaison.
 
+## Extraits HUSS / ALLÔ DOUDOU fournis par l'utilisateur (15/12/2026)
+« Tiens les sons huss et allo doudou, garde juste le huss huss dans la deuxième vidéo avec le allo doudou. »
+- Vidéo 2 (danse) : intro parlée 0-2 s, « huss huss… » 2,0-7,5 s, jingle TikTok à 8,1 s → `huss.mp3` = 1,95-4,80 s.
+  Vidéo 1 (morceau de rap) : « allô doudou » ×3 de 0 à 2,46 s, puis d'autres paroles → `allo_doudou.mp3` = 0,15-2,62 s.
+  Fondus 20 ms / 180 ms, −16 LUFS (gain mesuré, pas `loudnorm`), crête ≤ −1,4 dBFS. Vérifié par transcription
+  (Whisper n'entend que « huss » / « allô doudou » dans les extraits) et par un rendu hors ligne de la page.
+- Piège rencontré : `-ss/-to` APRÈS `-i` avec `afade=…:st=` → le fondu est placé sur la ligne de temps d'origine et
+  rend la fin de l'extrait muette. Mettre `-ss/-to` avant `-i`.
+- `sons.js` : `EXTRAITS`, `prechargerExtraits()` (attendu par `rendreJournal`), `jouerExtrait()` sur le bus des
+  bruitages (+4 dB) ; repli sur la synthèse si le fichier manque. `CRIS.*.temps` cale chaque mot affiché sur l'extrait ;
+  gestes HUSS au tempo de l'extrait (143 bpm). Ces sons appartiennent à leurs auteurs : choix de l'utilisateur.
+
 ## Limites connues
 - Bouche : ouverture au rythme de l'énergie de la voix, pas de vraie synchronisation des syllabes.
 - Voix Piper correcte mais synthétique.

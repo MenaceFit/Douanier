@@ -20,8 +20,10 @@ demi-tour). Un visiteur toutes les 7 à 8 secondes environ.
 - **HUSS** (huss, HUSSS…) : « HUSS HUSS HUSS ! » claque mot par mot avec un mégaphone, le Père Noël lève les poings,
   le visiteur saute, l'image tremble. **ALLÔ DOUDOU** : sonnerie de téléphone, « ALLÔ ? DOUDOU ? », le Père Noël met
   la main à l'oreille. L'effet part quand le commentaire arrive, et quand le Père Noël lit une raison qui contient le
-  mot (pas deux fois pour le même commentaire). 10 s minimum entre deux HUSS (ou deux ALLÔ). Bruitages fabriqués
-  par le programme (rien n'est copié des lives de référence).
+  mot (pas deux fois pour le même commentaire). 10 s minimum entre deux HUSS (ou deux ALLÔ). Les sons sont les
+  extraits que tu m'as envoyés : `public/assets/sons/huss.mp3` (le « huss huss » seul) et `allo_doudou.mp3`
+  (« allô doudou » ×3, coupé avant la suite des paroles). Pour en changer, remplace ces fichiers (mêmes noms, mp3) ;
+  s'ils manquent, un bruitage fabriqué par le programme prend le relais.
 - **Refus « au frigo »** : un refus sur trois, le visiteur repart pris dans un glaçon (« BRRR… AU FRIGO ! ») au lieu
   du charbon. C'est un effet : le verdict est déjà rendu.
 - **Une seule place par personne** : un 2e commentaire avant son passage met à jour sa raison sans perdre sa place.

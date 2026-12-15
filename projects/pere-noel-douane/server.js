@@ -536,8 +536,8 @@ function creerServeur(options = {}) {
     const comment = () => { const u = user(k), r = DEMO_RAISONS[(k * 7 + 3) % DEMO_RAISONS.length]; k++; chat(u, r); };
     for (let i = 0; i < 9; i++) plus(150 + i * 120, comment);
     // mots-clés HUSS et ALLÔ DOUDOU dans les premiers visiteurs (effet à l'arrivée du commentaire, puis à la lecture pour d'autres)
-    plus(4200, () => chat(user(900), 'huss huss je viens danser avec les lutins'));
-    plus(9800, () => chat(user(901), 'allô doudou ? je veux voir le sapin'));
+    plus(11000, () => chat(user(900), 'huss huss je viens danser avec les lutins'));
+    plus(17000, () => chat(user(901), 'allô doudou ? je veux voir le sapin'));
     const tick = () => { if (arrete || (process.env.DEMO_STOP && k >= +process.env.DEMO_STOP)) return; comment(); plus((rythme * (0.55 + rnd() * 0.9)) * 1000, tick); };
     plus(rythme * 1000 + 1200, tick);
     const likesTick = () => { like(rnd() < 0.08 ? 150 + Math.floor(rnd() * 250) : 8 + Math.floor(rnd() * 40), 0); plus(350, likesTick); };

@@ -255,7 +255,7 @@ deux lives de référence]. Améliore grandement le design, vraiment des beaux r
 - `mots_cles.json` : effets `huss` (motif `/ hu+s{2,} /`) et `allo` (`/ al+o+ doudou/`), 10 s d'attente ;
   `lib/cadeaux.js` les accepte. Page : `cri(nom)` (`#cri`, `CRIS` dans main.js) + `scene.jouerGeste('huss'|'allo')` +
   `scene.feteVisiteur()`. À la lecture : `crisDansRaison()` (délai = rang du mot × 40 ms + 450 ms), sauf si le même
-  pseudo l'a déjà déclenché dans les 20 s. Démo : deux commentaires à 4,2 s et 9,8 s.
+  pseudo l'a déjà déclenché dans les 20 s. Démo : deux commentaires à 11 s et 17 s.
 - Refus : `aleaGel(jid) < 0,34` (tirage stable) → `scene.glacon()` (boîte arrondie translucide sur le visiteur),
   `sons.gel()`, `cri('gel')`, 750 ms d'arrêt avant le demi-tour. Jamais pour un sujet grave.
 - Voix : un seul fichier de 242 s (blocs 01-16 enchaînés). Transcrit (faster-whisper small, local), aligné sur

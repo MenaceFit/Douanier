@@ -1,0 +1,380 @@
+{
+ "phrases": {
+  "01-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Hmm... Argument recevable. Entre !"
+  },
+  "01-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le tampon est d'accord. Moi aussi, pour une fois. PASSE !"
+  },
+  "01-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Bon, ça passe. Mais tu essuies tes bottes. Entre !"
+  },
+  "01-4": {
+   "rappel": 0.964,
+   "precision": 0.964,
+   "entendu": "Mes reines ont voté oui ! Bienvenue !"
+  },
+  "01-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le règlement ne dit pas non, il ne dit pas oui non plus, passe !"
+  },
+  "02-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Bonne réponse. Par hasard, mais bonne réponse. Entre !"
+  },
+  "02-2": {
+   "rappel": 0.927,
+   "precision": 0.974,
+   "entendu": "Ça sent bon le chocolat chaud par ici. Filo chaud !"
+  },
+  "02-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Je note ça dans mon grand cahier, à la bonne page, bienvenue !"
+  },
+  "02-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Les lutins applaudissent. Moi aussi. Entre !"
+  },
+  "02-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "J'avais dit non. J'ai changé d'avis. Ne le répète pas. PASSE !"
+  },
+  "03-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "J'ai consulté ma barbe. Elle dit oui. Entre !"
+  },
+  "03-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Je suis trop gentil. C'est mon gros défaut. Bienvenue !"
+  },
+  "03-3": {
+   "rappel": 0.919,
+   "precision": 0.944,
+   "entendu": "Allez, une fois des pas coutumes, fil au chaud !"
+  },
+  "03-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "intéressant très intéressant oui passe"
+  },
+  "03-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le village manquait justement de quelqu'un comme toi. Entre !"
+  },
+  "04-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le chef des lutins n'est pas là, vite, avant qu'il revienne, passe !"
+  },
+  "04-2": {
+   "rappel": 0.98,
+   "precision": 0.98,
+   "entendu": "T'as raison et bizarre. J'adore les raisons bizarres. Bienvenue !"
+  },
+  "04-3": {
+   "rappel": 1.0,
+   "precision": 0.918,
+   "entendu": "Dossiers complets, bottes propres, sourires validés. Entre !"
+  },
+  "04-4": {
+   "rappel": 0.974,
+   "precision": 1.0,
+   "entendu": "J'ai lu pire, beaucoup pire, ce matin, fil au chaud !"
+  },
+  "04-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Allez, viens te réchauffer près du feu. Bienvenue !"
+  },
+  "05-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Pas convaincu. Pas du tout. Demi-tour."
+  },
+  "05-2": {
+   "rappel": 0.958,
+   "precision": 0.958,
+   "entendu": "Même mon reine rigole. Dehors !"
+  },
+  "05-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le règlement dit non. C'est moi qui l'ai écrit d'ailleurs. Raté !"
+  },
+  "05-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Revois ta copie et ton bonnet demi-tour !"
+  },
+  "05-5": {
+   "rappel": 1.0,
+   "precision": 0.964,
+   "entendu": "Ce n'est pas moi, c'est le tampon, il est de mauvaises humeurs, au charbon !"
+  },
+  "06-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "J'ai réfléchi très fort, non, dehors !"
+  },
+  "06-2": {
+   "rappel": 0.979,
+   "precision": 0.922,
+   "entendu": "Mais lutins ont froncés les sourcils, tous en même temps, ratés !"
+  },
+  "06-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "reviens avec une meilleure excuse et des moufles demi-tour"
+  },
+  "06-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Pas aujourd'hui, ni demain, on en reparle l'an prochain, dehors !"
+  },
+  "06-5": {
+   "rappel": 1.0,
+   "precision": 0.96,
+   "entendu": "Formulaire incomplet, il manque la case gentille, au charbon."
+  },
+  "07-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "J'ai déjà entendu mieux, ce matin, deux fois, raté !"
+  },
+  "07-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le village est complet pour toi en tout cas demi-tour"
+  },
+  "07-3": {
+   "rappel": 0.973,
+   "precision": 1.0,
+   "entendu": "Tu vois ce tampon ? Il est rouge. Dommage. DEHOR !"
+  },
+  "07-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Ma barbe dit non. Je ne contredis jamais ma barbe. Demi tour."
+  },
+  "07-5": {
+   "rappel": 0.909,
+   "precision": 0.93,
+   "entendu": "C'est un nom, un gros nom, un nom avec des paillettes, rat..."
+  },
+  "08-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Hum non le hum c'était pour le suspense au charbon"
+  },
+  "08-2": {
+   "rappel": 0.889,
+   "precision": 0.889,
+   "entendu": "Et c'est encore, mes lutins prennent les paris, demi-tour !"
+  },
+  "08-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "La barrière est fatiguée. Elle ne se lève pas pour ça. Dehors !"
+  },
+  "08-4": {
+   "rappel": 1.0,
+   "precision": 0.975,
+   "entendu": "Excellente argument pour un autre village, raté !"
+  },
+  "08-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Oh non, demi-tour !"
+  },
+  "09-1": {
+   "rappel": 0.951,
+   "precision": 0.975,
+   "entendu": "Bien au chaud. Ici, tu comptes pour nous. Bienvenue !"
+  },
+  "09-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Je t'ouvre grand. Prends bien soin de toi, d'accord ? Entre !"
+  },
+  "09-3": {
+   "rappel": 1.0,
+   "precision": 0.978,
+   "entendu": "Il y a une place pour toi après du feu. Toujours. Bienvenue !"
+  },
+  "09-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Tu as bien fait d'écrire. Viens, on est là. Entre !"
+  },
+  "09-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Si c'est trop lourd, appelle le 31 14, jour et nuit. Bienvenue !"
+  },
+  "10-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Tu n'as rien à prouver ici. Viens te poser. Bienvenue !"
+  },
+  "10-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Parle à quelqu'un de confiance. Le 31-14 répond à toute heure. Entre !"
+  },
+  "10-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "La barrière est ouverte pour toi et elle le restera. Bienvenue !"
+  },
+  "10-4": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Ce soir, tu as la meilleure place du village. Entre !"
+  },
+  "10-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Respire, on est avec toi. Bienvenue !"
+  },
+  "11-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Le poste est ouvert ! Écris en commentaire pourquoi tu veux entrer au village."
+  },
+  "11-2": {
+   "rappel": 0.825,
+   "precision": 0.94,
+   "entendu": "Personne à la barrière ? Je vais compter les flocons alors. 1, 2, 3..."
+  },
+  "11-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Écris pourquoi tu viens. Je lis tout. Je refuse beaucoup mais je lis tout."
+  },
+  "11-4": {
+   "rappel": 0.844,
+   "precision": 0.884,
+   "entendu": "Mélutin sans nuits. Un visiteur. Vite en commentaire."
+  },
+  "11-5": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "La barrière est fraîchement repeinte. Qui veut l'avoir se lever ?"
+  },
+  "11-6": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Écris neige dans le chat et regarde le ciel."
+  },
+  "12-1": {
+   "rappel": 0.921,
+   "precision": 0.897,
+   "entendu": "Ho ho ho ! Le tempore est ancré, le café est chaud, j'attends !"
+  },
+  "12-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Une bonne raison, tu entres. Une mauvaise, peut-être aussi. C'est moi qui vois."
+  },
+  "12-3": {
+   "rappel": 0.805,
+   "precision": 0.892,
+   "entendu": "Écris reine si tu veux voir passer en meraine."
+  },
+  "12-4": {
+   "rappel": 0.98,
+   "precision": 0.98,
+   "entendu": "Le village est tout prêt. Il suffit d'une raison en commentaire."
+  },
+  "12-5": {
+   "rappel": 0.968,
+   "precision": 0.968,
+   "entendu": "écrit ho ho ho et tu verras ce que je sais faire"
+  },
+  "12-6": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Je me demande qui sera le prochain visiteur. Toi peut-être ?"
+  },
+  "13-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Ho ho ho ! Nuit magique au village !"
+  },
+  "13-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Regardez le ciel, c'est la nuit magique !"
+  },
+  "13-3": {
+   "rappel": 0.938,
+   "precision": 0.918,
+   "entendu": "Les horreurs sont de sortie, nuit magique pour tout le monde !"
+  },
+  "13-4": {
+   "rappel": 1.0,
+   "precision": 0.955,
+   "entendu": "Merci pour tous ces coeurs, nuits magiques au village !"
+  },
+  "14-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Ho ho ho ! Nouveau lutin en chef !"
+  },
+  "14-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Silence tout le monde ! Nous avons un nouveau lutin en chef !"
+  },
+  "14-3": {
+   "rappel": 0.947,
+   "precision": 0.9,
+   "entendu": "Un nouveau lutteur en chef, donnez lui son bonnet !"
+  },
+  "15-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Mon lutin en chef est d'accord. Alors moi aussi. Entre !"
+  },
+  "15-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Mon lutin en chef me souffle que tu es sympa, PASSE !"
+  },
+  "15-3": {
+   "rappel": 1.0,
+   "precision": 0.972,
+   "entendu": "Mon lutin en chef à lever le pouce ! Bienvenue !"
+  },
+  "16-1": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Mon lutin en chef dit non. Je ne discute pas avec mon lutin en chef au charbon."
+  },
+  "16-2": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Mon lutin en chef a froncé les sourcils, demi-tour !"
+  },
+  "16-3": {
+   "rappel": 1.0,
+   "precision": 1.0,
+   "entendu": "Mon lutin en chef a voté contre. Je m'incline, dehors !"
+  }
+ },
+ "a_revoir": []
+}

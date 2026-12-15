@@ -35,7 +35,7 @@ function lireCadeau(d) {
 
 function chargerMotsCles(fichier) {
   const c = lireJson(fichier, { mots: [] });
-  return (c.mots || []).filter(m => m && m.mot && ['danse', 'neige', 'renne'].includes(m.effet))
+  return (c.mots || []).filter(m => m && m.mot && ['danse', 'neige', 'renne', 'huss', 'allo'].includes(m.effet))
     .map(m => ({ mot: simple(m.mot).trim(), effet: m.effet, attenteMs: Math.max(1, +m.attente_s || 30) * 1000 }));
 }
 function creerMotsCles(fichier, horloge = Date.now) {
@@ -50,7 +50,10 @@ function creerMotsCles(fichier, horloge = Date.now) {
       const n = ' ' + simple(texte).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
       for (const m of mots) {
         const motif = m.mot.replace(/[^a-z0-9]+/g, ' ').trim(); if (!motif) continue;
-        const trouve = m.effet === 'renne' ? new RegExp(`\\b${motif}s?\\b`).test(n) : n.includes(' ' + motif + ' ');
+        const trouve = m.effet === 'renne' ? new RegExp(`\\b${motif}s?\\b`).test(n)
+          : m.effet === 'huss' ? / hu+s{2,} /.test(n)            // huss, HUSSS, huuuss…
+          : m.effet === 'allo' ? / al+o+ doudou/.test(n)          // allô doudou, alo doudou, allooo doudouuu…
+          : n.includes(' ' + motif + ' ');
         if (!trouve) continue;
         const t = horloge(); if (t - (derniers.get(m.mot) ?? -Infinity) < m.attenteMs) return null;
         derniers.set(m.mot, t); return { mot: m.mot, effet: m.effet };

@@ -93,12 +93,19 @@ PALETTE = {
 EMISSIFS = {'fenetre': ('#ffcd78', 2.2), 'lanterne': ('#ffd98f', 3.0), 'ecran_texte': ('#63ffa2', 2.0), 'phare': ('#fff3c4', 2.5),
             'boule_rouge': ('#ff4b4b', 1.6), 'boule_or': ('#ffcf4a', 1.6), 'boule_bleue': ('#5fb7ff', 1.6),
             'guirlande_0': ('#ff4d5a', 3.0), 'guirlande_1': ('#ffd23f', 3.0), 'guirlande_2': ('#3ddc84', 3.0), 'guirlande_3': ('#4cb2ff', 3.0),
-            'nez_renne': ('#ff3b30', 1.5)}
+            'nez_renne': ('#ff3b30', 1.5), 'reflet_oeil': ('#ffffff', 0.9)}
 MATS = {}
+
+
+# finitions « jouet verni » : carrosseries et yeux vernis, fourrure et barbe satinées (exportées en glTF : clearcoat, sheen)
+VERNIS = {'carrosserie': (1.0, 0.06), 'pupille': (1.0, 0.03), 'blanc_oeil': (0.6, 0.08), 'nez': (0.5, 0.15), 'or': (0.7, 0.1), 'gant': (0.3, 0.3)}
+SATIN = {'blanc': 0.7, 'creme': 0.5, 'pull': 0.5, 'bonnet': 0.5, 'echarpe': 0.5}
+RUGOSITE = {'rouge': 0.55, 'rouge_fonce': 0.6, 'peau': 0.5, 'peau_visiteur': 0.5, 'pupille': 0.2, 'blanc_oeil': 0.3, 'nez': 0.35, 'joue': 0.6}
 
 
 def mat(nom, couleur=None, rugosite=0.78):
     if nom in MATS: return MATS[nom]
+    rugosite = RUGOSITE.get(nom, rugosite)
     m = bpy.data.materials.new(nom); m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
     if nom in EMISSIFS:
@@ -108,6 +115,11 @@ def mat(nom, couleur=None, rugosite=0.78):
     else:
         b.inputs['Base Color'].default_value = hexa(couleur or PALETTE.get(nom, '#ff00ff'))
     b.inputs['Roughness'].default_value = rugosite
+    if nom in VERNIS:
+        b.inputs['Coat Weight'].default_value, b.inputs['Coat Roughness'].default_value = VERNIS[nom]
+    if nom in SATIN:
+        b.inputs['Sheen Weight'].default_value = SATIN[nom]; b.inputs['Sheen Roughness'].default_value = 0.35
+        b.inputs['Sheen Tint'].default_value = (1, 1, 1, 1)
     MATS[nom] = m; return m
 
 
@@ -225,6 +237,31 @@ def supprimer(col):
     bpy.data.collections.remove(col)
     for m in list(bpy.data.meshes):
         if m.users == 0: bpy.data.meshes.remove(m)
+
+
+SPHERES_LISSES = ('oeil', 'pupille', 'reflet', 'nez', 'joue', 'pompon', 'main', 'grelot', 'b0_pompon', 'b1_grelot', 'b3_oreille', 'b2_cache', 'phare', 'boule', 'renne_queue', 'renne_grelot')
+
+
+def dans_visiteur(ob):
+    while ob is not None:
+        if ob.name == 'visiteur': return True
+        ob = ob.parent
+    return False
+
+
+def arrondir(col, niveau=2, plus_simple=('roue', 'chenille', 'ski', 'patin', 'montant', 'guidon', 'bras_ski', 'tampon'), personnage=2):
+    """subdivision de surface (appliquée à l'export) : les boîtes biseautées deviennent des volumes ronds de figurine"""
+    for ob in col.all_objects:
+        if ob.type != 'MESH': continue
+        if ob.name.startswith(SPHERES_LISSES): continue   # sphères déjà rondes (yeux, nez, joues, mains, pompons) : pas de subdivision
+        n = personnage if dans_visiteur(ob) else 1 if any(ob.name.startswith(p) for p in plus_simple) else niveau
+        if n > 1 and ob.name.startswith(('b0_', 'b1_', 'b2_', 'b3_', 'e0_', 'e1_')): n = 1   # accessoires (un seul visible à la fois)
+        if n <= 0: continue
+        md = ob.modifiers.new('arrondi', 'SUBSURF'); md.levels = md.render_levels = n; md.quality = 2
+        me = ob.data
+        for p in me.polygons: p.use_smooth = True
+        for e in me.edges: e.use_edge_sharp = False
+        if 'sharp_edge' in me.attributes: me.attributes.remove(me.attributes['sharp_edge'])
 
 
 def lisser_auto(col, angle=40):
@@ -365,7 +402,12 @@ def images_sol_neige(n=512):
 # ---------------------------------------------------------------- personnages : figurines de bois peint
 def yeux_et_nez(parent, face_y, z, ecart=0.085, r_oeil=0.038, r_nez=0.05, nom='', joues=True):
     ye = vide(f'yeux{nom}', parent, (0, face_y, z))
-    for s in (-1, 1): sphere(f'oeil{nom}_{"g" if s < 0 else "d"}', r_oeil, (s * ecart, 0, 0.0), 'noir', ye, seg=10, anneaux=6, ech=(1, 0.6, 1.15))
+    for s in (-1, 1):   # blanc de l'œil, grosse pupille vernie qui regarde un peu vers le centre, deux reflets (style figurine)
+        cg = "g" if s < 0 else "d"
+        sphere(f'oeil{nom}_{cg}', r_oeil * 1.2, (s * ecart, 0.004, 0.0), mat('blanc_oeil', '#fbfaff'), ye, seg=14, anneaux=10, ech=(0.95, 0.45, 1.15))
+        sphere(f'pupille{nom}_{cg}', r_oeil * 0.88, (s * ecart - s * 0.006, -r_oeil * 0.36, -0.004), mat('pupille', '#1d1830'), ye, seg=14, anneaux=10, ech=(0.95, 0.4, 1.1))
+        sphere(f'reflet{nom}_{cg}', r_oeil * 0.3, (s * ecart - s * 0.006 - r_oeil * 0.32, -r_oeil * 0.66, r_oeil * 0.36), 'reflet_oeil', ye, seg=8, anneaux=6, ech=(1, 0.4, 1))
+        sphere(f'reflet2{nom}_{cg}', r_oeil * 0.14, (s * ecart - s * 0.006 + r_oeil * 0.3, -r_oeil * 0.66, -r_oeil * 0.34), 'reflet_oeil', ye, seg=6, anneaux=4, ech=(1, 0.4, 1))
     sphere(f'nez{nom}', r_nez, (0, face_y - 0.015, z - 0.075), 'nez', parent, seg=10, anneaux=7)
     if joues:
         for s in (-1, 1): sphere(f'joue{nom}_{s}', 0.04, (s * 0.13, face_y + 0.012, z - 0.085), 'joue', parent, seg=8, anneaux=5, ech=(1, 0.35, 0.7))
@@ -418,7 +460,7 @@ def pere_noel():
             tampon = vide('tampon', ab, (0, -0.02, -0.36))
             cylindre('tampon_manche', 0.035, 0.16, (0, 0, 0.0), 'bois', 8, tampon, (0, 0, 0))
             boite('tampon_semelle', (0.16, 0.1, 0.05), (0, 0, -0.1), 'rouge_fonce', 0.015, tampon)
-    lisser_auto(c)
+    lisser_auto(c); arrondir(c)
     return c
 
 
@@ -484,7 +526,7 @@ def voiturette():
         for yy in (-0.72, 0.72): roue(f'roue_{s}_{yy}', v, s * 0.82, yy)
     boite('neige_coffre', (1.2, 0.45, 0.1), (0, 0.88, 1.1), 'neige', 0.05, v)
     visiteur(v, (0, 0.3, 0.9), 1.2)     # plus grand : son visage tombe entre sa pastille (y 1006) et le sous-titre (y 1150)
-    lisser_auto(c); return c
+    lisser_auto(c); arrondir(c, niveau=1); return c   # carrosserie : un niveau ; le visiteur : deux
 
 
 def traineau():
@@ -504,7 +546,7 @@ def traineau():
     boite('paquet_2', (0.32, 0.32, 0.3), (-0.5, 0.95, 1.15), 'bleu_glace', 0.05, v)
     sphere('grelot', 0.08, (0, -1.12, 1.25), 'or', v)
     visiteur(v, (0, 0.4, 0.9), 1.2)
-    lisser_auto(c); return c
+    lisser_auto(c); arrondir(c, niveau=1); return c   # carrosserie : un niveau ; le visiteur : deux
 
 
 def motoneige():
@@ -522,7 +564,7 @@ def motoneige():
         boite(f'bras_ski_{s}', (0.07, 0.07, 0.4), (s * 0.48, -1.0, 0.27), 'gris', 0.025, v)
         sphere(f'phare_{s}', 0.09, (s * 0.25, -1.4, 0.6), 'phare', v, ech=(1, 0.5, 1))
     visiteur(v, (0, 0.45, 0.9), 1.2)
-    lisser_auto(c); return c
+    lisser_auto(c); arrondir(c, niveau=1); return c   # carrosserie : un niveau ; le visiteur : deux
 
 
 # ---------------------------------------------------------------- guérite (poste du Pôle Nord)
@@ -786,7 +828,7 @@ def renne():
     sphere('renne_queue', 0.08, (0, 0.62, 1.18), 'creme', r)
     boite('renne_collier', (0.28, 0.28, 0.07), (0, -0.55, 1.28), 'rouge', 0.03, r)
     sphere('renne_grelot', 0.05, (0, -0.68, 1.22), 'or', r)
-    lisser_auto(c); return c
+    lisser_auto(c); arrondir(c, niveau=1); return c   # carrosserie : un niveau ; le visiteur : deux
 
 
 # ---------------------------------------------------------------- export glTF

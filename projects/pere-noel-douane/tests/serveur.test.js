@@ -17,7 +17,10 @@ function ecran(port) {
       const t = setTimeout(() => { attentes.splice(attentes.indexOf(a), 1); ko(new Error('pas reçu à temps')); }, ms); }); };
   return { ws, recus, attendre, envoyer: o => ws.send(JSON.stringify(o)), ouvert: new Promise(r => ws.on('open', r)), fermer: () => ws.close() };
 }
-const base = extra => ({ port: 0, live: false, voix: false, sansMusique: true, client: null, log: () => {}, graine: 11, attentePretMs: 400, ...extra });
+// banque de voix vide : ces tests vérifient le moteur local (les phrases ElevenLabs reçues sont testées dans banque.test.js)
+const { Banque } = require('../lib/banque');
+const banqueVide = () => new Banque({ dossier: require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'pnd-bq-')) });
+const base = extra => ({ port: 0, live: false, voix: false, sansMusique: true, client: null, log: () => {}, graine: 11, attentePretMs: 400, banque: banqueVide(), ...extra });
 
 test('séquence pret -> visiteur -> fini -> visiteur préparé à l\'avance, compteurs gardés sur le disque', async () => {
   const donnees = dossierTemp(); let s = creerServeur(base({ donnees }));

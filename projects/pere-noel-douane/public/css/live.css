@@ -193,3 +193,24 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #pause { left: 20px; top: 1870px; padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.6); color: #fff; font: 800 18px/1 var(--nunito); z-index: 60; }
 #son-bloque { left: 20px; top: 1820px; padding: 10px 16px; border-radius: 12px; border: 0; background: rgba(0,0,0,.72); color: #fff; font: 800 20px/1 var(--nunito);
   z-index: 60; pointer-events: auto; cursor: pointer; }
+
+/* ---------- cri (mots-clés HUSS / ALLÔ DOUDOU) : gros texte qui claque mot par mot au-dessus du poste */
+#cri { left: 40px; top: 860px; width: 1000px; height: 190px; z-index: 30; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+#cri .mots { display: flex; gap: 22px; align-items: baseline; transform: rotate(-4deg); }
+#cri .mot { display: inline-block; font: 112px/1 var(--lilita); color: #fff; letter-spacing: 1px; -webkit-text-stroke: 16px #1b1035; paint-order: stroke fill;
+  text-shadow: 0 10px 0 rgba(27,16,53,.55), 0 18px 30px rgba(0,0,0,.45); opacity: 0; }
+#cri.allo .mot { font-size: 104px; }
+#cri.allo .mot.rose { color: #ff7fb2; }
+#cri .mot.vu { animation: claque .32s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes claque { 0% { opacity: 0; transform: scale(2.1) rotate(-8deg); } 55% { opacity: 1; transform: scale(.9) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+#cri .icone { position: absolute; right: 70px; top: -78px; font-size: 104px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); transform-origin: 30% 80%; }
+#cri.huss .icone { animation: megaphone .28s ease-in-out infinite alternate; }
+#cri.allo .icone { animation: sonne .09s linear infinite alternate; }
+@keyframes megaphone { from { transform: rotate(-14deg) scale(1); } to { transform: rotate(6deg) scale(1.12); } }
+@keyframes sonne { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+#cri.sortie { animation: criSortie .3s ease-in forwards; }
+@keyframes criSortie { to { opacity: 0; transform: translateY(-30px) scale(.92); } }
+#cri.gel .mot { font-size: 100px; color: #e9f7ff; -webkit-text-stroke-color: #12355e; }
+#cri.gel .mot.rose { color: #8fd6ff; }
+#cri.gel { top: 900px; }
+#cri.gel .icone { animation: sonne .12s linear 6 alternate; }

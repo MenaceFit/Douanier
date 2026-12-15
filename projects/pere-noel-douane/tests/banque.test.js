@@ -132,3 +132,13 @@ test('serveur : réplique et voix prises dans la banque, sans appel à Claude ; 
     assert.equal((await fetch(`http://127.0.0.1:${port}/voix_elevenlabs/phrases/..%2Freplique.json`)).status, 404);
   } finally { await s.arreter(); }
 });
+
+test('voix ElevenLabs reçue : les 75 phrases génériques sont découpées, présentes et vérifiées', () => {
+  const dossier = path.join(ICI, 'voix_elevenlabs');
+  const b = new Banque({ dossier });
+  assert.equal(b.dispo, 75);
+  assert.equal(b.phrasesDe('partout', 'admis').length, 20); assert.equal(b.phrasesDe('partout', 'refoule').length, 20);
+  assert.equal(b.phrasesDe('grave', 'admis').length, 10);
+  const v = JSON.parse(fs.readFileSync(path.join(dossier, 'verification.json'), 'utf8'));
+  assert.equal(v.a_revoir.length, 0);
+});

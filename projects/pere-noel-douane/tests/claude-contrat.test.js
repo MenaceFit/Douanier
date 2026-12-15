@@ -88,7 +88,7 @@ test('sujet grave signalé par Claude : ADMIS forcé, chute douce', async () => 
 test('serveur du live : 401 -> moteur local, et plus aucun appel à Claude pendant le live', async () => {
   const f = await fauxServeur(() => erreur(401, 'authentication_error'));
   const { creerServeur } = require('../server');
-  const s = creerServeur({ port: 0, live: false, voix: false, sansMusique: true, log: () => {}, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-')),
+  const s = creerServeur({ port: 0, live: false, voix: false, sansMusique: true, log: () => {}, banque: new (require('../lib/banque').Banque)({ dossier: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-bq-')) }), donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-')),
     client: claude.makeClient({ apiKey: 'k', authToken: null, baseURL: f.url }) });
   try {
     await s.demarrer();
@@ -102,7 +102,7 @@ test('serveur du live : 401 -> moteur local, et plus aucun appel à Claude penda
 test('serveur du live : Claude trop lent (4 s) -> moteur local', async () => {
   const f = await fauxServeur(() => ({ json: message(BON), delai: 3000 }));
   const { creerServeur } = require('../server');
-  const s = creerServeur({ port: 0, live: false, voix: false, sansMusique: true, log: () => {}, claudeDelaiMs: 400, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-')),
+  const s = creerServeur({ port: 0, live: false, voix: false, sansMusique: true, log: () => {}, banque: new (require('../lib/banque').Banque)({ dossier: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-bq-')) }), claudeDelaiMs: 400, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'pnd-')),
     client: claude.makeClient({ apiKey: 'k', authToken: null, baseURL: f.url }) });
   try {
     await s.demarrer(); const t = Date.now();

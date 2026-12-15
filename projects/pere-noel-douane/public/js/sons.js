@@ -105,6 +105,30 @@ export class Sons {
     this.osc('sine', 45, t, 2.6, 0.5, this.busSfx, 32, 0.4);
   }
   sifflet() { const t = this.t; this.osc('sine', 1900, t, 0.25, 0.12, this.busSfx, 2400); }
+  // HUSS HUSS HUSS ! : souffle qui monte, puis trois frappes (grosse caisse + « sss » soufflé) toutes les 0,28 s, la dernière plus forte
+  huss() {
+    const t = this.t; this.bruit(t, 0.26, { type: 'highpass', f: 900, f2: 5200, q: 0.7, pic: 0.18, a: 0.2 });
+    [0.28, 0.56, 0.84].forEach((d, i) => {
+      const k = i === 2 ? 1.25 : 1;
+      this.osc('sine', 150, t + d, 0.22, 0.75 * k, this.busSfx, 42, 0.002);                       // frappe grave
+      this.bruit(t + d, 0.05, { type: 'bandpass', f: 700, q: 1.4, pic: 0.35 * k, a: 0.002 });         // « h »
+      this.bruit(t + d + 0.03, 0.24, { type: 'bandpass', f: 6200, q: 1.1, pic: 0.32 * k, a: 0.02 });   // « sss »
+    });
+    this.cloche(880, t + 0.86, 0.12, 0.6);
+  }
+  // ALLÔ DOUDOU ? : deux sonneries de téléphone (trille), puis un « boing » et des étincelles douces
+  gel() {   // craquement de glace (bruit filtré en petites salves) puis scintillement qui descend
+    const t = this.t;
+    for (let i = 0; i < 9; i++) this.bruit(t + i * 0.035 + (i * 7 % 5) * 0.004, 0.03, { type: 'highpass', f: 3000 + (i * 1373 % 3000), pic: 0.22 - i * 0.015 });
+    for (let i = 0; i < 7; i++) this.osc('sine', 2600 - i * 210, t + 0.3 + i * 0.06, 0.25, 0.05);
+    this.osc('triangle', 180, t + 0.05, 0.25, 0.25, this.busSfx, 90, 0.004);
+  }
+  allo() {
+    const t = this.t;
+    for (const d of [0, 0.55]) for (let i = 0; i < 8; i++) this.osc('square', i % 2 ? 1320 : 1660, t + d + i * 0.045, 0.04, 0.045, this.busSfx, null, 0.003);
+    this.osc('sine', 330, t + 1.15, 0.35, 0.35, this.busSfx, 660, 0.005);
+    for (let i = 0; i < 6; i++) this.osc('sine', 2000 + i * 330, t + 1.3 + i * 0.05, 0.2, 0.06);
+  }
 
   // ---------- voix (WAV de Piper servis par le serveur)
   charger(url) {
@@ -171,7 +195,7 @@ export class Sons {
 }
 
 // ---------- mode vidéo : les sons sont notés (avec l'heure du live) puis rejoués hors ligne, calés à l'image près
-const BRUITAGES = ['pop', 'papier', 'tic', 'moteur', 'tchac', 'clochesAdmis', 'grincement', 'vroum', 'buzzer', 'clonk', 'etincelle', 'dingDore', 'fanfare', 'avalanche', 'sifflet'];
+const BRUITAGES = ['pop', 'papier', 'tic', 'moteur', 'tchac', 'clochesAdmis', 'grincement', 'vroum', 'buzzer', 'clonk', 'etincelle', 'dingDore', 'fanfare', 'avalanche', 'sifflet', 'huss', 'allo', 'gel'];
 export class JournalSons {
   constructor() { this.journal = []; this.pret = true; this.musique = {}; this.cache = new Map(); this.dec = new OfflineAudioContext(1, 1, 22050); this.debloquer = () => {}; }
   noter(nom, ...args) { this.journal.push({ t: now() / 1000, nom, args }); }

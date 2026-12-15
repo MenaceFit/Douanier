@@ -33,3 +33,5 @@ moments_demo/
 clips/
 bannis.txt
 journal_tiktok.jsonl
+# fichiers ElevenLabs bruts reçus (découpés dans voix_elevenlabs/phrases, qui, eux, sont versionnés)
+voix_elevenlabs/recus/

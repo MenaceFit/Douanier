@@ -110,3 +110,18 @@ test('mots-clés : détectés sans accents ni majuscules, 30 s entre deux décle
     assert.equal(m.detecter('bonjour'), null);
   } finally { m.arreter(); }
 });
+
+test('mots-clés HUSS et ALLÔ DOUDOU : variantes reconnues, 10 s entre deux déclenchements', () => {
+  let t = 0; const m = creerMotsCles(path.join(__dirname, '..', 'mots_cles.json'), () => t);
+  try {
+    assert.equal(m.detecter('HUSS HUSS HUSS').effet, 'huss');
+    assert.equal(m.detecter('huss'), null);                     // moins de 10 s après
+    assert.equal(m.detecter('Allô doudou ?').effet, 'allo');
+    t += 10_000;
+    assert.equal(m.detecter('huuusss').effet, 'huss');
+    assert.equal(m.detecter('alloooo doudouuu').effet, 'allo');
+    t += 10_000;
+    assert.equal(m.detecter('la housse de couette'), null);    // pas « huss »
+    assert.equal(m.detecter('allo maman'), null);
+  } finally { m.arreter(); }
+});

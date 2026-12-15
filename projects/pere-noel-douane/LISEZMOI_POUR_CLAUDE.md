@@ -244,6 +244,32 @@ entre crochets). Rien n'est dépensé par Claude.
   mordre sur le cadre Meilleur lutin (bord x 393) ni sur la carte Lutin en chef (x 624).
 - `cloche()` (sons) : plus de partiel au-dessus de 0,45 × fréquence d'échantillonnage (avertissement Web Audio à 23,5 kHz).
 
+## Références HUSS / ALLÔ DOUDOU, voix reçue, rendu 3D « figurine » (15/12/2026)
+Demande : « Quand quelqu'un met HUSS ou Allô Doudou, mets les mêmes sound effects et les mêmes animations [que les
+deux lives de référence]. Améliore grandement le design, vraiment des beaux rendus 3D. Je t'ai donné la voix. »
+- Références mesurées (images non versionnées) : live B = la raison lue mot par mot contient « huss huss » ; ~0,5 s
+  après l'affichage du mot, gros texte blanc cerné « HUSS HUSS HUSS ! » qui claque, mégaphone, le douanier secoue,
+  le visiteur danse, ~3 s, attaques sonores espacées de 0,2 à 0,3 s. « Allô doudou » n'apparaît que dans le chat :
+  effet imaginé dans le même esprit. Live A : un refus gèle le visiteur dans un glaçon → variante « AU FRIGO ».
+  Mécanique et rythme reproduits ; textes, sons (synthèse Web Audio : `sons.huss/allo/gel`) et dessins originaux.
+- `mots_cles.json` : effets `huss` (motif `/ hu+s{2,} /`) et `allo` (`/ al+o+ doudou/`), 10 s d'attente ;
+  `lib/cadeaux.js` les accepte. Page : `cri(nom)` (`#cri`, `CRIS` dans main.js) + `scene.jouerGeste('huss'|'allo')` +
+  `scene.feteVisiteur()`. À la lecture : `crisDansRaison()` (délai = rang du mot × 40 ms + 450 ms), sauf si le même
+  pseudo l'a déjà déclenché dans les 20 s. Démo : deux commentaires à 4,2 s et 9,8 s.
+- Refus : `aleaGel(jid) < 0,34` (tirage stable) → `scene.glacon()` (boîte arrondie translucide sur le visiteur),
+  `sons.gel()`, `cri('gel')`, 750 ms d'arrêt avant le demi-tour. Jamais pour un sujet grave.
+- Voix : un seul fichier de 242 s (blocs 01-16 enchaînés). Transcrit (faster-whisper small, local), aligné sur
+  les 75 phrases attendues (91 %), coupé en `recus/01..16.mp3` (ignorés par git), puis la chaîne habituelle.
+  Le fichier finissait par une phrase en trop (238,1-242 s, « Moi je signe immédiatement. Abonne-toi… »,
+  entendue par deux transcriptions) : bloc 16 coupé à 238,0 s. `verification.json` : 75/75, 0 à revoir.
+  L'alerte « 05-1, 05-2 pas entendues » de l'alignement par bloc était fausse (phrases entendues à 100 % une fois
+  découpées) : levée dans `index.json`. Les tests serveur utilisent une banque vide (moteur local testé à part).
+- 3D : `arrondir()` (subdivision appliquée à l'export : personnages niveau 2, carrosseries 1, sphères et accessoires
+  exclus ; véhicule ≈ 22 k triangles, Père Noël ≈ 41 k), yeux « figurine » (blanc, pupille vernie, deux reflets ;
+  le nœud `yeux` reste celui du clignement), matériaux vernis (clearcoat) / satinés (sheen) exportés en glTF,
+  `RoomEnvironment` seulement sur les matériaux vernis (sur toute la scène, tout devenait blanc), lumière de contour
+  froide derrière le poste. Test navigateur : pastilles triées par hauteur avant comparaison.
+
 ## Limites connues
 - Bouche : ouverture au rythme de l'énergie de la voix, pas de vraie synchronisation des syllabes.
 - Voix Piper correcte mais synthétique.

@@ -17,6 +17,13 @@ demi-tour). Un visiteur toutes les 7 à 8 secondes environ.
 - **Abonnement pendant le live** : notification « pseudo rejoint le village ! ❤ ».
 - **Mots magiques dans le chat** : « ho ho ho » (le Père Noël danse), « neige » (rafale de flocons), « renne » (un
   renne traverse le village). Au plus une fois toutes les 30 s par mot ; liste modifiable dans `mots_cles.json`.
+- **HUSS** (huss, HUSSS…) : « HUSS HUSS HUSS ! » claque mot par mot avec un mégaphone, le Père Noël lève les poings,
+  le visiteur saute, l'image tremble. **ALLÔ DOUDOU** : sonnerie de téléphone, « ALLÔ ? DOUDOU ? », le Père Noël met
+  la main à l'oreille. L'effet part quand le commentaire arrive, et quand le Père Noël lit une raison qui contient le
+  mot (pas deux fois pour le même commentaire). 10 s minimum entre deux HUSS (ou deux ALLÔ). Bruitages fabriqués
+  par le programme (rien n'est copié des lives de référence).
+- **Refus « au frigo »** : un refus sur trois, le visiteur repart pris dans un glaçon (« BRRR… AU FRIGO ! ») au lieu
+  du charbon. C'est un effet : le verdict est déjà rendu.
 - **Une seule place par personne** : un 2e commentaire avant son passage met à jour sa raison sans perdre sa place.
 - **Sujet grave** (suicide, violence, harcèlement) : pas de blague. Le Père Noël répond avec douceur, la personne est
   ADMISE, et le bandeau « Besoin de parler ? 3114 (24h/24) » s'affiche.
@@ -173,6 +180,10 @@ magique, mot-clé…) dans le dossier `moments`. Jamais un sujet grave, jamais u
 Les moments de plus de 14 jours sont effacés tout seuls.
 
 ## Voix ElevenLabs du Père Noël
+**Installée le 15/12/2026** : les 75 phrases génériques (blocs 01 à 16) de ton fichier ElevenLabs sont découpées,
+mises au même volume et vérifiées une à une. Au démarrage, le serveur écrit « voix ElevenLabs du Père Noël :
+75 phrases dans 16 blocs ». Les autres blocs (17 à 56, réponses par thème) prennent la voix locale tant qu'ils ne
+sont pas enregistrés.
 Les répliques à enregistrer sont dans `voix_elevenlabs/REPLIQUES_A_ENREGISTRER.txt` (mode d'emploi au début du
 fichier). Envoie-moi les fichiers reçus (01.mp3, 02.mp3…) : je les découpe phrase par phrase, je vérifie chaque
 phrase et je les branche. Une fois en place, le Père Noël prend sa voix ElevenLabs quand une phrase convient au

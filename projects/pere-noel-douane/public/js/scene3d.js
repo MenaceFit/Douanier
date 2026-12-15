@@ -10,10 +10,20 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { now, E, lerp, apres } from './horloge.js';
 
 const V = (a) => new THREE.Vector3(...a);
+// boîte aux arêtes arrondies (le glaçon) : une boîte subdivisée dont les sommets sont tirés vers une forme « savon »
+function RoundedBox(w, h, d, r) {
+  const g = new THREE.BoxGeometry(w, h, d, 6, 8, 6), p = g.attributes.position, v = new THREE.Vector3(), hw = w / 2 - r, hh = h / 2 - r, hd = d / 2 - r;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const c = new THREE.Vector3(Math.max(-hw, Math.min(hw, v.x)), Math.max(-hh, Math.min(hh, v.y)), Math.max(-hd, Math.min(hd, v.z)));
+    const n = v.clone().sub(c); if (n.lengthSq() > 1e-9) v.copy(c).addScaledVector(n.normalize(), r); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
 const TEINTES = ['#e2412f', '#2f9e8f', '#f08a24', '#3c6fd1', '#8e4fc4', '#e9b923'];
 const PULLS = ['#c8324a', '#2c7bd6', '#3aa35b', '#7a4fd1', '#e0782a', '#2b9da3'];
 const PEAUX = ['#f3c9a8', '#e0ac85', '#b97a52', '#8a5636'];
@@ -109,6 +119,12 @@ export class Scene3D {
       sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = -24; c.right = 24; c.top = 24; c.bottom = -24; c.near = 20; c.far = 110;
       sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3;
     }
+    // reflets doux (vernis des carrosseries, des yeux) : studio générique très atténué, pas d'image extérieure
+    const pm = new THREE.PMREMGenerator(this.r); this.envVernis = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();   // seulement sur les matériaux vernis (sinon tout le décor s'éclaircit)
+    // lumière de contour : un liseré froid derrière le Père Noël et le visiteur les détache du décor (rendu « figurine »)
+    const tetePN = V(j.pere_noel.tete), dos = tetePN.clone().sub(cam.position).setY(0).normalize();
+    this.contour = new THREE.DirectionalLight('#d6e4ff', 2.2); this.contour.position.copy(tetePN).addScaledVector(dos, 14).add(new THREE.Vector3(-4, 9, 0));
+    this.contour.target.position.copy(tetePN); sc.add(this.contour, this.contour.target);
     this.couleurs = { hemiCiel: new THREE.Color(L.ciel), hemiSol: new THREE.Color(L.sol), soleil: new THREE.Color(L.couleur_soleil), brouillard: new THREE.Color(L.brouillard),
       nuitCiel: new THREE.Color('#5b6fb8'), nuitSol: new THREE.Color('#2b3566'), nuitSoleil: new THREE.Color('#9fb4ff'), nuitBrouillard: new THREE.Color('#33407a'), fumee: new THREE.Color('#c3cbe0'), fumeeNuit: new THREE.Color('#8a93bd') };
     await this.preparerCiel();
@@ -122,6 +138,7 @@ export class Scene3D {
     this.mats = new Map();
     const noter = (root) => root.traverse((o) => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { if (!this.mats.has(m.name)) this.mats.set(m.name, []); this.mats.get(m.name).push(m); m.userData.eBase = m.emissiveIntensity ?? 1; } } });
     [decor, guerite, barriere, pn, renne, ...vs].forEach(noter);
+    for (const [nom, ms] of this.mats) if (/carrosserie|pupille|blanc_oeil|^or$|^nez$/.test(nom)) for (const m of ms) { m.envMap = this.envVernis; m.envMapIntensity = /pupille|blanc_oeil/.test(nom) ? 0.6 : /carrosserie/.test(nom) ? 0.12 : 0.3; m.needsUpdate = true; }
     decor.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = !/sol_neige|route|montagne/.test(o.name); } });
     guerite.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     barriere.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -294,6 +311,19 @@ export class Scene3D {
       apres(i * 60, () => this.animer(d, (p) => { m.position.y = lerp(y0, yF, p); m.rotation.x += 0.08; }, E.inQuad));
     }
   }
+  glacon() {   // variante du refus : le visiteur se retrouve pris dans un gros glaçon (il repart avec)
+    const v = this.vehicule; if (!v || !v.visiteur) return;
+    const g = new THREE.Group(), geo = new RoundedBox(0.95, 1.3, 0.85, 0.12);
+    const m = new THREE.MeshPhysicalMaterial({ color: '#bfe8ff', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.5, clearcoat: 1, clearcoatRoughness: 0.05, envMap: this.envVernis, envMapIntensity: 0.9, emissive: '#5fb7ff', emissiveIntensity: 0.12, depthWrite: false });
+    const bloc = new THREE.Mesh(geo, m); g.add(bloc);
+    const aretes = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.93, 1.28, 0.83)), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })); g.add(aretes);
+    for (let i = 0; i < 5; i++) {   // petits éclats de givre collés au bloc
+      const e = new THREE.Mesh(new THREE.OctahedronGeometry(0.06 + Math.random() * 0.05, 0), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#bfe8ff', emissiveIntensity: 0.4, roughness: 0.3 }));
+      e.position.set((Math.random() - 0.5) * 0.9, 0.65 - Math.random() * 0.2, -0.43); g.add(e);
+    }
+    g.position.set(0, 0.6, 0); g.scale.setScalar(0.01); v.visiteur.add(g); this.charbons.push(g);
+    const gen = v.gen; this.animer(420, (p) => { if (v.gen === gen) g.scale.set(1, p, 1).multiplyScalar(Math.max(0.01, p)); }, E.outBack);
+  }
   viderCharbon() { for (const m of this.charbons) m.parent && m.parent.remove(m); this.charbons = []; }
 
   // ---------- barrière
@@ -312,7 +342,7 @@ export class Scene3D {
     if (v.env) { const i = Math.floor(dt * 60 / 1000); return v.env[Math.min(v.env.length - 1, i)] || 0; }
     return Math.max(0, Math.sin(dt / 1000 * 2 * Math.PI * 4.2)) * (0.55 + 0.45 * Math.sin(dt / 1000 * 2.3));
   }
-  jouerGeste(nom) { const d = { tampon: 900, pouce: 1700, non: 1900, danse: 3000, coucou: 1300 }[nom] || 1000; this.geste = { nom, t0: now(), ms: d }; this.prochainCoucou = now() + 9000; }
+  jouerGeste(nom) { const d = { tampon: 900, pouce: 1700, non: 1900, danse: 3000, coucou: 1300, huss: 2600, allo: 2800 }[nom] || 1000; this.geste = { nom, t0: now(), ms: d }; this.prochainCoucou = now() + 9000; }
   poserPereNoel(t) {
     const P = this.pn, R = this.pnRepos; if (!P.buste) return;
     for (const [k, o] of Object.entries(P)) if (o && R[k]) { o.rotation.copy(R[k].r); o.position.copy(R[k].p); o.scale.copy(R[k].s); }
@@ -354,6 +384,13 @@ export class Scene3D {
     } else if (g.nom === 'danse') {
       P.buste.rotation.z += Math.sin(q * 2 * Math.PI * 2) * 0.2 * env; P.buste.position.y += Math.abs(Math.sin(q * 2 * Math.PI * 2)) * 0.07 * env;
       P.bd.rotation.z += (1.9 + Math.sin(q * 12) * 0.4) * env; P.bg.rotation.z -= (1.9 + Math.cos(q * 12) * 0.4) * env; P.tete.rotation.z += Math.sin(q * 2 * Math.PI * 2 + 1) * 0.15 * env;
+    } else if (g.nom === 'huss') {   // poings levés sur chaque « HUSS » (0,28 s), la tête hoche fort
+      const frappe = Math.max(0, 1 - ((q + 0.02) % 0.28) / 0.14);
+      P.bd.rotation.z += (2.4 + frappe * 0.5) * env; P.bg.rotation.z -= (2.4 + frappe * 0.5) * env;
+      P.buste.position.y += frappe * 0.06 * env; P.tete.rotation.x += frappe * 0.22 * env; P.buste.rotation.z += Math.sin(q * 2 * Math.PI * 1.8) * 0.12 * env;
+    } else if (g.nom === 'allo') {   // la main contre l'oreille, la tête penchée, sourire
+      P.bg.rotation.z -= 2.6 * env; P.bg.rotation.x -= 0.9 * env; P.tete.rotation.z -= 0.22 * env + Math.sin(q * 5) * 0.04 * env;
+      if (P.sourcils) P.sourcils.position.y = R.sourcils.p.y + 0.014 * env;
     }
   }
 
@@ -367,6 +404,16 @@ export class Scene3D {
     }).then(() => { this.renne.visible = false; this.renneAnim = null; });
   }
   nuit(on) { this.nuitCible = on ? 1 : 0; }
+  // le visiteur à la barrière réagit aussi : il saute et lève le bras (huss), ou penche la tête, main à l'oreille (allo)
+  feteVisiteur(nom, ms = 2600) {
+    const v = this.vehicule; if (!v || !v.racine.visible || !v.visiteur) return;
+    const g = v.gen, b = v.bras, r0 = v.brasRepos, y0 = v.visiteur.position.y, t0 = v.tete ? v.tete.rotation.clone() : null;
+    this.animer(ms, (p) => {
+      if (v.gen !== g) return; const e = Math.min(1, p / 0.1, (1 - p) / 0.15), q = p * ms / 1000;
+      if (nom === 'huss') { const f = Math.max(0, 1 - ((q + 0.02) % 0.28) / 0.14); v.visiteur.position.y = y0 + f * 0.12 * e; if (b && r0) b.rotation.z = r0.z + (2.6 + f * 0.4) * e; if (t0) v.tete.rotation.x = t0.x + f * 0.2 * e; }
+      else { if (b && r0) { b.rotation.z = r0.z + 2.2 * e; b.rotation.x = r0.x - 0.6 * e; } if (t0) v.tete.rotation.z = t0.z + 0.25 * e; v.visiteur.position.y = y0 + Math.abs(Math.sin(q * 6)) * 0.04 * e; }
+    }).then(() => { if (v.gen !== g) return; v.visiteur.position.y = y0; if (b && r0) b.rotation.copy(r0); if (t0) v.tete.rotation.copy(t0); });
+  }
   secousse(ms = 1200, force = 0.08) { this.secousseFin = now() + ms; this.secousseMs = ms; this.secousseForce = force; }
 
   // ---------- capture du décor fixe (secours sans WebGL)

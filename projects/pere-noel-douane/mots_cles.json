@@ -1,8 +1,30 @@
 {
-  "_aide": "Mots-clés du chat qui déclenchent une animation (à changer chaque semaine si tu veux). « mot » : texte cherché sans accents ni majuscules. « effet » : danse, neige ou renne. « attente_s » : délai minimal entre deux déclenchements du même mot. Le commentaire entre aussi dans la file.",
+  "_aide": "Mots-clés du chat qui déclenchent une animation (à changer chaque semaine si tu veux). « mot » : texte cherché sans accents ni majuscules. « effet » : danse, neige, renne, huss (HUSS HUSS HUSS !) ou allo (ALLÔ DOUDOU ?). « attente_s » : délai minimal entre deux déclenchements du même mot. Le commentaire entre aussi dans la file.",
   "mots": [
-    { "mot": "ho ho ho", "effet": "danse", "attente_s": 30 },
-    { "mot": "neige", "effet": "neige", "attente_s": 30 },
-    { "mot": "renne", "effet": "renne", "attente_s": 30 }
+    {
+      "mot": "ho ho ho",
+      "effet": "danse",
+      "attente_s": 30
+    },
+    {
+      "mot": "neige",
+      "effet": "neige",
+      "attente_s": 30
+    },
+    {
+      "mot": "renne",
+      "effet": "renne",
+      "attente_s": 30
+    },
+    {
+      "mot": "huss",
+      "effet": "huss",
+      "attente_s": 10
+    },
+    {
+      "mot": "allo doudou",
+      "effet": "allo",
+      "attente_s": 10
+    }
   ]
 }

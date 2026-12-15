@@ -1,0 +1,738 @@
+{
+ "genere": "2026-12-15T21:03:32.748Z",
+ "cible_lufs": -16.5,
+ "phrases": {
+  "01-1": {
+   "fichier": "phrases/01-1.mp3",
+   "duree": 2.95,
+   "bloc": "01",
+   "extrait": [
+    0.09,
+    3.04
+   ]
+  },
+  "01-2": {
+   "fichier": "phrases/01-2.mp3",
+   "duree": 3.57,
+   "bloc": "01",
+   "extrait": [
+    3.03,
+    6.6
+   ]
+  },
+  "01-3": {
+   "fichier": "phrases/01-3.mp3",
+   "duree": 3.83,
+   "bloc": "01",
+   "extrait": [
+    6.65,
+    10.48
+   ]
+  },
+  "01-4": {
+   "fichier": "phrases/01-4.mp3",
+   "duree": 1.92,
+   "bloc": "01",
+   "extrait": [
+    10.54,
+    12.46
+   ]
+  },
+  "01-5": {
+   "fichier": "phrases/01-5.mp3",
+   "duree": 3.53,
+   "bloc": "01",
+   "extrait": [
+    12.48,
+    16.01
+   ]
+  },
+  "02-1": {
+   "fichier": "phrases/02-1.mp3",
+   "duree": 3.5,
+   "bloc": "02",
+   "extrait": [
+    0,
+    3.5
+   ]
+  },
+  "02-2": {
+   "fichier": "phrases/02-2.mp3",
+   "duree": 2.56,
+   "bloc": "02",
+   "extrait": [
+    3.53,
+    6.09
+   ]
+  },
+  "02-3": {
+   "fichier": "phrases/02-3.mp3",
+   "duree": 3.57,
+   "bloc": "02",
+   "extrait": [
+    6.14,
+    9.71
+   ]
+  },
+  "02-4": {
+   "fichier": "phrases/02-4.mp3",
+   "duree": 2.49,
+   "bloc": "02",
+   "extrait": [
+    9.74,
+    12.23
+   ]
+  },
+  "02-5": {
+   "fichier": "phrases/02-5.mp3",
+   "duree": 3.1,
+   "bloc": "02",
+   "extrait": [
+    12.27,
+    15.37
+   ]
+  },
+  "03-1": {
+   "fichier": "phrases/03-1.mp3",
+   "duree": 2.7,
+   "bloc": "03",
+   "extrait": [
+    0.1,
+    2.8
+   ]
+  },
+  "03-2": {
+   "fichier": "phrases/03-2.mp3",
+   "duree": 3.48,
+   "bloc": "03",
+   "extrait": [
+    2.85,
+    6.33
+   ]
+  },
+  "03-3": {
+   "fichier": "phrases/03-3.mp3",
+   "duree": 4,
+   "bloc": "03",
+   "extrait": [
+    6.37,
+    10.37
+   ]
+  },
+  "03-4": {
+   "fichier": "phrases/03-4.mp3",
+   "duree": 3.51,
+   "bloc": "03",
+   "extrait": [
+    10.41,
+    13.92
+   ]
+  },
+  "03-5": {
+   "fichier": "phrases/03-5.mp3",
+   "duree": 2.85,
+   "bloc": "03",
+   "extrait": [
+    13.94,
+    16.79
+   ]
+  },
+  "04-1": {
+   "fichier": "phrases/04-1.mp3",
+   "duree": 3.19,
+   "bloc": "04",
+   "extrait": [
+    0.09,
+    3.28
+   ]
+  },
+  "04-2": {
+   "fichier": "phrases/04-2.mp3",
+   "duree": 3.65,
+   "bloc": "04",
+   "extrait": [
+    3.34,
+    6.99
+   ]
+  },
+  "04-3": {
+   "fichier": "phrases/04-3.mp3",
+   "duree": 3.18,
+   "bloc": "04",
+   "extrait": [
+    6.99,
+    10.17
+   ]
+  },
+  "04-4": {
+   "fichier": "phrases/04-4.mp3",
+   "duree": 3.09,
+   "bloc": "04",
+   "extrait": [
+    10.18,
+    13.27
+   ]
+  },
+  "04-5": {
+   "fichier": "phrases/04-5.mp3",
+   "duree": 2.26,
+   "bloc": "04",
+   "extrait": [
+    13.32,
+    15.58
+   ]
+  },
+  "05-1": {
+   "fichier": "phrases/05-1.mp3",
+   "duree": 2.81,
+   "bloc": "05",
+   "extrait": [
+    0.16,
+    2.97
+   ]
+  },
+  "05-2": {
+   "fichier": "phrases/05-2.mp3",
+   "duree": 2.3,
+   "bloc": "05",
+   "extrait": [
+    3,
+    5.3
+   ]
+  },
+  "05-3": {
+   "fichier": "phrases/05-3.mp3",
+   "duree": 3.01,
+   "bloc": "05",
+   "extrait": [
+    5.31,
+    8.32
+   ]
+  },
+  "05-4": {
+   "fichier": "phrases/05-4.mp3",
+   "duree": 2.4,
+   "bloc": "05",
+   "extrait": [
+    8.35,
+    10.75
+   ]
+  },
+  "05-5": {
+   "fichier": "phrases/05-5.mp3",
+   "duree": 2.95,
+   "bloc": "05",
+   "extrait": [
+    10.77,
+    13.72
+   ]
+  },
+  "06-1": {
+   "fichier": "phrases/06-1.mp3",
+   "duree": 2.81,
+   "bloc": "06",
+   "extrait": [
+    0.11,
+    2.92
+   ]
+  },
+  "06-2": {
+   "fichier": "phrases/06-2.mp3",
+   "duree": 3.5,
+   "bloc": "06",
+   "extrait": [
+    2.98,
+    6.48
+   ]
+  },
+  "06-3": {
+   "fichier": "phrases/06-3.mp3",
+   "duree": 3.52,
+   "bloc": "06",
+   "extrait": [
+    6.52,
+    10.04
+   ]
+  },
+  "06-4": {
+   "fichier": "phrases/06-4.mp3",
+   "duree": 3.17,
+   "bloc": "06",
+   "extrait": [
+    10.07,
+    13.24
+   ]
+  },
+  "06-5": {
+   "fichier": "phrases/06-5.mp3",
+   "duree": 3.24,
+   "bloc": "06",
+   "extrait": [
+    13.29,
+    16.53
+   ]
+  },
+  "07-1": {
+   "fichier": "phrases/07-1.mp3",
+   "duree": 3.08,
+   "bloc": "07",
+   "extrait": [
+    0.05,
+    3.13
+   ]
+  },
+  "07-2": {
+   "fichier": "phrases/07-2.mp3",
+   "duree": 3.14,
+   "bloc": "07",
+   "extrait": [
+    3.13,
+    6.27
+   ]
+  },
+  "07-3": {
+   "fichier": "phrases/07-3.mp3",
+   "duree": 2.79,
+   "bloc": "07",
+   "extrait": [
+    6.3,
+    9.09
+   ]
+  },
+  "07-4": {
+   "fichier": "phrases/07-4.mp3",
+   "duree": 3.8,
+   "bloc": "07",
+   "extrait": [
+    9.11,
+    12.91
+   ]
+  },
+  "07-5": {
+   "fichier": "phrases/07-5.mp3",
+   "duree": 3.12,
+   "bloc": "07",
+   "extrait": [
+    12.91,
+    16.03
+   ]
+  },
+  "08-1": {
+   "fichier": "phrases/08-1.mp3",
+   "duree": 4.6,
+   "bloc": "08",
+   "extrait": [
+    0,
+    4.6
+   ]
+  },
+  "08-2": {
+   "fichier": "phrases/08-2.mp3",
+   "duree": 3.21,
+   "bloc": "08",
+   "extrait": [
+    4.62,
+    7.83
+   ]
+  },
+  "08-3": {
+   "fichier": "phrases/08-3.mp3",
+   "duree": 3.35,
+   "bloc": "08",
+   "extrait": [
+    7.84,
+    11.19
+   ]
+  },
+  "08-4": {
+   "fichier": "phrases/08-4.mp3",
+   "duree": 3.17,
+   "bloc": "08",
+   "extrait": [
+    11.24,
+    14.41
+   ]
+  },
+  "08-5": {
+   "fichier": "phrases/08-5.mp3",
+   "duree": 2.32,
+   "bloc": "08",
+   "extrait": [
+    14.38,
+    16.7
+   ]
+  },
+  "09-1": {
+   "fichier": "phrases/09-1.mp3",
+   "duree": 3.19,
+   "bloc": "09",
+   "extrait": [
+    0.13,
+    3.32
+   ]
+  },
+  "09-2": {
+   "fichier": "phrases/09-2.mp3",
+   "duree": 2.98,
+   "bloc": "09",
+   "extrait": [
+    3.32,
+    6.3
+   ]
+  },
+  "09-3": {
+   "fichier": "phrases/09-3.mp3",
+   "duree": 3.09,
+   "bloc": "09",
+   "extrait": [
+    6.31,
+    9.4
+   ]
+  },
+  "09-4": {
+   "fichier": "phrases/09-4.mp3",
+   "duree": 2.88,
+   "bloc": "09",
+   "extrait": [
+    9.42,
+    12.3
+   ]
+  },
+  "09-5": {
+   "fichier": "phrases/09-5.mp3",
+   "duree": 3.79,
+   "bloc": "09",
+   "extrait": [
+    12.33,
+    16.12
+   ]
+  },
+  "10-1": {
+   "fichier": "phrases/10-1.mp3",
+   "duree": 3.09,
+   "bloc": "10",
+   "extrait": [
+    0,
+    3.09
+   ]
+  },
+  "10-2": {
+   "fichier": "phrases/10-2.mp3",
+   "duree": 3.97,
+   "bloc": "10",
+   "extrait": [
+    3.11,
+    7.08
+   ]
+  },
+  "10-3": {
+   "fichier": "phrases/10-3.mp3",
+   "duree": 3.28,
+   "bloc": "10",
+   "extrait": [
+    7.09,
+    10.37
+   ]
+  },
+  "10-4": {
+   "fichier": "phrases/10-4.mp3",
+   "duree": 2.9,
+   "bloc": "10",
+   "extrait": [
+    10.37,
+    13.27
+   ]
+  },
+  "10-5": {
+   "fichier": "phrases/10-5.mp3",
+   "duree": 2.32,
+   "bloc": "10",
+   "extrait": [
+    13.27,
+    15.59
+   ]
+  },
+  "11-1": {
+   "fichier": "phrases/11-1.mp3",
+   "duree": 3.52,
+   "bloc": "11",
+   "extrait": [
+    0.09,
+    3.61
+   ]
+  },
+  "11-2": {
+   "fichier": "phrases/11-2.mp3",
+   "duree": 4.69,
+   "bloc": "11",
+   "extrait": [
+    3.62,
+    8.31
+   ]
+  },
+  "11-3": {
+   "fichier": "phrases/11-3.mp3",
+   "duree": 4.14,
+   "bloc": "11",
+   "extrait": [
+    8.31,
+    12.45
+   ]
+  },
+  "11-4": {
+   "fichier": "phrases/11-4.mp3",
+   "duree": 2.94,
+   "bloc": "11",
+   "extrait": [
+    12.51,
+    15.45
+   ]
+  },
+  "11-5": {
+   "fichier": "phrases/11-5.mp3",
+   "duree": 2.68,
+   "bloc": "11",
+   "extrait": [
+    15.45,
+    18.13
+   ]
+  },
+  "11-6": {
+   "fichier": "phrases/11-6.mp3",
+   "duree": 2.85,
+   "bloc": "11",
+   "extrait": [
+    18.11,
+    20.96
+   ]
+  },
+  "12-1": {
+   "fichier": "phrases/12-1.mp3",
+   "duree": 3.74,
+   "bloc": "12",
+   "extrait": [
+    0,
+    3.74
+   ]
+  },
+  "12-2": {
+   "fichier": "phrases/12-2.mp3",
+   "duree": 3.98,
+   "bloc": "12",
+   "extrait": [
+    3.72,
+    7.7
+   ]
+  },
+  "12-3": {
+   "fichier": "phrases/12-3.mp3",
+   "duree": 2.44,
+   "bloc": "12",
+   "extrait": [
+    7.7,
+    10.14
+   ]
+  },
+  "12-4": {
+   "fichier": "phrases/12-4.mp3",
+   "duree": 3.1,
+   "bloc": "12",
+   "extrait": [
+    10.12,
+    13.22
+   ]
+  },
+  "12-5": {
+   "fichier": "phrases/12-5.mp3",
+   "duree": 3.44,
+   "bloc": "12",
+   "extrait": [
+    13.21,
+    16.65
+   ]
+  },
+  "12-6": {
+   "fichier": "phrases/12-6.mp3",
+   "duree": 3.1,
+   "bloc": "12",
+   "extrait": [
+    16.65,
+    19.75
+   ]
+  },
+  "13-1": {
+   "fichier": "phrases/13-1.mp3",
+   "duree": 2.51,
+   "bloc": "13",
+   "extrait": [
+    0.03,
+    2.54
+   ]
+  },
+  "13-2": {
+   "fichier": "phrases/13-2.mp3",
+   "duree": 2.55,
+   "bloc": "13",
+   "extrait": [
+    2.51,
+    5.06
+   ]
+  },
+  "13-3": {
+   "fichier": "phrases/13-3.mp3",
+   "duree": 2.75,
+   "bloc": "13",
+   "extrait": [
+    5.03,
+    7.78
+   ]
+  },
+  "13-4": {
+   "fichier": "phrases/13-4.mp3",
+   "duree": 2.57,
+   "bloc": "13",
+   "extrait": [
+    7.76,
+    10.33
+   ]
+  },
+  "14-1": {
+   "fichier": "phrases/14-1.mp3",
+   "duree": 2.42,
+   "bloc": "14",
+   "extrait": [
+    0,
+    2.42
+   ]
+  },
+  "14-2": {
+   "fichier": "phrases/14-2.mp3",
+   "duree": 3.21,
+   "bloc": "14",
+   "extrait": [
+    2.42,
+    5.63
+   ]
+  },
+  "14-3": {
+   "fichier": "phrases/14-3.mp3",
+   "duree": 2.61,
+   "bloc": "14",
+   "extrait": [
+    5.61,
+    8.22
+   ]
+  },
+  "15-1": {
+   "fichier": "phrases/15-1.mp3",
+   "duree": 3.03,
+   "bloc": "15",
+   "extrait": [
+    0,
+    3.03
+   ]
+  },
+  "15-2": {
+   "fichier": "phrases/15-2.mp3",
+   "duree": 2.78,
+   "bloc": "15",
+   "extrait": [
+    3.05,
+    5.83
+   ]
+  },
+  "15-3": {
+   "fichier": "phrases/15-3.mp3",
+   "duree": 2.28,
+   "bloc": "15",
+   "extrait": [
+    5.83,
+    8.11
+   ]
+  },
+  "16-1": {
+   "fichier": "phrases/16-1.mp3",
+   "duree": 3.91,
+   "bloc": "16",
+   "extrait": [
+    0.09,
+    4
+   ]
+  },
+  "16-2": {
+   "fichier": "phrases/16-2.mp3",
+   "duree": 3.66,
+   "bloc": "16",
+   "extrait": [
+    4.11,
+    7.77
+   ]
+  },
+  "16-3": {
+   "fichier": "phrases/16-3.mp3",
+   "duree": 4.31,
+   "bloc": "16",
+   "extrait": [
+    7.88,
+    12.19
+   ]
+  }
+ },
+ "alertes": [],
+ "corrigees": [
+  {
+   "bloc": "01",
+   "coupures": [
+    "01-1|01-2 (2.49 → 3.00 s)",
+    "01-2|01-3 (6.00 → 6.59 s)",
+    "01-3|01-4 (9.93 → 10.47 s)"
+   ]
+  },
+  {
+   "bloc": "02",
+   "coupures": [
+    "02-1|02-2 (2.95 → 3.48 s)"
+   ]
+  },
+  {
+   "bloc": "03",
+   "coupures": [
+    "03-4|03-5 (12.82 → 13.89 s)"
+   ]
+  },
+  {
+   "bloc": "08",
+   "coupures": [
+    "08-4|08-5 (13.61 → 14.36 s)"
+   ]
+  },
+  {
+   "bloc": "09",
+   "coupures": [
+    "09-1|09-2 (2.51 → 3.29 s)",
+    "09-2|09-3 (5.71 → 6.27 s)",
+    "09-3|09-4 (8.62 → 9.38 s)",
+    "09-4|09-5 (11.71 → 12.28 s)"
+   ]
+  },
+  {
+   "bloc": "11",
+   "coupures": [
+    "11-1|11-2 (5.18 → 3.58 s)"
+   ]
+  },
+  {
+   "bloc": "15",
+   "coupures": [
+    "15-2|15-3 (5.23 → 5.79 s)"
+   ]
+  },
+  {
+   "bloc": "16",
+   "coupures": [
+    "16-2|16-3 (8.59 → 7.79 s)"
+   ]
+  }
+ ],
+ "note": "Alerte du bloc 05 levée : la vérification phrase par phrase (verification.json) entend 05-1 et 05-2 en entier. Bloc 16 coupé à 238,0 s : le fichier reçu contenait une phrase en trop à la fin."
+}

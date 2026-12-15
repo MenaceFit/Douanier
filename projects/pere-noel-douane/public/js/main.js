@@ -57,7 +57,7 @@ class Secours2D {
   ancreVisiteur() { return this.visible ? { x: 400 + 40 * this.k + this.dx * this.k + 9 * this.k, y: 880 + 300 * this.k - 174 * this.k, echelle: this.k } : null; }
   centreVehicule() { return this.visible ? { x: 400 + 40 * this.k + this.dx * this.k, y: 880 + 300 * this.k - 140 * this.k } : null; }
   charbon() { const c = this.centreVehicule(); c && effets.charbon(c.x, c.y); }
-  jouerGeste() {} passerRenne() {} nuit() {} secousse() {} image() {} taille() {} expression() {} parler() {}
+  jouerGeste() {} feteVisiteur() {} glacon() {} passerRenne() {} nuit() {} secousse() {} image() {} taille() {} expression() {} parler() {}
 }
 const lerpN = (a, b, p) => a + (b - a) * p;
 
@@ -181,7 +181,7 @@ async function visiteur(m) {
   const v1 = await delai(pV1, 700); if (!ok()) return;
   const d1 = v1 ? v1.duration * 1000 * VITESSE : estimer(m.raison);
   sons.jouerVoix(v1); scene.expression('soupcon');   // le lutin lit la raison : le Père Noël plisse les yeux
-  UI.sousTitreMots(`« ${m.raison} »`, 40);
+  UI.sousTitreMots(`« ${m.raison} »`, 40); if (!m.grave) crisDansRaison(m.raison, 40, m.pseudo);
   const T1 = Math.max(R(2200), d1 + R(400));
   await attendre(T1 - 60); if (!ok()) return;
 
@@ -212,8 +212,12 @@ async function visiteur(m) {
     UI.compteur('villageois', m.compteurs.villageois, true);
     await attendre(R(1100)); if (!ok()) return;
   } else {
-    scene.jouerGeste('non'); scene.charbon(); sons.buzzer(); apres(420, () => sons.clonk());
-    await attendre(200); if (!ok()) return;
+    // un refus sur trois : le visiteur repart pris dans un glaçon (« BRRR ! AU FRIGO ! ») au lieu du charbon
+    const gel = !m.grave && aleaGel(m.jid) < 0.34;
+    scene.jouerGeste('non'); sons.buzzer();
+    if (gel) { scene.glacon(); sons.gel(); cri('gel'); const p = scene.centreVehicule(); if (p) effets.etincelles(p.x, p.y - 60, 22, '#bfe8ff'); }
+    else { scene.charbon(); apres(420, () => sons.clonk()); }
+    await attendre(gel ? 750 : 200); if (!ok()) return;   // le glaçon reste un instant à l'arrêt, bien visible
     cacherPastille(); scene.demiTour(600, 700);
     UI.compteur('refoules', m.compteurs.refoules, true);
     await attendre(R(1300)); if (!ok()) return;
@@ -310,6 +314,34 @@ function effet(m) {
     if (m.mot === 'danse') scene.jouerGeste('danse');
     else if (m.mot === 'neige') { effets.rafale(3); sons.sifflet(); }
     else if (m.mot === 'renne') scene.passerRenne();
+    else if (m.mot === 'huss' || m.mot === 'allo') { criDe.set(m.name, now()); cri(m.mot); }
+  }
+}
+// HUSS HUSS HUSS ! / ALLÔ DOUDOU ? : le texte claque mot par mot, le Père Noël et le visiteur s'y mettent, sons synthétisés
+let criFin = 0; const criDe = new Map();   // pseudo → heure de son dernier cri (pas deux fois le même cri pour un même commentaire)
+const CRIS = { huss: { mots: ['HUSS', 'HUSS', 'HUSS !'], pas: 280, icone: '📣', ms: 2600, geste: 1 }, allo: { mots: ['ALLÔ', 'DOUDOU ?'], pas: 420, icone: '📞', ms: 2800, rose: 1, geste: 1 },
+  gel: { mots: ['BRRR…', 'AU FRIGO !'], pas: 300, icone: '🧊', ms: 2000, rose: 1 } };
+// tirage stable par visiteur (le même commentaire donne la même variante, aussi dans la vidéo de démo)
+const aleaGel = (jid) => { let h = 2166136261; for (const c of String(jid)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+function cri(nom) {
+  const c = CRIS[nom]; if (!c || now() < criFin - 600) return; criFin = now() + c.ms;
+  const el = $('#cri'); el.className = nom; el.hidden = false; el.getAnimations().forEach((a) => a.cancel());
+  el.querySelector('.icone').textContent = c.icone;
+  el.querySelector('.mots').innerHTML = c.mots.map((w, i) => `<span class="mot${i === c.rose ? ' rose' : ''}">${w}</span>`).join('');
+  if (c.geste) { sons[nom](); scene.jouerGeste(nom); scene.feteVisiteur(nom, c.ms); }
+  [...el.querySelectorAll('.mot')].forEach((s, i) => apres(c.pas * (i + 1), () => { s.classList.add('vu'); if (nom === 'huss') scene.secousse(160, 0.035); }));
+  if (nom === 'allo') apres(1300, () => effets.etincelles(540, 950, 26));
+  annulerApres(cri._fin); cri._fin = apres(c.ms - 300, () => { el.classList.add('sortie'); apres(300, () => { el.hidden = true; el.className = ''; }); });
+}
+// la raison lue à la barrière contient le mot : l'effet part quand le mot s'affiche (comme sur le live de référence)
+const sansAccents = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function crisDansRaison(raison, msParMot, nom) {
+  if (now() - (criDe.get(nom) ?? -1e9) < 20000) return;   // déjà joué à l'arrivée du commentaire
+  const mots = sansAccents(`« ${raison} »`).split(/[ \t\n]+/).filter(Boolean);
+  for (let i = 0; i < mots.length; i++) {
+    const w = mots[i].replace(/[^a-z]/g, ''), suite = (mots[i + 1] || '').replace(/[^a-z]/g, '');
+    if (/^hu+s{2,}$/.test(w)) return apres(i * msParMot + 450, () => cri('huss'));
+    if (/^al+o+$/.test(w) && /^doudou/.test(suite)) return apres((i + 1) * msParMot + 450, () => cri('allo'));
   }
 }
 function nuitMagique(ms) {

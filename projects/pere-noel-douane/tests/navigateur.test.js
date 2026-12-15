@@ -53,7 +53,9 @@ test('la page du live : 3D, cycles ADMIS et REFOULÉ complets, mise en page, auc
     const L = await p.evaluate(() => window.__layout());
     for (const [k, [x, y, w, h]] of Object.entries(MAQUETTE)) {
       const b = L[k]; assert.ok(b && b.visible !== false, `${k} doit être visible`);
-      assert.ok(pres(b.x, x) && pres(b.y, y) && pres(b.w, w) && pres(b.h, h), `${k} : ${JSON.stringify(b)} au lieu de ${[x, y, w, h]}`);
+      // « @léa · 23ᵉ place » (2,6 s) peut être affiché à cet instant : même place, largeur selon le pseudo (238 à 308 px, live.css)
+      const largeurOk = k === 'file-reste' && /\bplace\b/.test(b.classes || '') ? b.w >= w - 8 && b.w <= 308 + 8 : pres(b.w, w);
+      assert.ok(pres(b.x, x) && pres(b.y, y) && largeurOk && pres(b.h, h), `${k} : ${JSON.stringify(b)} au lieu de ${[x, y, w, h]}`);
     }
     for (const [k, [x, base]] of Object.entries(TEXTES)) assert.ok(pres(L[k].x, x) && pres(L[k].base, base), `${k} : x ${L[k].x}, ligne de base ${L[k].base} au lieu de ${x}, ${base}`);
     const pa = L.pastille; assert.ok(pres(pa.x + pa.w / 2, 449) && pres(pa.y + pa.h / 2, 1006) && pres(pa.h, 46), `pastille du visiteur : ${JSON.stringify(pa)}`);

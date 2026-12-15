@@ -39,7 +39,7 @@ Socle repris du projet « Le Père Noël de mauvaise foi » (`projects/pere-noel
 | `lien.js` | lien https Cloudflare pour LIVE Studio (clé `?k=` de `cle_page.txt`) |
 | `public/index.html` + `public/css/live.css` | interface au pixel près (section 4), scène 1080×1920 mise à l'échelle |
 | `public/js/main.js` | chef d'orchestre : connexion, cycle du visiteur, effets, régie au clavier, secours 2D sans WebGL, mode vidéo |
-| `public/js/scene3d.js` | Three.js r187 (servi depuis `node_modules` sous `/vendor/three/`) : village, barrière, Père Noël animé, véhicules, renne, nuit magique |
+| `public/js/scene3d.js` | Three.js r187 (servi depuis `node_modules` sous `/vendor/three/`) : village, barrière, Père Noël animé, véhicules, renne, nuit magique ; ciel peint, fumées, halo (bloom) et étalonnage (voir « Style graphique ») |
 | `public/js/ui.js` | carte passeport, file en pilules, panneau des cadeaux, compteurs, sous-titres, mesures `__layout()` |
 | `public/js/sons.js` | SFX synthétisés (Web Audio), bus voix / SFX −6 dB / musique baissée de 10 dB sous les voix, compresseur + limiteur ; `JournalSons` + rendu hors ligne pour la vidéo |
 | `public/js/effets2d.js`, `tampon.js`, `horloge.js` | neige, confettis, avalanche, feux d'artifice ; tampon dessiné au canevas (creux, double cadre, grunge) ; horloge (temps réel ou virtuel) |
@@ -189,9 +189,50 @@ entre crochets). Rien n'est dépensé par Claude.
   `voix_douane.py`) ; mesuré : F0 médiane 227 → 258 Hz.
 - Dépendances facultatives (`optionalDependencies`) : `playwright-core`, `ffmpeg-static` (clips et découpe).
 
+## Style graphique (15/12/2026, « je veux encore mieux pour le style graphique »)
+- **Chaîne de rendu** (`scene3d.js`) : `EffectComposer` → `RenderPass` → `UnrealBloomPass` (540×960, force 0,5 le
+  jour → 0,7 la nuit, rayon 0,55, seuil 1,0 : seuls les émissifs et les lampes brillent) → `OutputPass` (tone
+  mapping `NeutralToneMapping`, exposition 1,0) → `ShaderPass` d'étalonnage (`ETALONNAGE` : ombres froides, hautes
+  lumières chaudes, saturation 1,1, vignette, tramage ±0,5/255 contre les bandes). Cible HalfFloat 1080×1920 avec
+  MSAA (`samples: 4`) ; l'antialiasing du contexte n'est demandé que sans post-traitement.
+- **Post-traitement actif** si `qualite >= 1` et hors `?capture=vehicule` (`this.post`). `?qualite=basse` : rendu
+  direct, comme avant.
+- **Allègement automatique** : deux mesures < 24 i/s → `scene.alleger()` (composer libéré, ombres 1024) et message
+  « Ordinateur lent : rendu 3D allégé (sans halo ni étalonnage) » au serveur. Pour une capture sur le WebGL logiciel
+  du conteneur, ajouter `&qualite=normale` sinon l'allègement tombe au bout de ≈ 10 s.
+- **Ciel** : quad plein écran dans la scène (shader `CIEL`), mélange `ciel.jpg` / `ciel_aurore.jpg` selon la nuit,
+  l'aurore ondule. Le fond transparent du canevas ne sert plus qu'à `?capture=vehicule`.
+- **Ombres** : `PCFSoftShadowMap` a disparu en r187 → `PCFShadowMap`, `shadow.radius = 3`, carte 2048, boîte ±24
+  autour de (0, 0, −24). Tout le décor reçoit les ombres ; tout le projette sauf sol, route et montagnes.
+- **Lumières** : une `PointLight` par lampadaire (`scene.json` → `lampes`, intensité 0,6 → 16 la nuit) ; lampe du
+  poste devant le visage du Père Noël (1,2 → 3), sous le toit pour éviter la tache. Transition jour/nuit en temps
+  (`1 − exp(−dt/0,55)`), indépendante du nombre d'images.
+- **Fumées** : un seul `Points` (shader `FUMEE`), 18 particules par cheminée (`scene.json` → `cheminees`), brouillard
+  appliqué ; cachées en capture véhicule.
+- **Blender** (`construire_village.py`, option `--decor` = décor + `scene.json` + ciels seulement, ≈ 4 s) :
+  - textures tuilables par bruit spectral (`bruit_periodique`), pavés Voronoi (`paves_voronoi`), cartes de normales
+    tirées des hauteurs (`carte_normales`, exportées en `normalTexture`) ;
+  - route enneigée 1024 px : ornières à l'écartement des roues (`ESSIEU`), chevrons de pneus, bourrelets, pas de
+    bottes, pavés qui affleurent ; champ de neige 512 px ; couleurs en JPEG (fichier temporaire puis
+    `bpy.data.images.load` + `pack`, sinon l'export repasse en PNG) ;
+  - montagnes : deux chaînes à facettes (`chaine()`, enneigées au-dessus d'une altitude bruitée) à la place des
+    cônes ; brouillard `brouillard_distances` [60, 1000] dans `scene.json` ;
+  - ciels peints 1080×1920 : cumulus en grappes de bulles, cirrus, aurore à rayons irréguliers, étoiles.
+  - sapins : graine stable `zlib.crc32(nom)` (l'ancien `hash()` changeait à chaque lancement de Python).
+- **Interface** (`live.css`, `index.html`, mise en page inchangée au pixel) : passeport guilloché à bord pointillé,
+  pilules et CTA brillants (reflet `::before`), panneau des cadeaux en verre bleu nuit, ruban en dégradé avec plis et
+  liseré doré (sapins SVG retirés).
+- **Octets des GLB** : l'export glTF de Blender n'est pas identique d'un lancement à l'autre (même taille, md5
+  différent) ; la géométrie, elle, est reproductible. Ne commiter que les GLB vraiment modifiés.
+- **Test** : `navigateur` accepte pour `file-reste` la largeur de l'annonce de place (classe `place`, jusqu'à 308 px)
+  car le rendu plus lent peut faire tomber la mesure dessus.
+- Après toute retouche du décor : `node scripts/captures_secours.js` (secours 2D) puis vérifier les images.
+
 ## Limites connues
 - Bouche : ouverture au rythme de l'énergie de la voix, pas de vraie synchronisation des syllabes.
 - Voix Piper correcte mais synthétique.
+- Halo et étalonnage coûtent des images par seconde (coût non mesuré sur une vraie carte graphique, seulement sur le
+  WebGL logiciel du conteneur) : sur un PC trop lent, l'allègement automatique les retire.
 - Pas de Windows ici : `.bat` en ASCII + CRLF, calqué sur celui du Père Noël, non lancé.
 - Vraie connexion TikTok non testable ici (pas de live) ; le code suit les événements de la version installée
   (`chat`, `gift` avec `repeatEnd`, `like` avec total, `follow`). Demander un `journal_tiktok.jsonl` d'un live d'essai.

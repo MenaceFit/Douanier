@@ -371,7 +371,7 @@ function image(t) {
   if (!VIDEO && t - t0fps > 5000) {
     etat.fps = Math.round(images * 1000 / (t - t0fps)); images = 0; t0fps = t;
     envoyer({ type: 'perf', fps: etat.fps, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0 });
-    if (etat.fps < 24 && ++perfBas >= 2 && effets.qualite > 0.5 && !Q.has('qualite')) { effets.qualite = 0.5; effets.peuplerNeige(); }
+    if (etat.fps < 24 && ++perfBas >= 2 && effets.qualite > 0.5 && !Q.has('qualite')) { effets.qualite = 0.5; effets.peuplerNeige(); if (scene.alleger && scene.alleger()) envoyer({ type: 'erreur', texte: 'Ordinateur lent : rendu 3D allégé (sans halo ni étalonnage)' }); }
   }
   if (!VIDEO) requestAnimationFrame(image);
 }

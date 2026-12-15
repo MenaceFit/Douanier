@@ -29,12 +29,16 @@
 
   <div id="ruban" data-layout="ruban">
     <svg viewBox="0 0 780 56" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 4 L34 4 L22 28 L34 52 L0 52 L14 28 Z" fill="#a51f22"/>
-      <path d="M780 4 L746 4 L758 28 L746 52 L780 52 L766 28 Z" fill="#a51f22"/>
-      <rect x="26" y="0" width="728" height="56" rx="10" fill="#d62d30"/>
+      <defs>
+        <linearGradient id="ruban-rouge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec4a45"/><stop offset=".55" stop-color="#d62d30"/><stop offset="1" stop-color="#ad1f22"/></linearGradient>
+        <linearGradient id="ruban-queue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b52427"/><stop offset="1" stop-color="#7f1416"/></linearGradient>
+      </defs>
+      <path d="M0 4 L34 4 L22 28 L34 52 L0 52 L14 28 Z" fill="url(#ruban-queue)"/>
+      <path d="M780 4 L746 4 L758 28 L746 52 L780 52 L766 28 Z" fill="url(#ruban-queue)"/>
+      <path d="M26 52 L34 58 L34 52 Z M754 52 L746 58 L746 52 Z" fill="#5e0d0f"/>
+      <rect x="26" y="0" width="728" height="56" rx="10" fill="url(#ruban-rouge)"/>
+      <rect x="30" y="2.5" width="720" height="6" rx="3" fill="#fff" opacity=".18"/>
       <rect x="32" y="5" width="716" height="46" rx="8" fill="none" stroke="#ffd34d" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
-      <path d="M58 12 L66 26 L61 26 L68 38 L48 38 L55 26 L50 26 Z" fill="#2f8f46"/><rect x="56" y="38" width="4" height="5" fill="#6b3d1f"/>
-      <path d="M722 12 L730 26 L725 26 L732 38 L712 38 L719 26 L714 26 Z" fill="#2f8f46"/><rect x="720" y="38" width="4" height="5" fill="#6b3d1f"/>
     </svg>
     <span>🎄 EN DIRECT · LE POSTE-FRONTIÈRE DU PÔLE NORD 🎄</span>
   </div>

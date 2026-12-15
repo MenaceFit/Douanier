@@ -133,6 +133,10 @@ gratuites, sans Internet, sans limite.
   `🖥 Écran connecté : 1080×1920 … image nette ✔` quand c'est bon.
 - `⚠ L'écran du live saccade` : ferme les programmes lourds ; LIVE Studio → encodeur matériel. La page baisse d'elle-
   même les effets (neige, confettis) si elle n'arrive pas à suivre.
+- `[PAGE] Ordinateur lent : rendu 3D allégé (sans halo ni étalonnage)` : le PC n'arrivait pas à suivre ; la page
+  a retiré d'elle-même les halos lumineux et les couleurs de cinéma. Le village reste en 3D, rien à faire. Pour
+  partir directement en version légère, ajoute `&qualite=basse` à la fin du lien dans LIVE Studio
+  (`?qualite=basse` pour l'adresse `localtest.me`).
 - `3D indisponible : décor fixe` : la carte graphique refuse la 3D dans LIVE Studio. Le live continue avec une image
   fixe du même village et des véhicules en 2D (jamais d'écran noir). Mets à jour le pilote de la carte graphique.
 

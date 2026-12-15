@@ -6,8 +6,9 @@
 # et dans public/assets/ui/ : icônes 2D rendues en 3D (meilleur lutin, bonhomme de neige, charbon, 5 icônes de cadeaux).
 # Usage :  python blender/construire_village.py            (tout)
 #          python blender/construire_village.py --apercu   (en plus : rendu Cycles de contrôle avec les repères de mise en page)
+#          python blender/construire_village.py --decor    (seulement decor.glb, scene.json et les ciels)
 # Reproductible : graine fixe, aucune ressource externe. Installation : pip install bpy==5.2.3
-import bpy, bmesh, math, os, sys, json, random
+import bpy, bmesh, math, os, sys, json, random, zlib
 from mathutils import Vector, Matrix, Euler
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -86,7 +87,7 @@ PALETTE = {
     'jaune': '#f3c12f', 'noir': '#26242c', 'bois': '#a8744a', 'bois_fonce': '#76502f', 'pave': '#8f95a3', 'pave_fonce': '#6c7180',
     'peau': '#f1c39b', 'nez': '#e5826f', 'joue': '#f2a59a', 'or': '#e8b23a', 'beige': '#e3d4b4', 'ecran': '#173426',
     'chalet_rouge': '#b4513c', 'chalet_brun': '#8a5a3b', 'chalet_vert': '#4e7a5c', 'chalet_bleu': '#4b6a9b', 'chalet_creme': '#e6d4b0',
-    'montagne': '#9aaecb', 'montagne_fonce': '#7488ad', 'blanc': '#fbfbf8', 'gris': '#5b5f6b', 'carotte': '#f08a2c', 'brun_renne': '#8b5a36',
+    'montagne': '#6d7ca3', 'montagne_fonce': '#56648c', 'neige_montagne': '#f2f5fb', 'neige_sol': '#ffffff', 'blanc': '#fbfbf8', 'gris': '#5b5f6b', 'carotte': '#f08a2c', 'brun_renne': '#8b5a36',
     'brun_clair': '#c9a27a', 'charbon': '#2b2a30', 'bouche': '#5a1c1e', 'bleu_glace': '#8fc7f2', 'violet': '#9b7be0', 'gant': '#f4f4f0',
 }
 EMISSIFS = {'fenetre': ('#ffcd78', 2.2), 'lanterne': ('#ffd98f', 3.0), 'ecran_texte': ('#63ffa2', 2.0), 'phare': ('#fff3c4', 2.5),
@@ -228,7 +229,7 @@ def supprimer(col):
 
 def lisser_auto(col, angle=40):
     for ob in col.objects:
-        if ob.type != 'MESH': continue
+        if ob.type != 'MESH' or ob.name.startswith('chaine'): continue   # montagnes : facettes nettes
         me = ob.data
         for p in me.polygons: p.use_smooth = True
         try: me.set_sharp_from_angle(angle=math.radians(angle))
@@ -240,46 +241,125 @@ def srgb(h):
     h = h.lstrip('#'); return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
-def image_pave(taille=512):
-    """pavés irréguliers (cellules de Voronoï, motif raccordable), joints gris et neige par plaques"""
-    import numpy as np
-    rng = np.random.default_rng(7)
-    n = 52; pts = rng.random((n, 2))
-    pts9 = np.concatenate([pts + np.array([dx, dy]) for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
-    teinte = np.tile(rng.uniform(-0.1, 0.1, n), 9); chaud = np.tile(rng.uniform(-0.05, 0.05, n), 9)
-    yy, xx = (np.mgrid[0:taille, 0:taille] + 0.5) / taille
-    p = np.stack([xx.ravel(), yy.ravel()], 1)
-    d1 = np.full(len(p), 9.0); d2 = np.full(len(p), 9.0); k = np.zeros(len(p), int)
-    for i, q in enumerate(pts9):
-        d = np.hypot(p[:, 0] - q[0], p[:, 1] - q[1])
-        plus_pres = d < d1
-        d2 = np.where(plus_pres, d1, np.minimum(d2, d)); k = np.where(plus_pres, i, k); d1 = np.where(plus_pres, d, d1)
-    joint = np.clip(((d2 - d1) - 0.006) / 0.018, 0, 1)            # 0 dans le joint, 1 au milieu du pavé
-    base = np.array(srgb(PALETTE['pave']))
-    pierre = base[None, :] * (1 + teinte[k])[:, None] + np.array([1, 0.5, -0.4])[None, :] * chaud[k][:, None] * 0.35
-    pierre *= (0.82 + 0.18 * np.sqrt(joint))[:, None]
-    jt = np.array(srgb('#5d6170'))
-    coul = jt * (1 - joint[:, None]) + pierre * joint[:, None]
-    # neige : dans les joints et par plaques (bruit lissé)
-    g = rng.random((9, 9)); g = np.concatenate([g, g[:1]], 0); g = np.concatenate([g, g[:, :1]], 1)
-    from PIL import Image
-    bruit = np.asarray(Image.fromarray((g * 255).astype('uint8')).resize((taille + taille // 8, taille + taille // 8), Image.BICUBIC), float)[:taille, :taille].ravel() / 255
-    neige = np.clip((bruit - 0.55) * 4, 0, 1) * 0.85 + (1 - joint) * 0.45 * (bruit > 0.4)
-    coul = coul * (1 - neige[:, None]) + np.array(srgb('#eef3fb'))[None, :] * neige[:, None]
-    px = coul.reshape(taille, taille, 3)
-    img = bpy.data.images.new('pave', taille, taille, alpha=False)
-    rgba = np.concatenate([np.clip(px, 0, 1), np.ones((taille, taille, 1))], axis=2).astype(np.float32)
-    img.pixels.foreach_set(rgba[::-1].reshape(-1))
-    img.file_format = 'PNG'; img.pack()
-    return img
-
-
-def mat_texture(nom, img):
+def mat_texture(nom, img, normale=None, force=1.0, rugosite=0.9):
     if nom in MATS: return MATS[nom]
     m = bpy.data.materials.new(nom); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes.get('Principled BSDF'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
-    nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.9
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rugosite
+    if normale is not None:   # relief (carte de normales, exportée en normalTexture glTF)
+        tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = normale
+        nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = force
+        nt.links.new(tn.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
     MATS[nom] = m; return m
+
+
+def image_bpy(nom, px, format='PNG', donnees=False):
+    """tableau (h, w, 3) de valeurs 0..1, ligne 0 en haut -> image embarquée (sRGB, ou données brutes pour une carte de normales)"""
+    import numpy as np
+    h, w = px.shape[:2]
+    if format == 'JPEG':   # couleur : passée par un fichier JPEG pour que l'export glTF la garde en JPEG (bien plus léger)
+        import tempfile
+        from PIL import Image
+        f = os.path.join(tempfile.mkdtemp(), nom + '.jpg')
+        Image.fromarray((np.clip(px, 0, 1) * 255 + 0.5).astype('uint8')).save(f, quality=90)
+        img = bpy.data.images.load(f); img.name = nom; img.pack(); return img
+    img = bpy.data.images.new(nom, w, h, alpha=False)
+    if donnees: img.colorspace_settings.name = 'Non-Color'
+    rgba = np.concatenate([np.clip(px, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32)
+    img.pixels.foreach_set(rgba[::-1].reshape(-1))
+    img.file_format = format; img.pack()
+    return img
+
+
+def bruit_periodique(n, rng, pente=3.0, etirement=(1.0, 1.0)):
+    """bruit fractal raccordable sur les deux axes (synthèse spectrale), dans [-1, 1] ; etirement (u, v) > 1 allonge les motifs dans cet axe"""
+    import numpy as np
+    fy = np.fft.fftfreq(n)[:, None] * n * etirement[1]; fx = np.fft.fftfreq(n)[None, :] * n * etirement[0]
+    f = np.sqrt(fx ** 2 + fy ** 2); f[0, 0] = 1.0
+    r = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * f ** (-pente / 2)))
+    r -= r.mean(); return r / (np.abs(r).max() + 1e-9)
+
+
+def paves_voronoi(n, cellules, rng):
+    """pavés irréguliers raccordables : (joint 0..1 : 0 dans le joint, numéro de pavé)"""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    pts = rng.random((cellules, 2)); pts9 = np.concatenate([pts + np.array([dx, dy]) for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    yy, xx = (np.mgrid[0:n, 0:n] + 0.5) / n
+    d, k = cKDTree(pts9).query(np.stack([xx.ravel(), yy.ravel()], 1), k=2)
+    joint = np.clip(((d[:, 1] - d[:, 0]) - 0.003) / 0.01, 0, 1)
+    return joint.reshape(n, n), (k[:, 0] % cellules).reshape(n, n)
+
+
+def carte_normales(h, cote, force=1.0):
+    """relief h (mètres, raccordable, ligne 0 = haut de l'image = v maximal) -> carte de normales tangentes (convention OpenGL)"""
+    import numpy as np
+    n = h.shape[0]; pas = cote / n
+    du = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * pas)
+    dv = -(np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * pas)
+    v = np.stack([-du * force, -dv * force, np.ones_like(h)], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    return v * 0.5 + 0.5
+
+
+LARG_ROUTE = 3.6
+ESSIEU = 0.78          # demi-voie des véhicules (roues à ±0,82 m, patins à ±0,72 m) : les ornières passent là
+
+
+def images_route_neige(n=1024):
+    """route pavée sous la neige tassée : deux ornières (sculptures de pneus), pavés qui affleurent au fond, bords relevés,
+    traces de bottes ; tuile de 3,6 m raccordable dans le sens de la route. Renvoie (couleur, normales)."""
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(21); L = LARG_ROUTE
+    t = (np.arange(n) + 0.5) / n
+    U = np.broadcast_to(t[None, :], (n, n)); Y = np.broadcast_to(t[:, None], (n, n)) * L; X = U * L
+    fbm = bruit_periodique(n, rng, 3.2); trainees = bruit_periodique(n, rng, 2.6, (1.0, 6.0)); usure_b = bruit_periodique(n, rng, 2.4)
+    h = 0.006 * fbm + 0.004 * trainees
+    orniere = np.zeros((n, n)); coeur = np.zeros((n, n))
+    for i, c in enumerate((0.5 - ESSIEU / L, 0.5 + ESSIEU / L)):
+        cc = c * L + 0.02 * np.sin(2 * np.pi * Y / L + i * 1.3) + 0.012 * trainees
+        d = X - cc
+        prof = np.exp(-(d / 0.12) ** 2); orniere = np.maximum(orniere, prof); coeur = np.maximum(coeur, np.exp(-(d / 0.075) ** 2))
+        h += -0.035 * prof + 0.012 * np.exp(-((np.abs(d) - 0.21) / 0.06) ** 2)
+        ph = Y / (L / 64) + np.abs(d) / 0.07                               # chevrons des pneus (64 par tuile : raccordable)
+        h += -0.004 * (np.sin(2 * np.pi * ph) > 0.35) * np.exp(-(d / 0.085) ** 2)
+    h += 0.05 * np.clip(1 - U / 0.14, 0, 1) ** 2 + 0.05 * np.clip(1 - (1 - U) / 0.14, 0, 1) ** 2   # neige poussée sur les côtés
+    pas_botte = L / 10
+    for k in range(10):                                                     # un promeneur est passé à droite
+        cy = (k + 0.5) * pas_botte; cx = 0.86 * L + (0.06 if k % 2 else -0.06)
+        dy = (Y - cy + L / 2) % L - L / 2
+        e = ((X - cx) / 0.052) ** 2 + (dy / 0.125) ** 2
+        h += -0.016 * np.sqrt(np.clip(1 - e, 0, 1))
+    joint, cel = paves_voronoi(n, 230, rng)
+    usure = np.clip((coeur * (0.62 + 0.38 * usure_b) - 0.5) * 5, 0, 1)    # là où les roues ont chassé la neige
+    h += usure * (0.005 * joint - 0.004)
+    cav = np.clip((gaussian_filter(h, 5, mode='wrap') - h) / 0.008, 0, 1)
+    neige = np.array(srgb('#eef3fb')); tassee = np.array(srgb('#c4cede')); creux = np.array(srgb('#bccbe4'))
+    col = neige[None, None] * (1 + 0.02 * fbm)[..., None]
+    col = col * (1 - 0.55 * orniere[..., None]) + tassee * 0.55 * orniere[..., None]
+    col = col * (1 - 0.45 * cav[..., None]) + creux * 0.45 * cav[..., None]
+    teinte = rng.uniform(-0.12, 0.12, 230); chaud = rng.uniform(-0.05, 0.05, 230)
+    pierre = np.array(srgb(PALETTE['pave']))[None, None] * (1 + teinte[cel])[..., None] + np.array([1, 0.5, -0.4]) * chaud[cel][..., None] * 0.4
+    pierre = pierre * (0.8 + 0.2 * np.sqrt(joint))[..., None]
+    pav = np.array(srgb('#dfe7f3')) * (1 - joint[..., None]) + pierre * joint[..., None]   # neige restée dans les joints
+    col = col * (1 - 0.9 * usure[..., None]) + pav * 0.9 * usure[..., None]
+    return (image_bpy('route_neige', col, 'JPEG'), image_bpy('route_neige_relief', carte_normales(h, L), 'PNG', donnees=True))
+
+
+COTE_SOL = 6.0
+
+
+def images_sol_neige(n=512):
+    """neige poudreuse des champs : ondulations du vent, tuile de 6 m raccordable. Renvoie (couleur, normales)."""
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(31)
+    a = bruit_periodique(n, rng, 3.0); b = bruit_periodique(n, rng, 2.2, (4.0, 1.0))
+    h = 0.02 * a + 0.006 * b
+    cav = np.clip((gaussian_filter(h, 6, mode='wrap') - h) / 0.006, 0, 1)
+    col = np.array(srgb('#f1f5fc'))[None, None] * (1 + 0.015 * a)[..., None]
+    col = col * (1 - 0.35 * cav[..., None]) + np.array(srgb('#c9d7ee')) * 0.35 * cav[..., None]
+    return (image_bpy('sol_neige', col, 'JPEG'), image_bpy('sol_neige_relief', carte_normales(h, COTE_SOL), 'PNG', donnees=True))
 
 
 # ---------------------------------------------------------------- personnages : figurines de bois peint
@@ -512,7 +592,7 @@ def sapin(parent, loc, h, nom='sapin', boules=10, neige=True):
         objet(f'{nom}_etage_{i}', bm_cylindre(r * h, hh * h, 8, r2=0.02 * h, dz=(z + hh / 2) * h), 'vert_sapin', s)
         if neige: objet(f'{nom}_neige_{i}', bm_cylindre(r * h * 0.55, hh * h * 0.35, 8, r2=0.01 * h, dz=(z + hh * 0.82) * h), 'neige', s)
     sphere(f'{nom}_etoile', 0.045 * h, (0, 0, 0.96 * h), 'boule_or', s, seg=8, anneaux=6)
-    rng = random.Random(hash(nom) & 0xffff)
+    rng = random.Random(zlib.crc32(nom.encode()) & 0xffff)   # même décoration à chaque construction
     for i in range(boules):
         a = rng.uniform(0, 2 * math.pi); zz = rng.uniform(0.2, 0.75); rr = (0.38 - zz * 0.36) * h
         sphere(f'{nom}_boule_{i}', 0.035 * h, (math.cos(a) * rr, math.sin(a) * rr, zz * h), ('boule_rouge', 'boule_or', 'boule_bleue')[i % 3], s, seg=8, anneaux=5)
@@ -552,18 +632,68 @@ def chalet(nom, loc, l, p, h, mur, rot=0.0):
         boite(f'{nom}_fenetre_{i}', (l * 0.2, 0.06, h * 0.3), (fx, -p / 2 - 0.02, h * 0.5), 'fenetre', 0.02, ch)
     boite(f'{nom}_porte', (l * 0.16, 0.06, h * 0.5), (0, -p / 2 - 0.02, h * 0.25), 'bois_fonce', 0.02, ch)
     boite(f'{nom}_cheminee', (0.5, 0.5, 1.2), (l * 0.22, 0.3, h + l * 0.3), 'chalet_rouge', 0.05, ch)
+    CHEMINEES.append(Vector(loc) + Euler((0, 0, rot)).to_matrix() @ Vector((l * 0.22, 0.3, h + l * 0.3 + 0.65)))   # la fumée part de là (Three.js)
     return ch
 
 
+LAMPES, CHEMINEES = [], []      # repères exportés dans scene.json : lumières de nuit et fumées
+
+
+def chaine(nom, x0, x1, y0, y1, nx, ny, hmax, graine):
+    """chaîne de montagnes à facettes : pics coniques irréguliers, neige en haut et au pied, roche bleutée sur les pentes raides"""
+    rng = random.Random(graine)
+    pics = [(rng.uniform(x0, x1), rng.uniform(y0 + (y1 - y0) * 0.35, y0 + (y1 - y0) * 0.75), rng.uniform(0.4, 1.0) * hmax, rng.uniform(1.7, 2.6))
+            for _ in range(int((x1 - x0) / 38))]
+    def hauteur(x, y):
+        z = 0.0
+        for px, py, ph, ev in pics:
+            d = math.hypot(x - px, (y - py) * 1.4)
+            z = max(z, ph * max(0.0, 1 - d / (ph * ev)) ** 1.3)
+        return z
+    pts = []
+    for j in range(ny + 1):
+        ligne = []
+        for i in range(nx + 1):
+            x = x0 + (x1 - x0) * i / nx + (rng.uniform(-0.35, 0.35) * (x1 - x0) / nx if 0 < i < nx else 0)
+            y = y0 + (y1 - y0) * j / ny + (rng.uniform(-0.3, 0.3) * (y1 - y0) / ny if 0 < j < ny else 0)
+            z = -2.0 if j in (0, ny) else hauteur(x, y) * rng.uniform(0.94, 1.06)
+            ligne.append(Vector((x, y, z)))
+        pts.append(ligne)
+    tris = {'neige_montagne': [], 'montagne': []}
+    for j in range(ny):
+        for i in range(nx):
+            a, b, c, d = pts[j][i], pts[j][i + 1], pts[j + 1][i + 1], pts[j + 1][i]
+            for t in (((a, b, c), (a, c, d)) if (i + j) % 2 else ((a, b, d), (b, c, d))):
+                n = (t[1] - t[0]).cross(t[2] - t[0]).normalized(); zc = sum(v.z for v in t) / 3
+                ligne_neige = hmax * (0.38 + 0.18 * math.sin(t[0].x * 0.05 + graine) + 0.08 * math.sin(t[0].x * 0.21))
+                neige = zc > ligne_neige or zc < hmax * 0.1 or (abs(n.z) > 0.86 and zc > hmax * 0.22)
+                tris['neige_montagne' if neige else 'montagne'].append(t)
+    for m, liste in tris.items():
+        bm = bmesh.new(); vus = {}
+        def sommet(v):
+            k = (round(v.x, 3), round(v.y, 3), round(v.z, 3))
+            if k not in vus: vus[k] = bm.verts.new(v)
+            return vus[k]
+        for t in liste:
+            try: bm.faces.new([sommet(v) for v in t])
+            except ValueError: pass
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for f in bm.faces:
+            if f.normal.z < 0: f.normal_flip()
+        objet(f'{nom}_{m}', bm, m, lisse=False)
+
+
 def decor():
-    c = collection('decor')
-    # sol enneigé
-    sol = bmesh.new(); bmesh.ops.create_grid(sol, x_segments=1, y_segments=1, size=1)
+    c = collection('decor'); LAMPES.clear(); CHEMINEES.clear()
+    # sol enneigé : neige poudreuse ondulée (tuile de 6 m)
+    sol = bmesh.new(); uvs = sol.loops.layers.uv.new('UVMap'); bmesh.ops.create_grid(sol, x_segments=1, y_segments=1, size=1)
     transformer(sol, (0, 200, 0), echelle=(400, 400, 1))
-    objet('sol_neige', sol, 'neige_bleue')
-    # route pavée (texture), de la caméra jusqu'au fond, vers le point de fuite
-    img = image_pave(); m = mat_texture('pave_neige', img)
-    rt = bmesh.new(); uv = rt.loops.layers.uv.new('UVMap'); larg = 3.6
+    for f in sol.faces:
+        for lp in f.loops: lp[uvs].uv = (lp.vert.co.x / COTE_SOL, lp.vert.co.y / COTE_SOL)
+    objet('sol_neige', sol, mat_texture('neige_champ', *images_sol_neige(), force=1.0, rugosite=0.85))
+    # route pavée sous la neige tassée (ornières, pavés qui affleurent), de la caméra jusqu'au fond, vers le point de fuite
+    m = mat_texture('route_neige', *images_route_neige(), force=1.0, rugosite=0.8)
+    rt = bmesh.new(); uv = rt.loops.layers.uv.new('UVMap'); larg = LARG_ROUTE
     pas = [4 + i * 2 for i in range(0, 50)] + [104 + i * 8 for i in range(0, 25)]
     rangs = []
     for y in pas:
@@ -597,7 +727,7 @@ def decor():
         xl = route_x(y) - larg / 2 - 1.1
         cylindre(f'lampe_mat_{i}', 0.07, 2.8, (xl, y, 1.4), 'vert_fonce', 8)
         boite(f'lampe_tete_{i}', (0.34, 0.34, 0.42), (xl, y, 3.0), 'vert_fonce', 0.05)
-        boite(f'lampe_verre_{i}', (0.26, 0.36, 0.3), (xl, y, 3.0), 'lanterne', 0.03)
+        boite(f'lampe_verre_{i}', (0.26, 0.36, 0.3), (xl, y, 3.0), 'lanterne', 0.03); LAMPES.append(Vector((xl, y, 3.0)))
         boite(f'lampe_neige_{i}', (0.42, 0.42, 0.08), (xl, y, 3.25), 'neige', 0.035)
     # sapins décorés
     for i, (x, y, h) in enumerate(((-5.5, 18, 3.6), (-4.2, 27, 4.2), (-7.5, 33, 5.0), (-3.6, 40, 3.8), (-9, 48, 5.5), (-5, 56, 4.5),
@@ -611,12 +741,9 @@ def decor():
     murs = ['chalet_rouge', 'chalet_brun', 'chalet_vert', 'chalet_bleu', 'chalet_creme']
     for i, (x, y, l) in enumerate(((-26, 92, 7), (-14, 100, 8), (-4, 112, 6.5), (12, 104, 7.5), (24, 94, 8.5), (36, 110, 7), (-38, 106, 9), (2, 92, 5.5))):
         chalet(f'chalet_{i}', (x, y, 0), l, l * 0.8, l * 0.62, murs[i % 5], rng.uniform(-0.25, 0.25))
-    # montagnes au loin
-    for i, (x, y, r, h) in enumerate(((-170, 360, 120, 42), (-70, 410, 140, 52), (40, 380, 130, 44), (150, 400, 140, 50), (250, 350, 110, 36),
-                                       (-20, 330, 90, 30), (95, 320, 80, 26), (-120, 310, 85, 28))):
-        rz = rng.uniform(0, 1)
-        objet(f'montagne_{i}', bm_cylindre(r, h, 7, r2=r * 0.06, dz=h / 2), 'montagne', None, (x, y, -1), (0, 0, rz))
-        objet(f'montagne_neige_{i}', bm_cylindre(r * 0.4, h * 0.4, 7, r2=r * 0.05, dz=h * 0.8), 'neige', None, (x, y, -0.95), (0, 0, rz))
+    # montagnes au loin : deux chaînes à facettes (la brume de Three.js les bleuit, la plus lointaine davantage)
+    chaine('chaine_proche', -460, 460, 250, 330, 64, 7, 40, 5)
+    chaine('chaine_loin', -640, 640, 360, 470, 84, 9, 66, 8)
     lisser_auto(c, 35)
     fusionner(c, 'decor', garder=('route', 'sol_neige'))
     return c
@@ -694,47 +821,82 @@ def ecrire_scene():
                            'pivot_barriere': [round(c) for c in projeter(PIVOT)], 'bout_barriere': [round(c) for c in projeter(BOUT_BARRIERE)],
                            'tete_pere_noel': [round(c) for c in projeter(TETE_PN)], 'bas_guerite': [round(c) for c in projeter(COIN_GUERITE)],
                            'enseigne': [round(c) for c in projeter(Vector((COIN_GUERITE.x + 1.5, FACADE_Y, ENSEIGNE_Z)))]},
-        'lumiere': {'soleil': gltf(Vector((7, -5, 6))), 'couleur_soleil': '#ffcf94', 'ciel': '#c4d8ff', 'sol': '#a9b3d4', 'brouillard': '#f4d9c6'},
+        'lumiere': {'soleil': gltf(Vector((8, -4, 4.5))), 'couleur_soleil': '#ffd7a6', 'ciel': '#b9cdf5', 'sol': '#c7cde0', 'brouillard': '#cfd9ef', 'brouillard_distances': [60, 1000]},
+        'lampes': [gltf(v) for v in LAMPES], 'cheminees': [gltf(v) for v in CHEMINEES],
     }
     with open(os.path.join(SORTIE_3D, 'scene.json'), 'w', encoding='utf-8') as f: json.dump(rep, f, ensure_ascii=False, indent=1)
     print('  scene.json :', rep['reperes_pixels'])
 
 
-# ---------------------------------------------------------------- ciel (dégradé doux et nuages) + variante aurore (nuit magique)
+# ---------------------------------------------------------------- ciels peints (1080 × 1920) : fin d'après-midi d'hiver, et nuit d'aurore
 def ciels():
+    """Le haut de l'écran est couvert par le titre et le passeport : le ciel travaille surtout entre y = 330 et l'horizon (y = 880),
+    au-dessus des montagnes (sommets vers y = 560). Jour : bleu profond -> bleu clair -> lueur pêche ; cumulus doux éclairés
+    par-dessous (soleil bas, doré) et ombrés de lavande ; voile de cirrus. Nuit : bleu nuit, rubans d'aurore, étoiles de tailles variées."""
     import numpy as np
     from PIL import Image, ImageFilter
-    w, h = 540, 960
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    w, h = 1080, 1920
     rng = np.random.default_rng(12)
-    def bruit(echelle, oct=4):
-        acc = np.zeros((h, w))
-        for o in range(oct):
-            s = echelle * 2 ** o; g = rng.random((int(h / s) + 3, int(w / s) + 3))
-            im = Image.fromarray((g * 255).astype('uint8')).resize((w + int(2 * s), h + int(2 * s)), Image.BICUBIC)
-            acc += np.asarray(im, dtype=float)[:h, :w] / 255 / 2 ** o
-        return acc / acc.max()
-    y = np.linspace(0, 1, h)[:, None]
-    # fin d'après-midi d'hiver : bleu franc en haut, pêche doré vers l'horizon (y 880 / 1920), plus de couleur que le blanc d'avant
-    arrets = [(0.0, (0x2f, 0x6c, 0xd0)), (0.22, (0x5a, 0x95, 0xe6)), (0.36, (0xa8, 0xc8, 0xf0)), (0.43, (0xff, 0xd9, 0xb0)), (0.5, (0xff, 0xc2, 0x8e)), (1.0, (0xf6, 0xb4, 0x8c))]
-    ys = [a for a, _ in arrets]; fond = np.stack([np.interp(y[:, 0], ys, [c[k] for _, c in arrets]) for k in range(3)], -1)[:, None, :]
-    fond = np.broadcast_to(fond, (h, w, 3)).copy()
-    n = bruit(70)
-    nuages = np.clip((n - 0.55) * 3.2, 0, 1) * np.clip(1 - np.abs(y - 0.27) * 2.6, 0, 1)
-    teinte = np.array([255, 236, 226]) * (1 - y[..., None]) + np.array([255, 214, 190]) * y[..., None]   # nuages éclairés par le soleil bas
-    img = fond * (1 - nuages[..., None] * 0.7) + teinte * nuages[..., None] * 0.7
-    Image.fromarray(img.astype('uint8')).filter(ImageFilter.GaussianBlur(2)).resize((1080, 1920), Image.BICUBIC).save(os.path.join(SORTIE_3D, 'ciel.jpg'), quality=88)
-    # aurore : nuit bleu profond, rubans verts et violets, étoiles
-    haut, bas = np.array([0x0b, 0x12, 0x3a]), np.array([0x3a, 0x3f, 0x82])
-    nuit = haut * (1 - y[..., None]) + bas * y[..., None]; nuit = np.broadcast_to(nuit, (h, w, 3)).copy()
-    xx = np.linspace(0, 1, w)[None, :]
-    for k, (coul, y0, amp, ph) in enumerate(((np.array([90, 255, 170]), 0.28, 0.07, 0.0), (np.array([170, 120, 255]), 0.2, 0.05, 1.7), (np.array([110, 230, 255]), 0.36, 0.06, 3.1))):
-        centre = y0 + amp * np.sin(xx * 6.0 + ph) + 0.03 * np.sin(xx * 17 + ph * 2)
-        bande = np.exp(-((y - centre) / 0.035) ** 2) * (0.55 + 0.45 * bruit(40, 2))
-        rideau = np.clip((centre - y) / 0.25 + 1, 0, 1) * np.exp(-np.clip(centre - y, 0, None) / 0.12) * 0.35
-        nuit += (bande[..., None] * 0.9 + rideau[..., None] * (bande.max())) * coul * 0.55
-    etoiles = (rng.random((h, w)) > 0.9975) * rng.uniform(0.5, 1, (h, w)) * np.clip(1 - y * 1.6, 0, 1)
-    nuit += etoiles[..., None] * 255
-    Image.fromarray(np.clip(nuit, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2)).resize((1080, 1920), Image.BICUBIC).save(os.path.join(SORTIE_3D, 'ciel_aurore.jpg'), quality=88)
+    Y = np.linspace(0, 1, h)[:, None]; X = np.linspace(0, 1, w)[None, :]
+    def degrade(arrets):
+        ys = [a for a, _ in arrets]
+        return np.stack([np.interp(Y[:, 0], ys, [int(c[1:][k * 2:k * 2 + 2], 16) for _, c in arrets]) for k in range(3)], -1)[:, None, :] * np.ones((1, w, 1))
+    def fbm(n_oct, echelle, graine):   # bruit fractal (somme d'octaves de bruit lissé), w × h
+        r = np.random.default_rng(graine); acc = np.zeros((h, w)); amp = 1.0; tot = 0
+        for o in range(n_oct):
+            s = max(1.0, echelle / 2 ** o)
+            g = gaussian_filter(r.standard_normal((h, w)), s, mode='wrap'); g /= g.std() + 1e-9
+            acc += g * amp; tot += amp; amp *= 0.55
+        return acc / tot
+    # ---- jour
+    fond = degrade([(0.0, '#1d4aae'), (0.14, '#3168c9'), (0.24, '#6a9de0'), (0.31, '#a9c6ec'), (0.355, '#e6d7dc'), (0.40, '#ffd3b0'), (0.46, '#ffc497'), (1.0, '#ffbe92')])
+    lueur = np.exp(-(((X - 0.42) / 0.55) ** 2 + ((Y - 0.43) / 0.12) ** 2))[..., None] * np.array([255, 214, 170])   # lueur du soleil bas derrière les sommets
+    fond = fond * (1 - 0.35 * lueur / 255) + lueur * 0.35
+    # cumulus peints : chaque nuage est une grappe de bulles à base plate, rongée par le bruit ; éclairé de face (blanc),
+    # ventre lavande, liseré doré du côté de l'horizon ; placés là où le titre et le passeport ne les cachent pas
+    erosion = fbm(5, 26, 5)
+    dens = np.zeros((h, w)); dens_v = np.zeros((h, w))
+    for i, (cx, cy, lg, ht) in enumerate(((140, 560, 420, 120), (930, 520, 460, 140), (560, 600, 300, 60), (330, 640, 260, 45),
+                                           (800, 630, 240, 40), (90, 90, 300, 70), (980, 120, 260, 60), (520, 470, 220, 50))):
+        r = np.random.default_rng(40 + i); m = np.zeros((h, w))
+        x0, x1 = max(0, int(cx - lg)), min(w, int(cx + lg)); y0, y1 = max(0, int(cy - 2 * ht)), min(h, int(cy + ht))
+        sx, sy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        for k in range(11):
+            bx = cx + r.uniform(-0.45, 0.45) * lg; cote = 1 - min(1, abs(bx - cx) / (lg * 0.55))
+            rx = r.uniform(0.14, 0.26) * lg * (0.6 + 0.6 * cote); ry = min(rx * r.uniform(0.7, 0.95), ht * (0.5 + 0.7 * cote))
+            by = cy - ry * r.uniform(0.2, 0.7)
+            m[y0:y1, x0:x1] = np.maximum(m[y0:y1, x0:x1], np.sqrt(np.clip(1 - ((sx - bx) / rx) ** 2 - ((sy - by) / ry) ** 2, 0, 1)))
+        m *= np.clip((cy + 0.1 * ht - Y * h) / (0.12 * ht), 0, 1)          # base plate
+        d = np.clip((m + 0.22 * erosion - 0.18) * 2.6, 0, 1)
+        ventre = np.clip((Y * h - (cy - 0.6 * ht)) / (0.7 * ht), 0, 1)     # 0 en haut du nuage, 1 à sa base
+        dens = np.maximum(dens, d); dens_v = np.maximum(dens_v, d * ventre)
+    dens = gaussian_filter(dens, 1.6); dens_v = gaussian_filter(dens_v, 3)
+    liseré = np.clip(dens - gaussian_filter(dens, 7), 0, 1) * 2.2
+    blanc = np.array([252, 249, 250]); lavande = np.array([184, 192, 226]); dore = np.array([255, 214, 176])
+    nuage = blanc * (1 - 0.6 * dens_v[..., None]) + lavande * 0.6 * dens_v[..., None]
+    nuage = nuage * (1 - 0.5 * liseré[..., None]) + dore * 0.5 * liseré[..., None]
+    img = fond * (1 - 0.95 * dens[..., None]) + nuage * 0.95 * dens[..., None]
+    cirrus = np.clip(fbm(4, 60, 9) * 0.6 + 0.2, 0, 1) * np.clip(1 - np.abs(Y - 0.17) / 0.1, 0, 1)   # voile léger, étiré
+    cirrus = gaussian_filter(np.clip(cirrus, 0, 1), (2, 22))
+    img = img * (1 - 0.18 * cirrus[..., None]) + np.array([255, 240, 236]) * 0.18 * cirrus[..., None]
+    Image.fromarray(np.clip(img, 0, 255).astype('uint8')).save(os.path.join(SORTIE_3D, 'ciel.jpg'), quality=90)
+    # ---- nuit d'aurore
+    nuit = degrade([(0.0, '#070c2b'), (0.25, '#0e1a4a'), (0.38, '#22306a'), (0.45, '#3b3f80'), (1.0, '#3b3f80')])
+    for k, (coul, y0, amp, ph) in enumerate(((np.array([90, 255, 170]), 0.27, 0.06, 0.0), (np.array([170, 120, 255]), 0.19, 0.045, 1.7), (np.array([110, 230, 255]), 0.34, 0.05, 3.1))):
+        centre = y0 + amp * np.sin(X * 6.0 + ph) + 0.025 * np.sin(X * 17 + ph * 2)
+        bande = np.exp(-((Y - centre) / 0.03) ** 2) * (0.55 + 0.45 * np.clip(fbm(2, 30, 20 + k) * 0.5 + 0.5, 0, 1))
+        rideau = np.clip((centre - Y) / 0.22 + 1, 0, 1) * np.exp(-np.clip(centre - Y, 0, None) / 0.08) * 0.3
+        stries = 0.9 + 0.1 * np.sin(X * 60 + 4 * np.sin(X * 7 + ph)) * (0.5 + 0.5 * np.clip(fbm(2, 12, 30 + k), -1, 1))   # rayons du rideau, irréguliers
+        nuit += (bande[..., None] * 0.9 + rideau[..., None] * bande.max() * stries[..., None]) * coul * 0.55
+    nuit += np.exp(-((Y - 0.45) / 0.08) ** 2)[..., None] * np.array([70, 60, 120]) * 0.6   # halo du village à l'horizon
+    tirage = rng.random((h, w)); eclat = rng.uniform(0.35, 1, (h, w)) * np.clip(1 - Y * 2.1, 0, 1)
+    etoiles = (tirage > 0.9988) * eclat
+    etoiles = gaussian_filter(etoiles, 0.7) * 3.2
+    grosses = (tirage > 0.99985) * np.clip(1 - Y * 2.1, 0, 1)                 # quelques étoiles brillantes, avec un halo
+    etoiles += gaussian_filter(grosses, 1.4) * 20 + gaussian_filter(grosses, 5) * 40
+    nuit += np.clip(etoiles, 0, 1.4)[..., None] * np.array([255, 250, 240])
+    Image.fromarray(np.clip(nuit, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.6)).save(os.path.join(SORTIE_3D, 'ciel_aurore.jpg'), quality=90)
     print('  ciel.jpg, ciel_aurore.jpg')
 
 
@@ -851,6 +1013,8 @@ def apercu():
 def main():
     print('Village du Pôle Nord : construction…')
     vider(); MATS.clear()
+    if '--decor' in sys.argv:   # itération rapide : seulement le décor, scene.json et les ciels
+        decor(); exporter(bpy.data.collections['decor'], 'decor'); ecrire_scene(); ciels(); print('Terminé (décor seul).'); return
     pere_noel(); exporter(bpy.data.collections['pere_noel'], 'pere_noel')
     guerite(); exporter(bpy.data.collections['guerite'], 'guerite')
     barriere(); exporter(bpy.data.collections['barriere'], 'barriere')

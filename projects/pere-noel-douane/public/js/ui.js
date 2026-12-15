@@ -178,7 +178,7 @@ export function mesurer(etat) {
     let x = 0, y = 0, w = el.offsetWidth, h = el.offsetHeight;
     for (let e = el; e && e !== ui; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
     if (/translate\(-50%|matrix\(1, 0, 0, 1, -/.test(el.style.transform + cs.transform) && (el.classList.contains('pil') || el.id === 'pastille')) { x -= w / 2; y -= h / 2; }
-    const o = { visible: cs.opacity !== '0' && !el.closest('.cachee'), x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+    const o = { visible: cs.opacity !== '0' && !el.closest('.cachee'), x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), classes: el.className };
     if (el.childElementCount === 0 && el.textContent.trim()) {   // ligne de base du texte
       const b = document.createElement('span'); b.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(b);
       o.base = Math.round((b.getBoundingClientRect().bottom - R.top) / s); b.remove();

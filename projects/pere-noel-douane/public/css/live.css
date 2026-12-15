@@ -42,12 +42,16 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- passeport */
-#carte { left: 137px; top: 317px; width: 812px; height: 321px; border-radius: 22px; background: #fff; z-index: 10;
-  box-shadow: 0 8px 24px rgba(0,0,0,.35); will-change: transform, opacity; }
+#carte { left: 137px; top: 317px; width: 812px; height: 321px; border-radius: 22px; z-index: 10; will-change: transform, opacity;
+  background: repeating-linear-gradient(135deg, rgba(91,59,224,.035) 0 2px, transparent 2px 9px), repeating-linear-gradient(45deg, rgba(91,59,224,.03) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #ffffff 0%, #fbfaff 60%, #f3f0ff 100%);
+  box-shadow: 0 2px 0 rgba(42,33,80,.5), 0 10px 26px rgba(10,8,40,.38), 0 26px 50px rgba(10,8,40,.18); }
+#carte::before { content: ''; position: absolute; left: 9px; right: 9px; top: 71px; bottom: 9px; border: 2px dashed rgba(91,59,224,.16); border-radius: 0 0 14px 14px; pointer-events: none; }
 #carte::after { content: ''; position: absolute; inset: 0; border: 3px solid #2a2150; border-radius: 22px; pointer-events: none; }
 #carte > * { position: absolute; }
 #carte.cachee { opacity: 0; }
-#carte-tete { left: 0; top: 0; width: 812px; height: 62px; border-radius: 22px 22px 0 0; background: linear-gradient(90deg, #4d2dc6, #5b3be0); }
+#carte-tete { left: 0; top: 0; width: 812px; height: 62px; border-radius: 22px 22px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%), linear-gradient(90deg, #4d2dc6, #5b3be0);
+  box-shadow: inset 0 -3px 0 rgba(30,14,110,.35); }
 #carte-tete .titre { position: absolute; left: 30px; top: 11px; font: 40px/1 var(--lilita); color: #f5c518; letter-spacing: .5px; text-shadow: 0 2px 0 #2e1a86; }
 #carte-tete .numero { position: absolute; right: 31px; top: 18px; font: 900 26px/1 var(--nunito); color: #fff; white-space: nowrap; display: flex; align-items: center; }
 .rouleau { display: inline-flex; }
@@ -72,11 +76,12 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #poste.attente { color: #c9cbe0; letter-spacing: 4px; }
 #poste.revele { animation: revele .32s cubic-bezier(.34,1.56,.64,1); }
 @keyframes revele { from { transform: translateY(10px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
-#carte.fantome #carte-tete { background: linear-gradient(90deg, #6e5bc9, #7a66db); }
+#carte.fantome #carte-tete { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%), linear-gradient(90deg, #6e5bc9, #7a66db); }
 #carte.fantome #pseudo { color: #4d2dc6; }
 
 /* ---------- panneau des cadeaux */
-#panneau { left: 659px; top: 386px; width: 287px; height: 385px; border-radius: 16px; z-index: 11; background: linear-gradient(180deg, rgba(34,38,86,.72), rgba(24,28,66,.72)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.28);
+#panneau { left: 659px; top: 386px; width: 287px; height: 385px; border-radius: 16px; z-index: 11; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 22%), linear-gradient(180deg, rgba(36,36,104,.8), rgba(20,22,64,.84));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), inset 0 2px 0 rgba(255,255,255,.35), 0 10px 24px rgba(8,8,40,.4);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow: visible; }
 #panneau .ligne { position: absolute; left: 0; width: 287px; height: 77px; }
 #panneau .ligne .icone { position: absolute; left: 12px; top: 4px; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
@@ -93,19 +98,21 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 #tampon canvas { position: absolute; left: -100px; top: -100px; width: 620px; height: 330px; }
 
 /* ---------- likes, file, lutin en chef */
-#likes { left: 176px; top: 664px; width: 448px; height: 36px; border-radius: 18px; z-index: 9; overflow: hidden; background: rgba(110,16,58,.62);
-  box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 4px 10px rgba(0,0,0,.3); }
-#likes .remplissage { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #ff5fa2, #ff3d7f); transition: width .4s ease; }
+#likes { left: 176px; top: 664px; width: 448px; height: 36px; border-radius: 18px; z-index: 9; overflow: hidden; background: linear-gradient(180deg, rgba(70,8,36,.78), rgba(120,20,64,.66));
+  box-shadow: 0 0 0 2px rgba(255,255,255,.9), inset 0 3px 6px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.3); }
+#likes .remplissage { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 50%), linear-gradient(90deg, #ff5fa2, #ff3d7f); transition: width .4s ease;
+  box-shadow: inset -2px 0 0 rgba(255,255,255,.5); }
 #likes .texte { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 19px/1 var(--nunito); color: #fff; text-shadow: 0 1px 2px rgba(80,0,30,.8); white-space: nowrap; }
-#file-reste { left: 638px; top: 712px; width: 238px; height: 34px; border-radius: 17px; z-index: 13; background: rgba(25,25,40,.78);
+#file-reste { left: 638px; top: 712px; width: 238px; height: 34px; border-radius: 17px; z-index: 13; background: linear-gradient(180deg, rgba(60,60,96,.85), rgba(22,22,40,.85));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.3);
   display: flex; align-items: center; justify-content: center; font: 900 20px/1 var(--nunito); color: #ffe9a8; white-space: nowrap; }
 #file-reste.pointe { background: linear-gradient(90deg, #ff8a00, #ff4d1f); color: #fff; box-shadow: 0 0 14px rgba(255,120,0,.65); animation: pointe 1s ease-in-out infinite; }
 @keyframes pointe { 50% { box-shadow: 0 0 22px rgba(255,150,0,.95); } }
 #file-reste.place { width: auto; min-width: 238px; max-width: 308px; padding: 0 14px; background: #ffe27a; color: #3a2600; border: 2.5px solid #111; animation: none; }
 #file-reste.place .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #file-reste.place .p { flex: none; white-space: pre; }
-#chef { left: 624px; top: 771px; width: 252px; height: 77px; border-radius: 14px; z-index: 13; background: rgba(45,40,140,.88); border: 2px solid #8fb3ff;
-  box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+#chef { left: 624px; top: 771px; width: 252px; height: 77px; border-radius: 14px; z-index: 13; background: linear-gradient(180deg, rgba(74,66,190,.94), rgba(40,34,128,.94)); border: 2px solid #8fb3ff;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.22), 0 6px 14px rgba(0,0,0,.35); }
 #chef .avatar { position: absolute; left: 9px; top: 8.5px; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; font-size: 22px; background: #6a5cff; }
 #chef .txt { position: absolute; left: 74px; top: 10px; width: 168px; }
 #chef .lbl { font: 900 15px/18px var(--nunito); color: #ffd34d; white-space: nowrap; }
@@ -155,7 +162,10 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 
 /* ---------- compteurs, appel à commenter */
 .compteur { height: 63px; border-radius: 32px; z-index: 9; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px 0 12px;
-  font: 30px/1 var(--lilita); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); box-shadow: 0 5px 12px rgba(0,0,0,.3); white-space: nowrap; }
+  font: 30px/1 var(--lilita); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); white-space: nowrap; isolation: isolate;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(0,0,0,.16), 0 6px 14px rgba(0,0,0,.32); }
+.compteur::before, #cta::before { content: ''; position: absolute; left: 14px; right: 14px; top: 5px; height: 40%; border-radius: 30px; z-index: -1;
+  background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0)); pointer-events: none; }
 .compteur img { width: 40px; height: 40px; object-fit: contain; flex: none; }
 .compteur .nb { display: inline-block; }
 #villageois { left: 169px; top: 1347px; width: 343px; background: linear-gradient(180deg, #3ccf5e, #25a344); border: 3px solid #1d7a33; }
@@ -163,14 +173,17 @@ body.nuit #decor-fixe { filter: brightness(.62) saturate(1.25) hue-rotate(-12deg
 .compteur.pulse { animation: pulse .18s ease-out 2 alternate; }
 @keyframes pulse { to { transform: scale(1.15); } }
 #cta { left: 197px; top: 1420px; width: 686px; height: 66px; border-radius: 33px; z-index: 9; background: linear-gradient(180deg, #f6c945, #e9b52c); border: 3px solid #6b4a00;
-  display: flex; align-items: center; justify-content: center; font: 32px/1 var(--lilita); color: #2b1b00; white-space: nowrap; box-shadow: 0 6px 14px rgba(0,0,0,.3);
+  display: flex; align-items: center; justify-content: center; font: 32px/1 var(--lilita); color: #2b1b00; white-space: nowrap; isolation: isolate;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(150,90,0,.25), 0 6px 14px rgba(0,0,0,.3);
   animation: respire 2s ease-in-out infinite; }
 @keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 #cta.fort { animation: respireFort 1.1s ease-in-out infinite; }
-@keyframes respireFort { 0%, 100% { transform: scale(1); box-shadow: 0 6px 14px rgba(0,0,0,.3); } 50% { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(255,230,120,.55), 0 6px 18px rgba(0,0,0,.35); } }
+@keyframes respireFort { 0%, 100% { transform: scale(1); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(150,90,0,.25), 0 6px 14px rgba(0,0,0,.3); }
+  50% { transform: scale(1.07); box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(150,90,0,.25), 0 0 0 6px rgba(255,230,120,.55), 0 6px 18px rgba(0,0,0,.35); } }
 
 /* ---------- les plus généreux */
-#top { left: 599px; top: 1500px; width: 375px; height: 175px; border-radius: 18px; z-index: 9; background: rgba(18,22,45,.85); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+#top { left: 599px; top: 1500px; width: 375px; height: 175px; border-radius: 18px; z-index: 9; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 25%), linear-gradient(180deg, rgba(30,34,78,.9), rgba(14,16,38,.9));
+  box-shadow: inset 0 0 0 2px rgba(245,197,66,.45), inset 0 2px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,0,0,.38); }
 #top .titre { position: absolute; left: 0; top: 12px; width: 375px; text-align: center; font: 20px/1 var(--lilita); color: #f5c542; letter-spacing: .6px; }
 #top .lignes { position: absolute; left: 0; top: 40px; width: 375px; }
 #top .rang { position: relative; height: 44px; display: flex; align-items: center; padding: 0 16px 0 14px; gap: 10px; }

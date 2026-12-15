@@ -24,7 +24,7 @@ test('note des passages : récidiviste, cadeaux, avalanche, lutin en chef ; voix
   b.m.etatAvant({ numero: 2 }); b.m.noter(b.visiteur(2, { recidiviste: true, visite: 3 })); b.avance(300);
   b.m.noter({ type: 'effet', effet: 'avalanche', ms: 4000 }); b.m.noter({ type: 'role', annonce: true, chef: { name: 'x' } });
   b.m.noter({ type: 'parle', jid: 3, genre: 'annonce', texte: 'Nouveau lutin en chef !', voix: { url: '/voix_live/v2c.wav' } });
-  fs.writeFileSync(path.join(b.d, 'voix_live', 'v2c.wav'), 'RIFF');
+  fs.writeFileSync(path.join(b.d, 'voix_live', 'v2c.wav'), 'RIFF');   // écrite après l'annonce : copiée au nouvel essai de fin de passage
   b.m.noter(b.visiteur(4, { grave: true }));   // le suivant arrive : le 2 est terminé
   b.m.noter({ type: 'effet', effet: 'nuit_magique', ms: 20000 }); b.m.terminer(4);
   await attendre();

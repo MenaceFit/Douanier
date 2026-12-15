@@ -67,7 +67,8 @@ class Moments {
     for (const u of c.voix) {
       if (!String(u).startsWith('/voix_live/')) continue;   // voix ElevenLabs : fichiers permanents, rien à garder
       const n = path.basename(String(u)); if (c.copiees.has(n) || !/^[a-z0-9_-]+\.wav$/i.test(n)) continue; c.copiees.add(n);
-      fs.copyFile(path.join(this.voixDir, n), path.join(d, n), (e) => { if (e) { c.copiees.delete(n); this.log(`[MOMENTS] voix non gardée (${n}) : ${e.code || e.message}`); } });
+      // copie synchrone (≈ 130 Ko, une fraction de ms) : un échec est connu tout de suite et retenté à la fin du passage
+      try { fs.copyFileSync(path.join(this.voixDir, n), path.join(d, n)); } catch (e) { c.copiees.delete(n); this.log(`[MOMENTS] voix pas encore gardée (${n}) : ${e.code || e.message}`); }
     }
   }
   // fin du passage (la page a dit « fini », ou le visiteur suivant arrive) : note du moment

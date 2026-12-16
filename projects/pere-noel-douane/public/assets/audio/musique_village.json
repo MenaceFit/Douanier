@@ -1,9 +1,9 @@
 {
- "titre": "Musique de fond fournie par l'utilisateur (boucle de 20 mesures)",
+ "titre": "Musique de fond fournie par l'utilisateur, sans la voix (boucle de 16 mesures)",
  "bpm": 94,
- "boucle_s": 51.059138,
- "echantillons": 2251708,
+ "boucle_s": 40.838458,
+ "echantillons": 1800976,
  "frequence": 44100,
- "lufs": -12.0,
- "licence": "fichier fourni par l'utilisateur (extrait TikTok) : les droits appartiennent à son auteur, l'utilisation relève du choix de l'utilisateur"
+ "lufs": -12.1,
+ "licence": "fichier fourni par l'utilisateur (extrait TikTok), voix retirée : les droits appartiennent à son auteur, l'utilisation relève du choix de l'utilisateur"
 }

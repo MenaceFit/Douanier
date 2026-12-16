@@ -108,9 +108,9 @@ CE QUE FAIT CHAQUE CADEAU
 ```
 
 ## Musique
-- Sans rien faire : **ta musique de fond** (le MP3 envoyé le 16/12), jouée **en boucle sans fin** et plus douce
-  quand quelqu'un parle. La boucle fait 51 s (20 mesures prises dans le morceau), le raccord tombe pile sur le temps.
-  Au raccord, la musique repart un peu plus calme (environ 5 dB) : c'est le morceau lui-même qui monte en puissance.
+- Sans rien faire : **ta musique de fond** (le MP3 envoyé le 16/12) **sans la voix** : le chant a été retiré, il ne
+  reste que l'instru. Elle tourne **en boucle sans fin** (16 mesures, 41 s, raccord pile sur le temps et au même
+  volume), démarre en fondu et se fait plus douce quand quelqu'un parle.
 - C'est un son trouvé sur TikTok : **les droits appartiennent à son auteur**. L'utiliser en live est ton choix ; si
   TikTok coupe le son ou restreint le live, relance avec « Pas de musique » (ou touche **M**).
 - Tes propres MP3 : mets-les dans le dossier `musique` (mode d'emploi : `musique/LISEZ-MOI.txt`). Ils remplacent la

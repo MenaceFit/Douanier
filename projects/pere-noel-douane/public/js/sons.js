@@ -192,7 +192,9 @@ export class Sons {
       const duree = info.boucle_s || buf.duration, surplus = Math.max(0, buf.duration - duree);
       const debut = ogg ? 0 : Math.min(1105 / buf.sampleRate, surplus);
       s.loopStart = debut; s.loopEnd = Math.min(buf.duration, debut + duree);
-      s.connect(this.busMus); s.start(this.horsLigne ? t0 : 0, debut); this.musique.source = s;
+      const t1 = this.horsLigne ? t0 : c.currentTime, fondu = c.createGain();   // entrée en douceur (2,5 s), pas d'attaque sèche
+      fondu.gain.setValueAtTime(0, t1); fondu.gain.linearRampToValueAtTime(1, t1 + 2.5);
+      s.connect(fondu); fondu.connect(this.busMus); s.start(t1, debut); this.musique.source = s;
     } catch (e) { this.signaler({ etat: 'erreur', f: 'musique_village' }); }
   }
   jouerDossier(premier = false) {

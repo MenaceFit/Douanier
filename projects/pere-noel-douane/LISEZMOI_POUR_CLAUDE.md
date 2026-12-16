@@ -82,11 +82,15 @@ Toutes les boîtes ont `data-layout` ; `window.__layout()` les mesure (boîtes, 
 `tests/navigateur.test.js` compare à la section 4 à ±8 px (écart mesuré : 2 px au plus).
 
 ## Musique de fond (16/12 : fournie par l'utilisateur, « je veux que tu rajoutes cette musique de fond au live en boucle »)
-- `public/assets/audio/musique_village.{ogg,mp3}` = extrait de 20 mesures (6,70 → 57,76 s) du MP3 fourni (extrait
-  TikTok, 94 BPM), fondu d'un temps (0,638 s, puissance constante) au raccord, −12 LUFS (comme l'ancienne), limiteur
-  appliqué en boucle (3 copies, celle du milieu gardée : aucun décalage). `boucle_s` = 51,059138 s.
+- 2e version (16/12, « je veux juste la musique de fond du mp3 pas quand il chante ») : voix retirée avec Demucs
+  (`htdemucs_ft`, `--two-stems=vocals`, venv jetable, rien dans le dépôt). Mesuré : stem voix −21 dB de 20 à 55 s
+  (rap), sous −64 dB ailleurs ; faster-whisper ne trouve aucune parole dans le résultat.
+- `public/assets/audio/musique_village.{ogg,mp3}` = 16 mesures (4,15 → 45,00 s) de l'instru, choisies pour un raccord
+  au même niveau (−2 dB contre −5 dB avant) et une harmonie proche (chroma 0,85), fondu d'un temps (0,638 s) au
+  raccord, −12 LUFS, limiteur appliqué en boucle (aucun décalage). `boucle_s` = 40,838458 s. Fondu d'entrée de
+  2,5 s dans `jouerOriginale`.
 - Vérifié dans Chromium (OfflineAudioContext, 3 s avant → 3 s après le raccord) : ogg et mp3 identiques à la source
-  (erreur max 0,013 et 0,031, celle du codec). Chromium retire déjà le délai de l'encodeur mp3 (décalage mesuré : 0) :
+  (erreur max 0,025 et 0,022 pour la 2e version, celle du codec). Chromium retire déjà le délai de l'encodeur mp3 (décalage mesuré : 0) :
   `jouerOriginale` ne saute 1105 échantillons que si le fichier décodé est plus long que la boucle.
 - Droits : appartiennent à l'auteur du morceau ; l'utilisateur a choisi de l'utiliser (prévenu).
 - **Ne pas relancer `scripts/composer_musique.py`** : il écraserait cette musique par l'ancienne musique originale.

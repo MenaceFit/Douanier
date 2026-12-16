@@ -1,8 +1,8 @@
 MUSIQUE DU LIVE — à lire une fois
 ====================================
 
-0. Sans rien faire, le live joue LA MUSIQUE DE FOND DU POSTE : le morceau que tu as envoyé le 16/12, en boucle
-   sans fin (94 BPM, 51 s, raccord sur le temps). Ses droits appartiennent à son auteur : si TikTok coupe le son,
+0. Sans rien faire, le live joue LA MUSIQUE DE FOND DU POSTE : le morceau que tu as envoyé le 16/12, sans la voix
+   (instru seule), en boucle sans fin (94 BPM, 41 s, raccord sur le temps). Ses droits appartiennent à son auteur : si TikTok coupe le son,
    relance avec « Pas de musique ». Elle baisse toute seule de 10 dB quand le lutin ou le Père Noël parlent.
 
 1. Tu préfères tes propres morceaux ? Mets dans CE dossier leurs fichiers audio (MP3 de préférence,

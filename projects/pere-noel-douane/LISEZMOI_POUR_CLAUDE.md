@@ -96,6 +96,12 @@ Toutes les boîtes ont `data-layout` ; `window.__layout()` les mesure (boîtes, 
   (TCP 443 ; QUIC/UDP 7844 souvent bloqué ; `CLOUDFLARED_PROTOCOL=quic` pour revenir), `--edge-ip-version auto`.
 - Journal `lien_journal.txt` (ignoré par git, clé remplacée par `<clé masquée>`), conseils `[?]` pour les erreurs
   connues (DNS, connexion bloquée, 429, serveur absent), et test du serveur local si le lien ne répond pas.
+- 16/12 (capture utilisateur : `DNS_PROBE_FINISHED_NXDOMAIN` sur le lien) : un nom `*.trycloudflare.com` n'existe
+  que tunnel branché (mesuré en DoH : nom inconnu → Status 3, TTL négatif 60 s). Donc le lien n'est annoncé qu'après
+  « Registered tunnel connection » ET résolution par le DNS du PC (`dns.lookup`, 10 × 3 s, `ipconfig /flushdns` si
+  1.1.1.1 le connaît déjà). Sinon, ou sans branchement en 45 s : adresse locale (`localtest.me` si elle résout en
+  127.0.0.1, sinon `localhost`) affichée et copiée. Relances en alternant http2 / quic, délai croissant, 20 essais.
+  Testé avec un faux cloudflared (jamais branché ; branché sans DNS). `--edge <ip>` non utilisé (non vérifiable ici).
 - Pas testable de bout en bout ici (le conteneur ne résout pas `argotunnel.com`). Cause chez l'utilisateur : inconnue
   tant qu'il n'a pas envoyé le journal.
 

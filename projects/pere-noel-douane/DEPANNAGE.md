@@ -166,6 +166,14 @@ gratuites, sans Internet, sans limite.
 ## Le lien https Cloudflare
 - Le lien est dans la fenêtre « Poste-Frontiere - lien https », dans `lien_live.txt`, et déjà copié (Ctrl+V).
 - Il change à chaque lancement : recolle-le dans LIVE Studio. « Accès refusé » = la fin `?k=…` manque.
+- **« Ce site est inaccessible » / `DNS_PROBE_FINISHED_NXDOMAIN`** : l'adresse `…trycloudflare.com` n'existe que
+  pendant que le tunnel est vraiment branché. Avant, le programme donnait le lien trop tôt (ou un ancien lien, s'il
+  s'était relancé). Maintenant il ne l'affiche **qu'une fois branché et trouvé par ton PC** ; sinon il affiche et
+  copie à la place **l'adresse locale** (`http://localtest.me:8765`, ou `http://localhost:8765`) : colle-la dans
+  LIVE Studio, le live marche pareil (le lien https ne sert à rien d'autre).
+- Si Cloudflare marche chez lui mais pas chez toi (« ton DNS la bloque ») : DNS 1.1.1.1 dans Windows →
+  Paramètres > Réseau et Internet > Ethernet ou Wi-Fi > Attribution du serveur DNS > Modifier > Manuel > IPv4 :
+  `1.1.1.1` et `1.0.0.1` > Enregistrer. Puis relance le live.
 - **Le lien ne marche pas ?** Regarde la ligne qui commence par `[?]`, `[X]` ou `[!]` dans la fenêtre
   « Poste-Frontiere - lien https » : elle dit quoi faire (DNS bloqué → DNS 1.1.1.1 ; VPN ou antivirus → les couper ;
   serveur fermé → relancer le live). Le lien passe maintenant par le port 443 (http2), comme un site normal.

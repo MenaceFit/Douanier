@@ -97,39 +97,101 @@ async function verifier(lien) {
 // erreurs fréquentes de cloudflared -> explication simple (une seule fois chacune)
 const dejaDit = new Set();
 const CONSEILS = [
-  [/argotunnel\.com|edge discovery|lookup .*no such host/i, 'Ton DNS (box, VPN ou antivirus) bloque Cloudflare. Mets le DNS 1.1.1.1 dans Windows (Paramètres > Réseau > DNS), ou prends http://localtest.me:' + PORT + ' (choix 2).'],
-  [/failed to dial to edge|i\/o timeout|connection refused.*7844|TLS handshake/i, 'La connexion vers Cloudflare est bloquée (pare-feu, antivirus, réseau d\'entreprise ou VPN). Coupe le VPN / la protection web de l\'antivirus, ou prends http://localtest.me:' + PORT + ' (choix 2).'],
+  [/argotunnel\.com|edge discovery|lookup .*no such host/i, 'Ton DNS (box, VPN ou antivirus) bloque Cloudflare. Mets le DNS 1.1.1.1 dans Windows (Paramètres > Réseau > DNS), ou prends l\'adresse locale (affichée plus bas).'],
+  [/failed to dial to edge|i\/o timeout|connection refused.*7844|TLS handshake/i, 'La connexion vers Cloudflare est bloquée (pare-feu, antivirus, réseau d\'entreprise ou VPN). Coupe le VPN / la protection web de l\'antivirus, ou prends l\'adresse locale (affichée plus bas).'],
   [/429 Too Many Requests|rate limit/i, 'Cloudflare refuse un nouveau lien pour l\'instant (trop de lancements) : attends 5 minutes puis relance.'],
   [/dial tcp 127\.0\.0\.1:\d+.*(refused|actively refused)/i, 'Le serveur du live ne répond pas : la fenêtre « Poste-Frontiere - serveur » doit rester ouverte.'],
 ];
 
 // ---------- tunnel (relancé tout seul s'il s'arrête : le NOUVEAU lien est réaffiché et recopié)
+// ---------- résolution DNS : celle de ce PC (comme LIVE Studio) et celle de Cloudflare (1.1.1.1, en https)
+const dns = require('dns');
+const dnsPc = (nom) => new Promise((r) => dns.lookup(nom, { family: 4 }, (e, ip) => r(e ? null : ip)));
+async function dnsCloudflare(nom) {
+  try {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(nom)}&type=A`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) });
+    const j = await r.json(); return j.Status === 0 && (j.Answer || []).some((a) => a.type === 1);
+  } catch { return null; }   // 1.1.1.1 injoignable : on ne sait pas
+}
+function viderCacheDns() { if (process.platform === 'win32') try { spawnSync('ipconfig', ['/flushdns'], { timeout: 8000, windowsHide: true }); } catch {} }
+
+// ---------- adresse de secours, sans Internet ni Cloudflare
+async function adresseLocale() {
+  const ip = await dnsPc('localtest.me');
+  return ip === '127.0.0.1' ? `http://localtest.me:${PORT}` : `http://localhost:${PORT}`;
+}
+let secoursDonne = false;
+async function secours(raison) {
+  const adr = await adresseLocale();
+  say('\n  ' + '='.repeat(72));
+  say(`  [X] ${raison}`);
+  say('  SOLUTION TOUT DE SUITE : dans LIVE Studio, source « Lien », mets l\'adresse locale :\n');
+  say('    ' + adr + '\n');
+  if (!secoursDonne && copier(adr)) say('  ✔ déjà copiée : Ctrl+V dans LIVE Studio.');
+  say('  Elle marche sur ce PC sans Internet. Je continue d\'essayer Cloudflare en fond : si un lien https');
+  say('  finit par marcher, il s\'affichera ici (tu n\'en as pas besoin pour faire le live).');
+  say('  ' + '='.repeat(72));
+  secoursDonne = true;
+}
+
+// ---------- tunnel : le lien n'est annoncé QUE quand Cloudflare a vraiment branché le tunnel
+// (avant, l'adresse n'existe pas : « DNS_PROBE_FINISHED_NXDOMAIN »). Relancé tout seul s'il s'arrête,
+// en alternant http2 (port 443) et quic (port 7844).
 function tunnel(bin, k) {
-  let relances = 0;
+  let essais = 0, dejaUnLien = false;
   const lancer = () => {
-    let url = null;
+    const proto = essais % 2 === 0 ? PROTOCOLE : (PROTOCOLE === 'http2' ? 'quic' : 'http2');
+    let url = null, branche = false, fini = false;
     // 127.0.0.1 et non « localhost » : sous Windows, localhost peut viser ::1 (IPv6) et rater le serveur.
-    const args = ['tunnel', '--url', `http://127.0.0.1:${PORT}`, '--no-autoupdate', '--protocol', PROTOCOLE, '--edge-ip-version', 'auto'];
-    journal('cloudflared ' + args.join(' '));
+    const args = ['tunnel', '--url', `http://127.0.0.1:${PORT}`, '--no-autoupdate', '--protocol', proto, '--edge-ip-version', 'auto'];
+    journal(`essai ${essais + 1} : cloudflared ` + args.join(' '));
+    if (essais > 0) say(`  Nouvel essai Cloudflare (${essais + 1}, protocole ${proto})…`);
     const ch = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const delai = setTimeout(() => {
+      if (branche || fini) return;
+      if (!secoursDonne && !dejaUnLien) secours(`Cloudflare n'a pas réussi à ouvrir le lien en 45 s (${url ? 'adresse reçue, mais tunnel jamais branché' : 'aucune adresse reçue'}).`);
+      try { ch.kill(); } catch {}
+    }, 45000);
     const lire = (buf) => {
       for (const ligne of String(buf).split(/\r?\n/)) {
         if (ligne.trim()) journal('  cf | ' + ligne.trim());
-        const m = ligne.match(URL_RE);
         for (const [re, conseil] of CONSEILS) if (re.test(ligne) && !dejaDit.has(conseil)) { dejaDit.add(conseil); say('  [?] ' + conseil); }
-        if (m && !url) { url = m[0]; annoncer(url + '/?k=' + k, relances > 0); }
-        else if (/ ERR |error/i.test(ligne) && !/Cannot determine default (configuration|origin certificate)/i.test(ligne)) say('    ' + ligne.trim().slice(0, 200));
+        const m = ligne.match(URL_RE);
+        if (m && !url) { url = m[0]; journal('adresse reçue (pas encore branchée) : ' + url); }
+        else if (/Registered tunnel connection/i.test(ligne) && url && !branche) { branche = true; clearTimeout(delai); pret(url, k, dejaUnLien).then(() => { dejaUnLien = true; }); }
+        else if (/ ERR |error/i.test(ligne) && !/Cannot determine default (configuration|origin certificate)/i.test(ligne)) journal('  (erreur) ' + ligne.trim().slice(0, 200));
       }
     };
     ch.stdout.on('data', lire); ch.stderr.on('data', lire);
     ch.on('error', (e) => say('  [X] cloudflared : ' + e.message));
     ch.on('exit', (code) => {
-      if (++relances > 20) { say('  [X] cloudflared s\'arrête sans cesse : lien abandonné. Utilise http://localtest.me:' + PORT + ' dans LIVE Studio.'); return; }
-      say(`\n  [!] Le lien Cloudflare s'est coupé (code ${code}) : nouveau lien dans 5 s. Il faudra le recoller dans LIVE Studio.`);
-      setTimeout(lancer, 5000);
+      fini = true; clearTimeout(delai); essais++;
+      if (branche) say(`\n  [!] Le lien Cloudflare s'est coupé (code ${code}). Un nouveau lien arrive : il faudra le recoller dans LIVE Studio.`);
+      else if (!secoursDonne && !dejaUnLien) secours(`Cloudflare n'a pas pu ouvrir le lien (cloudflared arrêté, code ${code}).`);
+      if (essais >= 20) { say('  [X] Cloudflare échoue sans cesse : j\'arrête d\'essayer. Garde l\'adresse locale ci-dessus.'); return; }
+      setTimeout(lancer, Math.min(60000, 5000 * essais));
     });
   };
   lancer();
+}
+
+// tunnel branché : on attend que l'adresse existe vraiment dans le DNS avant de la donner
+async function pret(url, k, nouveau) {
+  const nom = new URL(url).hostname;
+  say('  Tunnel branché, vérification de l\'adresse…');
+  let pc = null, cf = null;
+  for (let i = 0; i < 10 && !pc; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    [pc, cf] = await Promise.all([dnsPc(nom), dnsCloudflare(nom)]);
+    if (!pc && cf) viderCacheDns();   // Cloudflare la connaît déjà : on vide le cache DNS de Windows et on réessaie
+  }
+  journal(`DNS ${nom} : PC=${pc || 'introuvable'} Cloudflare=${cf}`);
+  annoncer(url + '/?k=' + k, nouveau);
+  if (!pc) {
+    say('  [!] Ton PC ne trouve pas encore cette adresse' + (cf ? ', alors qu\'elle existe chez Cloudflare : ton DNS (box, VPN, antivirus, contrôle parental) la bloque.' : '.'));
+    say('      Solution simple : prends l\'adresse locale ci-dessous. Ou mets le DNS 1.1.1.1 dans Windows (voir DEPANNAGE.md).');
+    await secours('Lien https pas joignable depuis ce PC.');
+  }
 }
 
 function annoncer(lien, nouveau) {
@@ -163,6 +225,6 @@ function annoncer(lien, nouveau) {
     try { bin = await telecharger(); say('  ✔ cloudflared installé'); }
     catch (e) { say('  [X] ' + e.message + '\n      → Utilise http://localtest.me:' + PORT + ' dans LIVE Studio, ou installe cloudflared (site de Cloudflare).'); process.exitCode = 1; return; }
   }
-  say('  Ouverture du lien… (5 à 20 s)');
+  say('  Ouverture du lien… (10 à 45 s ; le lien ne s\'affiche qu\'une fois vraiment ouvert)');
   tunnel(bin, k);
 })();

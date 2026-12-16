@@ -177,7 +177,7 @@ if exist "lien_choix.txt" set /p LIEN_CHOIX=<"lien_choix.txt"
 if not "%LIEN_CHOIX%"=="2" set "LIEN_CHOIX=1"
 echo.
 echo   Adresse de la page pour la source "Lien" de LIVE Studio :
-echo   [1] Lien https Cloudflare - gratuit, copie tout seul, nouveau a chaque lancement
+echo   [1] Lien https Cloudflare - gratuit, copie tout seul ; s'il echoue, l'adresse locale est donnee a la place
 echo   [2] Adresse locale http://localtest.me:8765
 choice /c 12 /n /t 15 /d %LIEN_CHOIX% /m "  Ton choix : 1 ou 2 (le dernier choix tout seul dans 15 s) : "
 if errorlevel 2 (set "LIEN_CHOIX=2") else (set "LIEN_CHOIX=1")
@@ -205,8 +205,9 @@ echo    1. Ajouter une source : Lien
 if "%LIEN_CHOIX%"=="1" (
   echo    2. Adresse : le lien https de la fenetre "Poste-Frontiere - lien https"
   echo       ^(deja copie : fais Ctrl+V^). Il change a chaque lancement : recolle-le a chaque live.
+  echo       Si la fenetre dit que Cloudflare a echoue : colle l'adresse locale qu'elle donne ^(deja copiee^).
 ) else (
-  echo    2. Adresse : http://localtest.me:8765
+  echo    2. Adresse : http://localtest.me:8765   ^(si LIVE Studio ne l'affiche pas : http://localhost:8765^)
 )
 echo    3. Clic droit sur la source, Proprietes : Resolution personnalisee 1080 x 1920
 echo       puis clic droit : Ajuster a l'ecran (PAS "Remplir l'ecran" : image floue)

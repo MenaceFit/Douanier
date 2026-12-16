@@ -20,7 +20,7 @@ function ecran(port) {
 // banque de voix vide : ces tests vérifient le moteur local (les phrases ElevenLabs reçues sont testées dans banque.test.js)
 const { Banque } = require('../lib/banque');
 const banqueVide = () => new Banque({ dossier: require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'pnd-bq-')) });
-const base = extra => ({ port: 0, live: false, voix: false, sansMusique: true, client: null, log: () => {}, graine: 11, attentePretMs: 400, banque: banqueVide(), ...extra });
+const base = extra => ({ port: 0, live: false, voix: false, sansMusique: true, client: null, log: () => {}, graine: 11, attentePretMs: 400, banque: banqueVide(), reglagesForces: { placesAbo: 20 }, ...extra });
 
 test('séquence pret -> visiteur -> fini -> visiteur préparé à l\'avance, compteurs gardés sur le disque', async () => {
   const donnees = dossierTemp(); let s = creerServeur(base({ donnees }));
@@ -192,4 +192,20 @@ test('démarrage réel : node server.js --demo répond (page, three.js local, We
     const v = await e.attendre(o => o.type === 'visiteur', 6000); assert.equal(v.num, 698);
     e.fermer();
   } finally { p.kill(); }
+});
+
+test('authenticité : pas de fausse démo pendant un vrai live, bonus d\'abonnement coupé par défaut, mention IA à l\'écran', async () => {
+  const logs = [];
+  const s = creerServeur(base({ donnees: dossierTemp(), reglagesForces: {}, log: (t) => logs.push(String(t)) }));
+  await s.demarrer();
+  try {
+    s.regie('demo');
+    assert.ok(logs.some((t) => /démo refusée pendant un vrai live/.test(t)), 'la régie refuse la démo hors mode démo');
+    for (let i = 1; i <= 3; i++) s.chat(U(i), 'raison ' + i);
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.ok(!s.file.trouver('demo-0') && !s.file.trouver('demo-1'), 'aucun faux visiteur dans la file');
+    assert.equal(s.reglages().placesAbo, 0, 'bonus d\'abonnement à 0 par défaut');
+  } finally { await s.arreter(); }
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.match(html, /id="mention-ia"[^>]*>[^<]*générées par IA/);
 });

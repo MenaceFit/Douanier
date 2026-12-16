@@ -319,3 +319,11 @@ deux lives de référence]. Améliore grandement le design, vraiment des beaux r
 - Vraie connexion TikTok non testable ici (pas de live) ; le code suit les événements de la version installée
   (`chat`, `gift` avec `repeatEnd`, `like` avec total, `follow`). Demander un `journal_tiktok.jsonl` d'un live d'essai.
 - `Faire les clips.bat` non lancé sous Windows (Edge par le canal `msedge` de Playwright).
+
+## Restriction TikTok « intégrité et authenticité » (16/12)
+- L'utilisateur a eu « Visibilité du LIVE restreinte ». Cause exacte inconnue (TikTok ne la donne pas).
+- Fait : régie `demo` refusée hors `--demo` (pas de faux visiteurs en vrai live) ; `places_abonnement` = 0 par défaut
+  (récompense contre abonnement = risque d'engagement « acheté ») ; mention `#mention-ia` en bas de l'écran (y 1750).
+  Les tests forcent `reglagesForces: { placesAbo: 20 }` pour garder la couverture du bonus.
+- Guide utilisateur + texte de contestation : `EVITER_LA_RESTRICTION.md`. Il s'agit de rendre le live honnête, jamais
+  de contourner la détection de TikTok.

@@ -33,7 +33,7 @@ const attendre = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r
 const prononcer = n => { const p = String(n || '').replace(/[_.\d]+/g, ' ').replace(/[^\p{L}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim(); return (p.match(/\p{L}/gu) || []).length >= 2 && p.length <= 20 ? p : ''; };
 
 // ---------- réglages (reglages.txt, relu à chaque modification, sans relancer)
-const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3, heure_de_pointe: 40, journal_tiktok: 'non', moments: 'oui', voix_pere_noel: 'auto', places_abonnement: 20 };
+const REG_DEFAUT = { part_refus: Math.round(PART_REFUS * 100), palier_likes: 10000, nuit_magique_secondes: 20, voix: 'oui', ia: 'auto', modele: claude.DEFAULT_MODEL, nouvelle_demande_minutes: 3, heure_de_pointe: 40, journal_tiktok: 'non', moments: 'oui', voix_pere_noel: 'auto', places_abonnement: 0 };
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
   try { for (const l of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([a-z_]+)\s*[=:]\s*(.*?)\s*$/i); if (m && !l.trim().startsWith('#') && m[1].toLowerCase() in r) r[m[1].toLowerCase()] = m[2]; } } catch {}
@@ -41,7 +41,7 @@ function lireReglages(fichier) {
   return { partRefus: num(r.part_refus, 40, 0, 100) / 100, palier: Math.round(num(r.palier_likes, 10000, 100, 1e9)), nuitMs: num(r.nuit_magique_secondes, 20, 5, 120) * 1000,
     voix: oui(r.voix), ia: oui(r.ia), modele: /^claude-[a-z0-9.-]+$/i.test(r.modele) ? r.modele : claude.DEFAULT_MODEL, rejugeMs: num(r.nouvelle_demande_minutes, 3, 0, 120) * 60000,
     pointe: Math.round(num(r.heure_de_pointe, 40, 0, 300)), journalTiktok: oui(r.journal_tiktok), moments: oui(r.moments),
-    voixPn: /^piper$/i.test(String(r.voix_pere_noel).trim()) ? 'piper' : 'auto', placesAbo: Math.round(num(r.places_abonnement, 20, 0, 300)) };
+    voixPn: /^piper$/i.test(String(r.voix_pere_noel).trim()) ? 'piper' : 'auto', placesAbo: Math.round(num(r.places_abonnement, 0, 0, 300)) };
 }
 
 // ---------- phrases fixes du Père Noël (file vide : une toutes les 20 s)
@@ -87,8 +87,9 @@ function creerServeur(options = {}) {
 
   // réglages
   const REG_TXT = path.join(o.dossier, 'reglages.txt');
-  let REG = lireReglages(REG_TXT);
-  const surReglages = () => { REG = lireReglages(REG_TXT); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'} · heure de pointe ${REG.pointe || 'jamais'}${REG.journalTiktok ? ' · journal TikTok brut' : ''} · abonnement ${REG.placesAbo ? '+' + REG.placesAbo + ' places' : 'sans bonus'}`); if (typeof envoyerRegie === 'function') { envoyerRegie(); envoyerAbo(); } };
+  const lire = () => ({ ...lireReglages(REG_TXT), ...(o.reglagesForces || {}) });   // reglagesForces : tests uniquement
+  let REG = lire();
+  const surReglages = () => { REG = lire(); log(`[RÉGLAGES] ${Math.round(REG.partRefus * 100)} % de refoulés · palier ${REG.palier} likes · voix ${REG.voix ? 'oui' : 'non'} · IA ${REG.ia ? 'auto' : 'non'} · heure de pointe ${REG.pointe || 'jamais'}${REG.journalTiktok ? ' · journal TikTok brut' : ''} · abonnement ${REG.placesAbo ? '+' + REG.placesAbo + ' places' : 'sans bonus'}`); if (typeof envoyerRegie === 'function') { envoyerRegie(); envoyerAbo(); } };
   // part de refoulés réglée depuis la régie : réécrit la ligne part_refus= de reglages.txt (le reste du fichier est gardé)
   function ecrireRefus(pc) {
     pc = Math.max(0, Math.min(100, Math.round(+pc))); if (!Number.isFinite(pc)) return;
@@ -446,6 +447,7 @@ function creerServeur(options = {}) {
     }
     else if (action === 'debannir') { const n = cleNom(m.nom); if (bannis.delete(n)) { ecrireBannis(); log(`[RÉGIE] ${n} n'est plus banni`); } envoyerRegie(); }
     else if (action === 'suivant') { if (courant) { log('[RÉGIE] ⏭ visiteur suivant'); send({ type: 'passer', jid: courant.jid }); courant = null; } boucle(); }
+    else if (action === 'demo' && !demo) log('[RÉGIE] démo refusée pendant un vrai live : de faux visiteurs à l\'écran seraient pris pour de la triche par TikTok');
     else if (action === 'demo') { if (demoArret) { demoArret(); demoArret = null; log('[RÉGIE] démo arrêtée'); } else { demoArret = lancerDemo(); log('[RÉGIE] démo lancée'); } }
     else if (action === 'musique') { log('[RÉGIE] musique : coupée ou remise sur l\'écran'); send({ type: 'musique_bascule' }); }
   }

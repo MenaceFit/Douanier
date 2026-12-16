@@ -21,7 +21,7 @@ const TEXTES = { pseudo: [368, 450], 'lbl-raison': [368, 492], raison: [368, 530
 const pres = (a, b, tol = 8) => Math.abs(a - b) <= tol;
 
 async function serveur() {
-  const s = creerServeur({ port: 0, demo: true, live: true, voix: false, sansMusique: true, client: null, log: () => {}, graine: 7, attentePretMs: 400,
+  const s = creerServeur({ port: 0, demo: true, live: true, voix: false, sansMusique: true, client: null, log: () => {}, graine: 7, attentePretMs: 400, reglagesForces: { placesAbo: 20 },
     donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'nav-')) });
   return { s, port: await s.demarrer() };
 }

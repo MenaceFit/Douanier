@@ -25,8 +25,10 @@ nouvelle_demande_minutes=3
 heure_de_pointe=40
 
 # Places gagnées dans la file en s'abonnant (une fois par personne et par jour ; 0 = pas de bonus et la ligne
-# « SI TU T'ABONNES » disparaît de l'écran). Ça ne change jamais le verdict :
-places_abonnement=20
+# « SI TU T'ABONNES » disparaît de l'écran). Ça ne change jamais le verdict.
+# 0 par défaut depuis le 16/12 : donner un avantage en échange d'un abonnement peut être vu par TikTok comme de
+# l'engagement « acheté » (restriction « intégrité et authenticité »). Mets 20 pour le remettre, à tes risques :
+places_abonnement=0
 
 # Moments forts notés pendant le live, pour fabriquer des clips ensuite (« Faire les clips.bat ») : oui / non
 moments=oui

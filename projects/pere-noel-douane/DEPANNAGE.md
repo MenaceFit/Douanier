@@ -62,7 +62,7 @@ Titre de live conseillé : **« Le Père Noël garde la frontière : ADMIS ou RE
 - **Leur place dans la file** : « @léa · 23ᵉ place », en jaune, à droite sous le passeport. Quand la file est
   longue, une annonce toutes les 1,5 s au plus (la dernière gagne). Quand un cadeau ou un abonnement fait avancer
   quelqu'un, c'est toujours annoncé (« @léa ⏩ 2ᵉ place »).
-- **Abonnement = +20 places** : sous le bouton jaune, la ligne « ❤ SI TU T'ABONNES : +20 PLACES DANS LA FILE ».
+- **Abonnement = +20 places** (coupé par défaut depuis le 16/12, voir `EVITER_LA_RESTRICTION.md` ; `places_abonnement=20` pour le remettre) : sous le bouton jaune, la ligne « ❤ SI TU T'ABONNES : +20 PLACES DANS LA FILE ».
   Quand quelqu'un s'abonne, la notification « … rejoint le village ! ❤ +20 places » s'affiche et il avance de 20 places
   (s'il n'a pas encore commenté, ses places l'attendent 10 min). Une seule fois par personne et par jour : se
   désabonner puis se réabonner ne redonne rien. Ça ne change jamais le verdict. Nombre de places : `places_abonnement`.
@@ -88,7 +88,7 @@ Ouvre **`reglages.txt`** (à côté de `server.js`), modifie, enregistre : c'est
 | `nouvelle_demande_minutes=3` | délai avant qu'une personne déjà passée puisse redemander à entrer |
 | `voix_pere_noel=auto` | voix ElevenLabs du Père Noël si elles sont installées ; `piper` = toujours la voix locale |
 | `heure_de_pointe=40` | personnes dans la file à partir desquelles le poste accélère (`0` = jamais) |
-| `places_abonnement=20` | places gagnées en s'abonnant (`0` = pas de bonus, la ligne disparaît de l'écran) |
+| `places_abonnement=0` | places gagnées en s'abonnant (`0`, par défaut = pas de bonus, la ligne disparaît de l'écran ; `20` = risque de restriction) |
 | `moments=oui` | note les moments forts pour faire des clips ensuite |
 | `journal_tiktok=non` | `oui` le temps d'un **live d'essai** (voir plus bas) |
 
@@ -162,6 +162,11 @@ gratuites, sans Internet, sans limite.
   (`?qualite=basse` pour l'adresse `localtest.me`).
 - `3D indisponible : décor fixe` : la carte graphique refuse la 3D dans LIVE Studio. Le live continue avec une image
   fixe du même village et des véhicules en 2D (jamais d'écran noir). Mets à jour le pilote de la carte graphique.
+
+## « Visibilité du LIVE restreinte » (intégrité et authenticité)
+Lis **`EVITER_LA_RESTRICTION.md`** : ce que le programme fait déjà, ce que tu peux faire, et un texte de contestation
+prêt à copier. En bref : jamais de mode démo en live, plus de bonus contre un abonnement (coupé par défaut), mention
+« voix et réponses générées par IA » à l'écran, et sois présent (webcam ou micro) pendant le live.
 
 ## Le lien https Cloudflare
 - Le lien est dans la fenêtre « Poste-Frontiere - lien https », dans `lien_live.txt`, et déjà copié (Ctrl+V).

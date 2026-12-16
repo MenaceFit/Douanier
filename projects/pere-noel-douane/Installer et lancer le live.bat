@@ -149,7 +149,7 @@ echo  [!] Le port 8765 est deja utilise : un autre live tourne peut-etre deja
 echo      (Poste-Frontiere, Pere Noel, Peintre...). Ferme sa fenetre "serveur", puis relance ce fichier.
 goto :fin_erreur
 
-rem ---------- 7) musique : musique originale du poste (ou tes morceaux du dossier musique), ou rien (dernier choix garde)
+rem ---------- 7) musique : musique de fond du poste (ou tes morceaux du dossier musique), ou rien (dernier choix garde)
 :musique
 if not exist "musique" mkdir "musique"
 set "RADIO_CHOIX=1"
@@ -159,7 +159,7 @@ set "NB_MUS=0"
 for %%F in ("musique\*.mp3" "musique\*.m4a" "musique\*.aac" "musique\*.ogg" "musique\*.opus" "musique\*.wav" "musique\*.flac") do set /a NB_MUS+=1
 echo.
 echo   Musique du live (son seul, aucun clip a l'ecran) :
-if "%NB_MUS%"=="0" echo   [1] Musique : la musique originale du poste, creee pour ce live
+if "%NB_MUS%"=="0" echo   [1] Musique : la musique de fond du poste, en boucle
 if not "%NB_MUS%"=="0" echo   [1] Musique : tes morceaux du dossier musique - %NB_MUS% fichier(s)
 echo   [2] Pas de musique
 choice /c 12 /n /t 15 /d %RADIO_CHOIX% /m "  Ton choix : 1 ou 2 (le dernier choix tout seul dans 15 s) : "
@@ -168,7 +168,7 @@ if errorlevel 2 (set "RADIO_CHOIX=2") else (set "RADIO_CHOIX=1")
 set "RADIO="
 if "%RADIO_CHOIX%"=="2" set "RADIO=non"
 if "%RADIO_CHOIX%"=="2" echo  [OK] Pas de musique
-if "%RADIO_CHOIX%"=="1" if "%NB_MUS%"=="0" echo  [OK] Musique originale du poste, libre de droits. Tes propres MP3 : dossier musique, voir musique\LISEZ-MOI.txt
+if "%RADIO_CHOIX%"=="1" if "%NB_MUS%"=="0" echo  [OK] Musique de fond du poste, en boucle. Tes propres MP3 : dossier musique, voir musique\LISEZ-MOI.txt
 if "%RADIO_CHOIX%"=="1" if not "%NB_MUS%"=="0" echo  [OK] Musique : %NB_MUS% morceaux en aleatoire et en boucle. [!] Musique protegee : TikTok peut couper le son ou restreindre le live ; si ca arrive, relance avec le choix 2 ou vide le dossier musique.
 
 rem ---------- 7b) adresse de la page pour LIVE Studio : lien https Cloudflare ou adresse locale (dernier choix garde)

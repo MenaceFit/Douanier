@@ -1,9 +1,9 @@
 {
- "titre": "Le Poste du Pôle Nord (musique originale du live)",
+ "titre": "Musique de fond fournie par l'utilisateur (boucle de 20 mesures)",
  "bpm": 94,
- "boucle_s": 40.851064,
- "echantillons": 1801532,
+ "boucle_s": 51.059138,
+ "echantillons": 2251708,
  "frequence": 44100,
- "rms_dbfs": -14.3,
- "licence": "créée pour ce live, libre d'utilisation"
+ "lufs": -12.0,
+ "licence": "fichier fourni par l'utilisateur (extrait TikTok) : les droits appartiennent à son auteur, l'utilisation relève du choix de l'utilisateur"
 }

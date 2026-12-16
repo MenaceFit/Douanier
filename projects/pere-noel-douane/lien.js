@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 
 const DIR = __dirname, PORT = +process.env.PORT || 8765;
-const KEY_FILE = path.join(DIR, 'cle_page.txt'), LIEN_FILE = path.join(DIR, 'lien_live.txt');
+const KEY_FILE = path.join(DIR, 'cle_page.txt'), LIEN_FILE = path.join(DIR, 'lien_live.txt'), JOURNAL = path.join(DIR, 'lien_journal.txt');
 const RELEASES = process.env.CLOUDFLARED_BASE || 'https://github.com/cloudflare/cloudflared/releases/latest/download/';
 const ASSETS = {
   'win32-x64': 'cloudflared-windows-amd64.exe', 'win32-arm64': 'cloudflared-windows-amd64.exe', 'win32-ia32': 'cloudflared-windows-386.exe',
@@ -21,7 +21,12 @@ const ASSETS = {
 };
 const binName = process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared';
 const URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/;
-const say = (s) => console.log(s);
+let CLE = null;   // jamais écrite dans le journal (on peut l'envoyer à quelqu'un sans risque)
+const journal = (s) => { try { if (CLE) s = s.split(CLE).join('<clé masquée>'); fs.appendFileSync(JOURNAL, `[${new Date().toISOString()}] ${s}\r\n`); } catch {} };
+const say = (s) => { console.log(s); journal(s.trim()); };
+// Protocole vers Cloudflare : http2 (TCP 443, passe partout) par défaut. QUIC (UDP 7844) est souvent bloqué par les box,
+// pare-feux et antivirus : c'est la première cause de « lien qui ne marche pas ». CLOUDFLARED_PROTOCOL=quic pour l'essayer.
+const PROTOCOLE = process.env.CLOUDFLARED_PROTOCOL || 'http2';
 
 // ---------- clé secrète du lien (gardée d'un live à l'autre ; supprimer cle_page.txt pour en changer)
 function cle() {
@@ -78,6 +83,9 @@ function copier(texte) {
 }
 
 // le lien répond-il depuis Internet ? (Cloudflare met parfois 10 à 30 s à l'ouvrir)
+async function serveurLocal() {
+  try { const r = await fetch(`http://127.0.0.1:${PORT}/`, { signal: AbortSignal.timeout(4000) }); return r.status; } catch (e) { return 0; }
+}
 async function verifier(lien) {
   for (let i = 0; i < 12; i++) {
     await new Promise((r) => setTimeout(r, 5000));
@@ -86,15 +94,29 @@ async function verifier(lien) {
   return false;
 }
 
+// erreurs fréquentes de cloudflared -> explication simple (une seule fois chacune)
+const dejaDit = new Set();
+const CONSEILS = [
+  [/argotunnel\.com|edge discovery|lookup .*no such host/i, 'Ton DNS (box, VPN ou antivirus) bloque Cloudflare. Mets le DNS 1.1.1.1 dans Windows (Paramètres > Réseau > DNS), ou prends http://localtest.me:' + PORT + ' (choix 2).'],
+  [/failed to dial to edge|i\/o timeout|connection refused.*7844|TLS handshake/i, 'La connexion vers Cloudflare est bloquée (pare-feu, antivirus, réseau d\'entreprise ou VPN). Coupe le VPN / la protection web de l\'antivirus, ou prends http://localtest.me:' + PORT + ' (choix 2).'],
+  [/429 Too Many Requests|rate limit/i, 'Cloudflare refuse un nouveau lien pour l\'instant (trop de lancements) : attends 5 minutes puis relance.'],
+  [/dial tcp 127\.0\.0\.1:\d+.*(refused|actively refused)/i, 'Le serveur du live ne répond pas : la fenêtre « Poste-Frontiere - serveur » doit rester ouverte.'],
+];
+
 // ---------- tunnel (relancé tout seul s'il s'arrête : le NOUVEAU lien est réaffiché et recopié)
 function tunnel(bin, k) {
   let relances = 0;
   const lancer = () => {
     let url = null;
-    const ch = spawn(bin, ['tunnel', '--url', `http://localhost:${PORT}`, '--no-autoupdate'], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    // 127.0.0.1 et non « localhost » : sous Windows, localhost peut viser ::1 (IPv6) et rater le serveur.
+    const args = ['tunnel', '--url', `http://127.0.0.1:${PORT}`, '--no-autoupdate', '--protocol', PROTOCOLE, '--edge-ip-version', 'auto'];
+    journal('cloudflared ' + args.join(' '));
+    const ch = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     const lire = (buf) => {
       for (const ligne of String(buf).split(/\r?\n/)) {
+        if (ligne.trim()) journal('  cf | ' + ligne.trim());
         const m = ligne.match(URL_RE);
+        for (const [re, conseil] of CONSEILS) if (re.test(ligne) && !dejaDit.has(conseil)) { dejaDit.add(conseil); say('  [?] ' + conseil); }
         if (m && !url) { url = m[0]; annoncer(url + '/?k=' + k, relances > 0); }
         else if (/ ERR |error/i.test(ligne) && !/Cannot determine default (configuration|origin certificate)/i.test(ligne)) say('    ' + ligne.trim().slice(0, 200));
       }
@@ -119,14 +141,22 @@ function annoncer(lien, nouveau) {
   say(`  ${copie ? '✔ déjà copié : Ctrl+V dans LIVE Studio.' : 'Copie-le à la main.'} Il est aussi dans lien_live.txt.`);
   say('  Garde cette fenêtre ouverte pendant tout le live : la fermer coupe le lien.');
   say('  ' + '='.repeat(Math.min(110, lien.length + 4)));
-  verifier(lien).then((ok) => say(ok === true ? '  ✔ Le lien répond depuis Internet.' : ok === 'cle' ? '  [X] Le lien répond mais refuse la clé : relance le live (le serveur lit cle_page.txt).'
-    : '  [!] Le lien ne répond pas encore : le serveur tourne-t-il (fenêtre « Poste-Frontiere - serveur ») ? Pare-feu ou antivirus ?'));
+  verifier(lien).then(async (ok) => {
+    if (ok === true) return say('  ✔ Le lien répond depuis Internet.');
+    if (ok === 'cle') return say('  [X] Le lien répond mais refuse la clé : relance le live (le serveur lit cle_page.txt).');
+    const local = await serveurLocal();
+    if (!local) return say(`  [X] Le serveur du live ne répond pas sur cet ordinateur (port ${PORT}) : la fenêtre « Poste-Frontiere - serveur » est-elle ouverte, sans erreur ?`);
+    say('  [!] Le serveur marche ici, mais le lien ne répond pas encore depuis Internet. Ouvre-le quand même dans ton navigateur :');
+    say('      s\'il s\'affiche, c\'est bon. Sinon : coupe le VPN / l\'antivirus web, ou prends http://localtest.me:' + PORT + ' (choix 2).');
+    say('      Le détail est dans lien_journal.txt : envoie ce fichier à Claude.');
+  });
 }
 
 (async () => {
-  say('  Lien https Cloudflare pour TikTok LIVE Studio (port ' + PORT + ')');
-  try { fs.rmSync(LIEN_FILE, { force: true }); } catch {}   // l'ancien lien ne marche plus
-  const k = cle();
+  try { fs.rmSync(LIEN_FILE, { force: true }); fs.rmSync(JOURNAL, { force: true }); } catch {}   // l'ancien lien ne marche plus
+  say('  Lien https Cloudflare pour TikTok LIVE Studio (port ' + PORT + ', protocole ' + PROTOCOLE + ')');
+  journal(`node ${process.version} ${process.platform}-${process.arch}`);
+  const k = cle(); CLE = k;
   let bin = trouver();
   if (!bin) {
     say('  Téléchargement de l\'outil gratuit de Cloudflare (une seule fois, quelques dizaines de Mo)…');

@@ -187,7 +187,10 @@ export class Sons {
       const buf = await fetch(`/assets/audio/musique_village.${ogg ? 'ogg' : 'mp3'}`).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
       if (this.musique.mode !== 'originale') return;
       const s = c.createBufferSource(); s.buffer = buf; s.loop = true;
-      const debut = ogg ? 0 : 1105 / buf.sampleRate, duree = info.boucle_s || buf.duration;
+      // Chrome/Edge retirent déjà le délai de l'encodeur mp3 (mesuré : décalage 0) ; un décodeur qui le garde
+      // rend un fichier plus long que la boucle : on saute alors ce délai (1105 échantillons au plus).
+      const duree = info.boucle_s || buf.duration, surplus = Math.max(0, buf.duration - duree);
+      const debut = ogg ? 0 : Math.min(1105 / buf.sampleRate, surplus);
       s.loopStart = debut; s.loopEnd = Math.min(buf.duration, debut + duree);
       s.connect(this.busMus); s.start(this.horsLigne ? t0 : 0, debut); this.musique.source = s;
     } catch (e) { this.signaler({ etat: 'erreur', f: 'musique_village' }); }

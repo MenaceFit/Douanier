@@ -108,16 +108,13 @@ CE QUE FAIT CHAQUE CADEAU
 ```
 
 ## Musique
-- Sans rien faire : **la musique originale du poste** (créée pour ce live, libre de droits), plus douce quand quelqu'un
-  parle.
+- Sans rien faire : **ta musique de fond** (le MP3 envoyé le 16/12), jouée **en boucle sans fin** et plus douce
+  quand quelqu'un parle. La boucle fait 51 s (20 mesures prises dans le morceau), le raccord tombe pile sur le temps.
+  Au raccord, la musique repart un peu plus calme (environ 5 dB) : c'est le morceau lui-même qui monte en puissance.
+- C'est un son trouvé sur TikTok : **les droits appartiennent à son auteur**. L'utiliser en live est ton choix ; si
+  TikTok coupe le son ou restreint le live, relance avec « Pas de musique » (ou touche **M**).
 - Tes propres MP3 : mets-les dans le dossier `musique` (mode d'emploi : `musique/LISEZ-MOI.txt`). Ils remplacent la
-  musique originale. Volume : `radio.txt`.
-- **Pourquoi pas exactement la musique du live que tu m'as montré ?** Elle appartient à quelqu'un d'autre : je ne l'ai
-  ni extraite ni copiée. Le programme a une musique originale dans le même esprit (calme, marimba et notes pincées,
-  environ 94 battements par minute, sous la voix). Si tu as les droits sur le morceau d'origine (acheté, ou sous
-  licence libre), mets son MP3 dans `musique` : c'est lui qui passera.
-- Musique protégée : TikTok peut couper le son ou restreindre le live. Si ça arrive, relance avec « Pas de musique »
-  ou vide le dossier `musique` (retour à la musique originale).
+  musique de fond. Volume : `radio.txt`.
 
 ## Répliques écrites par Claude (facultatif)
 Sans rien faire, un **moteur local gratuit** écrit les postes et les répliques (banques par thème : manger, famille,
@@ -169,7 +166,12 @@ gratuites, sans Internet, sans limite.
 ## Le lien https Cloudflare
 - Le lien est dans la fenêtre « Poste-Frontiere - lien https », dans `lien_live.txt`, et déjà copié (Ctrl+V).
 - Il change à chaque lancement : recolle-le dans LIVE Studio. « Accès refusé » = la fin `?k=…` manque.
-- En cas de souci : l'adresse locale `http://localtest.me:8765` marche toujours sur le PC du live.
+- **Le lien ne marche pas ?** Regarde la ligne qui commence par `[?]`, `[X]` ou `[!]` dans la fenêtre
+  « Poste-Frontiere - lien https » : elle dit quoi faire (DNS bloqué → DNS 1.1.1.1 ; VPN ou antivirus → les couper ;
+  serveur fermé → relancer le live). Le lien passe maintenant par le port 443 (http2), comme un site normal.
+- Tout ce que fait le lien est écrit dans **`lien_journal.txt`** (la clé secrète y est masquée) : envoie-moi ce fichier
+  si ça ne marche toujours pas.
+- Solution qui marche toujours sur le PC du live : relance et prends le **choix 2**, `http://localtest.me:8765`.
 
 ## Faire des clips des meilleurs moments
 Pendant le live, le poste note les moments forts (récidiviste, gros cadeau, nouveau lutin en chef, avalanche, nuit

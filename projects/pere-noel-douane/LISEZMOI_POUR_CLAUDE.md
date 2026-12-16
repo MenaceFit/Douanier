@@ -81,7 +81,25 @@ voix Piper plus longues que celles de la référence) :
 Toutes les boîtes ont `data-layout` ; `window.__layout()` les mesure (boîtes, ligne de base des textes, pilules).
 `tests/navigateur.test.js` compare à la section 4 à ±8 px (écart mesuré : 2 px au plus).
 
-## Musique (demande de l'utilisateur : « je veux la même musique »)
+## Musique de fond (16/12 : fournie par l'utilisateur, « je veux que tu rajoutes cette musique de fond au live en boucle »)
+- `public/assets/audio/musique_village.{ogg,mp3}` = extrait de 20 mesures (6,70 → 57,76 s) du MP3 fourni (extrait
+  TikTok, 94 BPM), fondu d'un temps (0,638 s, puissance constante) au raccord, −12 LUFS (comme l'ancienne), limiteur
+  appliqué en boucle (3 copies, celle du milieu gardée : aucun décalage). `boucle_s` = 51,059138 s.
+- Vérifié dans Chromium (OfflineAudioContext, 3 s avant → 3 s après le raccord) : ogg et mp3 identiques à la source
+  (erreur max 0,013 et 0,031, celle du codec). Chromium retire déjà le délai de l'encodeur mp3 (décalage mesuré : 0) :
+  `jouerOriginale` ne saute 1105 échantillons que si le fichier décodé est plus long que la boucle.
+- Droits : appartiennent à l'auteur du morceau ; l'utilisateur a choisi de l'utiliser (prévenu).
+- **Ne pas relancer `scripts/composer_musique.py`** : il écraserait cette musique par l'ancienne musique originale.
+
+## Lien Cloudflare (16/12 : « le lien cloudfare marche pas »)
+- `lien.js` : origine `http://127.0.0.1:PORT` (pas `localhost`, qui peut viser ::1 sous Windows), `--protocol http2`
+  (TCP 443 ; QUIC/UDP 7844 souvent bloqué ; `CLOUDFLARED_PROTOCOL=quic` pour revenir), `--edge-ip-version auto`.
+- Journal `lien_journal.txt` (ignoré par git, clé remplacée par `<clé masquée>`), conseils `[?]` pour les erreurs
+  connues (DNS, connexion bloquée, 429, serveur absent), et test du serveur local si le lien ne répond pas.
+- Pas testable de bout en bout ici (le conteneur ne résout pas `argotunnel.com`). Cause chez l'utilisateur : inconnue
+  tant qu'il n'a pas envoyé le journal.
+
+## Ancienne musique originale (remplacée le 16/12)
 - La musique du live de référence appartient à un tiers : elle n'est **pas** extraite ni copiée (droit d'auteur, et
   règle « sons créés par toi »). À la place, `scripts/composer_musique.py` compose une musique **originale** dans le
   même esprit que ce qu'on a mesuré sur la référence (`references/analyses/ref18/analyse.md` : fond ≈ −22 dB RMS,

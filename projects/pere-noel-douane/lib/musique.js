@@ -1,4 +1,4 @@
-// Musique du live (reprise du Peintre Gentleman) : par défaut la musique originale du poste (public/assets/audio, créée pour ce live) ;
+// Musique du live (reprise du Peintre Gentleman) : par défaut la musique de fond du poste (public/assets/audio, fournie par l'utilisateur) ;
 // si le dossier « musique » contient des fichiers de l'utilisateur (MP3 conseillé), la page les joue à la place, en aléatoire et en boucle, son seul (aucun lecteur ni clip à l'écran). radio.txt : « volume=35 »,
 // « titres=non » (cacher le nom du morceau), « non » pour couper. musique/playlist.txt : la liste voulue ; le serveur dit lesquels manquent.
 const fs = require('fs'), path = require('path');
@@ -11,7 +11,7 @@ function creerMusique({ dossier, send, log = console.log }) {
     const ancien = fs.existsSync(RADIO_TXT) ? fs.readFileSync(RADIO_TXT, 'utf8') : null;
     if (ancien === null || /youtu/i.test(ancien)) {
       const vol = ancien && ancien.match(/^\s*volume\s*[=:]\s*(\d+)/im), non = ancien && /^\s*(non|off|aucune?|coup[ée]e?)\s*$/im.test(ancien);
-      fs.writeFileSync(RADIO_TXT, ['# Musique du live : la musique originale du poste (créée pour ce live, libre de droits) ; si le dossier « musique » contient tes MP3,',
+      fs.writeFileSync(RADIO_TXT, ['# Musique du live : la musique de fond du poste (morceau fourni par toi, en boucle) ; si le dossier « musique » contient tes MP3,',
         '# ce sont eux qui passent, en aléatoire et en boucle. Son seul : pas de clip à l\'écran.',
         '# Volume de 0 à 100. « titres=non » cache le nom du morceau à l\'écran. Écris « non » sur une ligne pour couper la musique.',
         '# Pris en compte en quelques secondes, sans relancer le live.', ...(non ? ['non'] : []), 'volume=' + (vol ? vol[1] : 35), 'titres=oui', ''].join('\r\n'));
@@ -81,7 +81,7 @@ function creerMusique({ dossier, send, log = console.log }) {
   const radioPage = () => ({ ...radio, pistes: pistes.map(({ f, t }) => ({ f, t })) });
   function bilanMusique() {
     const liste = lireListe(), m = manquants(pistes), fm = path.join(MUS_DIR, 'manquants.txt');
-    if (!pistes.length) log(`[MUSIQUE] musique originale du poste (créée pour ce live, libre de droits) · volume ${radio.volume}${radio.actif ? '' : ' · COUPÉE (radio.txt)'} · pour tes propres morceaux : dossier « musique »`);
+    if (!pistes.length) log(`[MUSIQUE] musique de fond du poste (ton morceau, en boucle) · volume ${radio.volume}${radio.actif ? '' : ' · COUPÉE (radio.txt)'} · pour tes propres morceaux : dossier « musique »`);
     else log(`[MUSIQUE] ${pistes.length} morceau${pistes.length > 1 ? 'x' : ''} dans le dossier · volume ${radio.volume}${radio.actif ? '' : ' · COUPÉE (radio.txt ou choix du lanceur)'}` +
       (liste.length ? ` · playlist : ${liste.length - m.length}/${liste.length}` + (m.length ? (m.length <= 8 ? ` (manquent : ${m.join(' ; ')})` : ' (manquants listés dans musique/manquants.txt)') : ' ✔') : ''));
     try { if (m.length && pistes.length) fs.writeFileSync(fm, ['Morceaux de playlist.txt pas encore trouvés dans le dossier musique :', ...m, ''].join('\r\n')); else if (fs.existsSync(fm)) fs.unlinkSync(fm); } catch {}

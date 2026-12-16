@@ -1,13 +1,12 @@
 MUSIQUE DU LIVE — à lire une fois
 ====================================
 
-0. Sans rien faire, le live joue LA MUSIQUE ORIGINALE DU POSTE : une boucle calme de marimba, de pizzicati
-   et de nappes (94 BPM, 41 s, raccord invisible), composée pour ce live par programme
-   (scripts/composer_musique.py). Elle est libre de droits : aucun risque de son coupé par TikTok.
-   Elle baisse toute seule de 10 dB quand le lutin ou le Père Noël parlent.
+0. Sans rien faire, le live joue LA MUSIQUE DE FOND DU POSTE : le morceau que tu as envoyé le 16/12, en boucle
+   sans fin (94 BPM, 51 s, raccord sur le temps). Ses droits appartiennent à son auteur : si TikTok coupe le son,
+   relance avec « Pas de musique ». Elle baisse toute seule de 10 dB quand le lutin ou le Père Noël parlent.
 
 1. Tu préfères tes propres morceaux ? Mets dans CE dossier leurs fichiers audio (MP3 de préférence,
-   aussi .m4a, .ogg, .wav, .flac). Dès qu'il y a au moins un fichier ici, ils remplacent la musique originale.
+   aussi .m4a, .ogg, .wav, .flac). Dès qu'il y a au moins un fichier ici, ils remplacent la musique de fond.
 
 2. C'est tout. Pendant le live, la page joue les morceaux du dossier :
    - en aléatoire, sans répétition, en boucle (quand tout est passé, on remélange) ;
@@ -16,7 +15,7 @@ MUSIQUE DU LIVE — à lire une fois
    - SON SEUL : aucun clip, aucun lecteur à l'écran. Juste un petit bandeau « ♪ Artiste – Titre »
      quelques secondes à chaque morceau (écris « titres=non » dans radio.txt pour l'enlever).
    Tu peux ajouter ou retirer des fichiers pendant le live : c'est pris en compte en quelques secondes.
-   Vide le dossier pour revenir à la musique originale.
+   Vide le dossier pour revenir à la musique de fond.
 
 3. Volume : radio.txt (à côté de server.js), ligne « volume=35 » (0 à 100). « non » sur une ligne = musique coupée.
    Touche M dans la page (ou bouton « Musique » de la page /regie) : couper / remettre tout de suite.
@@ -32,4 +31,4 @@ Tu veux EXACTEMENT la musique du live « douane » que tu as vu ? Elle appartien
 pas fournie ici. Si tu en as acheté une copie (ou si elle est sous licence libre), mets le MP3 dans ce dossier.
 
 [!] Musique protégée par le droit d'auteur : TikTok peut couper le son du live ou le restreindre.
-    Si ça arrive, relance avec le choix « Pas de musique », ou vide ce dossier (retour à la musique originale).
+    Si ça arrive, relance avec le choix « Pas de musique », ou vide ce dossier (retour à la musique de fond).

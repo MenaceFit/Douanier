@@ -281,7 +281,7 @@ export class Scene {
     // entrée : la tuile unique tombe sur le plateau
     this.kunaiPose(-W / 2 - 0.6, this.kunaiOuNiveau() + 2.5, 3.9, 0, 1.12); this.kunaiG.visible = true; this.trainee.material.opacity = 0;
     this.construire(); const hauteur = this.cases[4];
-    await tween(V(260), (e) => { this.cases[4] = hauteur * e; this.ecrire(); this.zoom = 1 - e; }, E.outBack);
+    await tween(V(200), (e) => { this.cases[4] = hauteur * e; this.ecrire(); this.zoom = 1 - e; }, E.outBack);
     this.cases[4] = hauteur; this.ecrire(); this.emettre('surPose'); this.emettre('surCompte', 1, 0, taille * taille);
     let px = -1, axePrec = -1, cote = { 0: 1, 1: 1 }, coupes = 0, coupesVues = 0; this.emettre('surCoupes', 0);   // côté de départ pour chaque axe (1 : depuis le bord négatif)
     const nEt = etapes.length;
@@ -289,9 +289,9 @@ export class Scene {
       const [gx, gy] = etapes[s], axe = gx !== this.etat.grille[0] ? 0 : 1, de = this.etat.grille[axe], vers = axe === 0 ? gx : gy;
       if (vers === de) continue;
       const sens = cote[axe]; cote[axe] = -sens;
-      const duree = V(lerp(220, 95, s / Math.max(1, nEt - 1))), N = taille;
+      const duree = V(lerp(170, 72, s / Math.max(1, nEt - 1))), N = taille;
       // le kunai se place au départ de la passe (petit saut, quart de tour si l'axe change)
-      await this.kunaiVers(axe, sens, axe !== axePrec ? V(75) : V(40)); axePrec = axe;
+      await this.kunaiVers(axe, sens, axe !== axePrec ? V(58) : V(30)); axePrec = axe;
       this.emettre('surCoupe', s, nEt, vers);
       this.etat.front = { axe, de, vers, p: 0, sens };
       let derniereColonne = 0;
@@ -310,17 +310,17 @@ export class Scene {
       this.etat.grille[axe] = vers; this.etat.front = null; this.construire(); this.secousse = Math.min(0.35, 0.12 + s * 0.02);
       this.emettre('surFinPasse', s, nEt);
       this.emettre('surCompte', this.nCases, s + 1, N * N);
-      await attendre(V(12));
+      await attendre(V(6));
     }
     // révélation : reflet qui balaie la photo
     this.emettre('surRevele');
     this.kunaiG.visible = true; this.kunaiLeve();
-    await tween(V(420), (e) => this.ecrire(lerp(-W, W, e)), E.inOutSine); this.ecrire();
-    await attendre(V(140));
+    await tween(V(360), (e) => this.ecrire(lerp(-W, W, e)), E.inOutSine); this.ecrire();
+    await attendre(V(150));
     // explosion : le kunai plonge au centre, les pixels volent
-    this.emettre('surPlonge'); await this.kunaiPlonge(V(160));
+    this.emettre('surPlonge'); await this.kunaiPlonge(V(140));
     this.emettre('surExplosion');
-    await this.exploser(V(700));
+    await this.exploser(V(580));
     this.lods.forEach((m) => { m.count = 0; }); this.nCases = 0;
     this.kunaiG.visible = false; this.traits.visible = false;
   }

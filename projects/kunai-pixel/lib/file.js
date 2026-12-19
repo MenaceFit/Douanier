@@ -26,7 +26,7 @@
       if (!user || !user.id) return { ok: false, raison: 'sans id' };
       const e = this.trouver(user.id);
       if (e) {
-        if (user.avatar && !e.avatar) e.avatar = user.avatar;
+        if (user.avatar) e.avatar = user.avatar;   // la plus récente (les adresses de TikTok expirent)
         if (taille <= e.taille) return { ok: false, raison: 'deja', entree: e };
         e.taille = taille; this.trier(); return { ok: true, monte: true, entree: e };
       }

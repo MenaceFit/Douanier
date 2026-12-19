@@ -48,6 +48,12 @@ input[type=range] { flex: 1; accent-color: var(--or); } .val { min-width: 48px; 
 .note { color: var(--doux); font-size: 13px; margin-top: 12px; } code { background: #12162a; padding: 1px 6px; border-radius: 6px; }
 #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); background: #262c4d; border: 1px solid #3a4272; padding: 12px 20px; border-radius: 14px; transition: .25s; font-weight: 800; opacity: 0; pointer-events: none; }
 #toast.vu { transform: translateX(-50%); opacity: 1; }
+#photos { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #141a33; font-weight: 700; font-size: 15px; }
+#photos.ok { background: #0f2e22; color: #7dffb5; } #photos.ko { background: #3a1620; color: #ff9db0; }
+#file li { display: flex; align-items: center; gap: 10px; }
+#file li img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; background: #2a3158; flex: none; }
+#file li .ini { width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(135deg, #8b7bff, #ff5fa2); display: grid; place-items: center; font-weight: 900; flex: none; }
+#file li .x { margin-left: 8px; padding: 4px 10px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -70,6 +76,7 @@ input[type=range] { flex: 1; accent-color: var(--or); } .val { min-width: 48px; 
       <button data-action="suivant">⏭ Tour suivant</button>
       <button data-action="vider" class="danger">🗑 Vider la file</button>
     </div>
+    <div id="photos" class="etat-photos">📸 Photos de profil : en attente du premier spectateur</div>
   </section>
 
   <section class="carte musique">
@@ -88,6 +95,8 @@ input[type=range] { flex: 1; accent-color: var(--or); } .val { min-width: 48px; 
   <section class="carte">
     <h2>⚙️ Jeu</h2>
     <div class="ligne"><label>Vitesse</label><input id="vitesse" type="range" min="50" max="200" step="5"><span class="val" id="vitesse-v"></span></div>
+    <div class="ligne"><label>Turbo</label><label class="interrupteur"><input id="turbo" type="checkbox"><span></span></label>
+      <span class="note" style="margin:0">file de 6 et plus : tours 20 à 40 % plus rapides</span></div>
     <p class="note">Paliers (modifiables dans <code>reglages.txt</code>) :</p>
     <div class="paliers" id="paliers"></div>
     <h2 style="margin-top:18px">⏳ Prochains</h2>
@@ -112,7 +121,7 @@ function rendre(s) {
   $('#b-pause').textContent = s.pause ? '▶ Reprendre' : '⏸ Pause';
   if (Date.now() - edition > 1500) {
     $('#m-actif').checked = s.musique.actif; $('#m-vol').value = s.musique.volume; $('#m-vol-v').textContent = s.musique.volume;
-    $('#vitesse').value = s.vitesse; $('#vitesse-v').textContent = s.vitesse + ' %';
+    $('#vitesse').value = s.vitesse; $('#vitesse-v').textContent = s.vitesse + ' %'; $('#turbo').checked = !!s.turbo;
   }
   const ul = $('#pistes'), cle = s.musique.pistes.join('|');
   if (ul.dataset.cle !== cle) {
@@ -127,8 +136,24 @@ function rendre(s) {
   }
   const p = s.paliers, pal = [`💬 commentaire = ${p.commentaire}×${p.commentaire}`, `➕ abonnement = ${p.abonnement}×${p.abonnement}`, ...p.cadeaux.map((c) => `🪙 ${c.pieces} = ${c.taille}×${c.taille}`)];
   $('#paliers').innerHTML = ''; for (const t of pal) { const e = document.createElement('span'); e.textContent = t; $('#paliers').appendChild(e); }
-  $('#file').innerHTML = ''; for (const f of s.file.prochains) { const li = document.createElement('li'); li.innerHTML = '<span class="n"></span><span class="t"></span>'; li.querySelector('.n').textContent = f.name; li.querySelector('.t').textContent = f.taille + '×' + f.taille; $('#file').appendChild(li); }
+  const fcle = s.file.prochains.map((f) => f.id + f.taille).join('|');
+  if ($('#file').dataset.cle !== fcle) {
+    $('#file').dataset.cle = fcle; $('#file').innerHTML = '';
+    for (const f of s.file.prochains) {
+      const li = document.createElement('li'); li.innerHTML = '<img alt=""><span class="n"></span><span class="t"></span><button class="x danger" title="Retirer de la file (photo ou pseudo déplacé)">✕</button>';
+      const im = li.querySelector('img'), sans = (t) => { const d = document.createElement('span'); d.className = 'ini'; d.textContent = (f.name || '?').trim().charAt(0).toUpperCase(); d.title = t; im.replaceWith(d); };
+      if (f.avatar) { im.src = f.avatar; im.onerror = () => sans('photo introuvable : portrait dessiné'); } else sans('pas de photo : portrait dessiné');
+      li.querySelector('.n').textContent = f.name; li.querySelector('.t').textContent = f.taille + '×' + f.taille;
+      li.querySelector('.x').onclick = () => poster('/api/action', { action: 'retirer', id: f.id }).then(() => { toast('Retiré : ' + f.name); maj(); }).catch((e) => toast(e.message));
+      $('#file').appendChild(li);
+    }
+  }
   if (!s.file.prochains.length) $('#file').innerHTML = '<li class="vide">Personne pour l\'instant</li>';
+  const ph = s.photos || {}, e = ph.ecran, tot = ph.ok + ph.echec;
+  $('#photos').className = 'etat-photos ' + (!tot && !e ? '' : ph.echec > ph.ok || (e && e.dessinees > e.reelles) ? 'ko' : 'ok');
+  $('#photos').textContent = s.demo && !tot ? '📸 Photos de profil : démo = portraits dessinés (normal)'
+    : !tot ? '📸 Photos de profil : en attente du premier spectateur'
+    : `📸 Photos de profil : ${ph.ok} reçues de TikTok · ${ph.echec} introuvables (portrait dessiné)` + (e ? ` · à l'écran : ${e.reelles} vraies, ${e.dessinees} dessinées` : '');
 }
 const maj = () => api('/api/statut').then(rendre).catch(() => { $('#p-live').textContent = 'serveur arrêté'; $('#p-live').className = 'pastille ko'; });
 maj(); setInterval(maj, 2000);
@@ -136,6 +161,7 @@ maj(); setInterval(maj, 2000);
 document.querySelectorAll('[data-action]').forEach((b) => { b.onclick = () => poster('/api/action', { action: b.dataset.action }).then(() => { toast('OK'); maj(); }); });
 $('#b-pause').onclick = () => poster('/api/action', { action: 'pause' }).then(maj);
 $('#b-suivante').onclick = () => poster('/api/action', { action: 'piste_suivante' }).then(() => toast('Morceau suivant'));
+$('#turbo').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'turbo', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Turbo activé' : 'Turbo coupé')); };
 $('#m-actif').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'musique', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Musique activée' : 'Musique coupée')); };
 let tv; $('#m-vol').oninput = (e) => { edition = Date.now(); $('#m-vol-v').textContent = e.target.value; clearTimeout(tv); tv = setTimeout(() => poster('/api/reglage', { cle: 'volume_musique', valeur: +e.target.value }), 250); };
 let tvi; $('#vitesse').oninput = (e) => { edition = Date.now(); $('#vitesse-v').textContent = e.target.value + ' %'; clearTimeout(tvi); tvi = setTimeout(() => poster('/api/reglage', { cle: 'vitesse', valeur: +e.target.value }), 250); };

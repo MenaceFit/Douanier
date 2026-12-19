@@ -46,7 +46,11 @@ est refusée depuis Internet, et elle ne va **pas** dans LIVE Studio). Tu y trou
 - **Musiques** : glisse tes fichiers MP3 (ou m4a, ogg, wav, flac ; 80 Mo max) dans le cadre, ou clique dessus pour
   les choisir. Ils sont copiés dans le dossier `musique` et jouent tout de suite, au hasard et en boucle.
   « Retirer » enlève un morceau ; « Morceau suivant » passe au suivant ; interrupteur musique oui/non ; volume.
-- **Jeu** : pause, tour suivant, vider la file, vitesse des découpes, la file d'attente et les paliers.
+- **Jeu** : pause, tour suivant, vider la file, vitesse des découpes, **turbo** (file de 6 et plus : tours 20 à 40 %
+  plus rapides, `turbo=oui/non`), les paliers, et les 12 prochains **avec leur photo** : le bouton ✕ retire quelqu'un
+  de la file (photo ou pseudo déplacé).
+- **Photos de profil** : la ligne 📸 dit combien de photos TikTok ont été reçues et combien sont introuvables
+  (remplacées par un portrait dessiné). En vert : tout va bien.
 
 Sans tes musiques, c'est la musique originale du jeu (libre de droits). Une musique protégée peut faire couper le
 son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le dossier `musique`.
@@ -57,8 +61,9 @@ son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le d
 - **Pas de son** : active le son de la source dans LIVE Studio ; dans un navigateur, clique une fois dans la page.
 - **Image floue** : la source doit être en 1080 × 1920 et « Ajuster à l'écran » (pas « Remplir »).
 - **Le lien Cloudflare ne marche pas** : relance et choisis 2 (adresse locale), ou lis `lien_journal.txt`.
-- **Photo grise / dessin à la place de la photo** : TikTok n'a pas donné la photo (compte sans photo, ou réseau) :
-  un portrait dessiné à partir du pseudo la remplace.
+- **Dessin à la place de la photo** : regarde la ligne 📸 de la régie. Le compte n'a pas de photo, ou TikTok ne l'a
+  pas donnée : un portrait dessiné à partir du pseudo la remplace (la fenêtre serveur écrit `[PHOTO] photo
+  introuvable`). La photo est téléchargée dès que la personne commente, donc elle est prête quand son tour arrive.
 - **Ça rame** : si l'image descend sous 24 images/s, la page coupe toute seule les ombres (qualité réduite). Une carte
   graphique aide beaucoup pour les 200×200. Pour garder la qualité haute coûte que coûte : ajoute `?qualite=haute`
   à l'adresse de la source.

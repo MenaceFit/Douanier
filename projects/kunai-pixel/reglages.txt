@@ -13,6 +13,8 @@ rejouer_minutes=10
 
 # Vitesse des découpes, en % (100 = normal, 150 = plus rapide, 70 = plus lent) :
 vitesse=100
+# Turbo : quand la file est longue (6 personnes et plus), les tours vont 20 à 40 % plus vite. oui / non :
+turbo=oui
 
 # Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8766/regie ou dossier « musique » ;
 # ils remplacent la musique du jeu) :

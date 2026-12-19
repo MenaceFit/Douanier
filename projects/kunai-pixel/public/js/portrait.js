@@ -31,25 +31,39 @@ export function portraitDessine(nom, T = 256) {
   return c;
 }
 
-function chargerImage(url) {
+// adresse à charger : le serveur donne déjà « /img?u=… » (il relaie la photo de TikTok) ; une adresse https brute
+// est relayée de la même façon ; tout le reste (data:, blob:, chemin local) est chargé tel quel
+export function adresseImage(url) {
+  if (!url) return null;
+  if (/^https?:\/\//i.test(url)) return '/img?u=' + encodeURIComponent(url);
+  return url;
+}
+function chargerImage(url, ms) {
   return new Promise((ok) => {
-    const im = new Image(); im.crossOrigin = 'anonymous'; let fini = false;
-    const t = setTimeout(() => { if (!fini) { fini = true; ok(null); } }, 6000);
-    im.onload = () => { if (!fini) { fini = true; clearTimeout(t); ok(im); } };
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; let fini = false;
+    const t = setTimeout(() => { if (!fini) { fini = true; ok(null); } }, ms);
+    im.onload = () => { if (fini) return; fini = true; clearTimeout(t);
+      if (!(im.naturalWidth > 1)) return ok(null);
+      (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); };
     im.onerror = () => { if (!fini) { fini = true; clearTimeout(t); ok(null); } };
-    im.src = '/img?u=' + encodeURIComponent(url);
+    im.src = adresseImage(url);
   });
 }
 
-// source carrée (canvas ou image) d'un spectateur ; mise en cache par id
-export async function source(user) {
-  const cle = user.id || user.name;
-  if (cache.has(cle)) return cache.get(cle);
-  let s = null;
-  if (user.avatar) s = await chargerImage(user.avatar);
-  if (!s) s = portraitDessine(user.name || cle);
-  cache.set(cle, s); if (cache.size > 300) cache.delete(cache.keys().next().value);
-  return s;
+// source carrée (canvas ou image) d'un spectateur ; mise en cache par id (la promesse, pour ne charger qu'une fois
+// même si la file et le tour la demandent en même temps). Photo introuvable : portrait dessiné, nouvel essai 60 s après.
+export const stats = { reelles: 0, dessinees: 0 };
+export function source(user, ms = 5000) {
+  const cle = user.id || user.name, c = cache.get(cle);
+  if (c && (c.reel || !user.avatar || Date.now() - c.t < 60000)) return c.p;
+  const p = (async () => {
+    const im = user.avatar ? await chargerImage(user.avatar, ms) : null;
+    const e = cache.get(cle); if (e) e.reel = !!im;
+    if (im) { stats.reelles++; return im; }
+    stats.dessinees++; return portraitDessine(user.name || cle);
+  })();
+  cache.set(cle, { p, t: Date.now(), reel: false }); if (cache.size > 300) cache.delete(cache.keys().next().value);
+  return p;
 }
 
 // couleurs N×N (rognage centré, carré)

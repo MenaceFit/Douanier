@@ -90,3 +90,39 @@ test('régie : ajout et retrait d\'un MP3, réglage du volume écrit dans reglag
     assert.equal((await req('GET', '/regie', null, { 'cf-ray': 'abc' })).code, 403);
   } finally { await s.arreter(); }
 });
+
+test('photos de profil : jamais de .heic, essais dans l\'ordre, téléchargée dès l\'entrée dans la file', async () => {
+  const png = require('./png'), demandes = [];
+  const chercherImage = async (src) => { demandes.push(src); return /bon/.test(src) ? { type: 'image/png', data: png() } : null; };
+  const s = creerServeur({ ...base(), chercherImage }); const port = await s.demarrer();
+  try {
+    const u = s.toUser({ uniqueId: 'lea_42', nickname: 'Léa', avatarLarge: { urlList: [
+      'https://p16-sign-va.tiktokcdn.com/a~tplv-tiktokx-cropcenter:1080:1080.heic',
+      'https://p16-sign-va.tiktokcdn.com/mauvais~tplv-tiktokx-cropcenter:1080:1080.jpeg',
+      'https://p77-sign-va.tiktokcdn.com/bon~tplv-tiktokx-cropcenter:1080:1080.webp'] } });
+    assert.ok(u.avatar.startsWith('/img?'));
+    assert.ok(!decodeURIComponent(u.avatar).includes('.heic'), 'heic écarté');
+    assert.match(decodeURIComponent(u.avatar), /mauvais.*bon/, 'jpeg d\'abord, puis webp');
+    s.chat(u, 'salut'); await new Promise((r) => setTimeout(r, 50));
+    assert.equal(demandes.length, 2, 'préchargée dès le commentaire');
+    const r = await new Promise((ok) => http.get(`http://127.0.0.1:${port}${u.avatar}`, (x) => { const b = []; x.on('data', (c) => b.push(c)); x.on('end', () => ok({ code: x.statusCode, type: x.headers['content-type'], n: Buffer.concat(b).length })); }));
+    assert.equal(r.code, 200); assert.equal(r.type, 'image/png'); assert.ok(r.n > 60);
+    assert.equal(demandes.length, 2, 'servie depuis le cache');
+  } finally { await s.arreter(); }
+});
+
+test('régie : retirer une personne de la file, turbo quand la file est longue', async () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'kpt-')); fs.writeFileSync(path.join(dossier, 'reglages.txt'), 'turbo=oui\n');
+  const s = creerServeur(base({ dossier })); const port = await s.demarrer();
+  const req = (m, chemin, corps) => new Promise((ok) => { const r = http.request({ host: '127.0.0.1', port, path: chemin, method: m, headers: { 'Content-Type': 'application/json' } }, (x) => { const b = []; x.on('data', (c) => b.push(c)); x.on('end', () => ok({ code: x.statusCode, j: JSON.parse(Buffer.concat(b) || '{}') })); }); r.end(corps ? JSON.stringify(corps) : undefined); });
+  try {
+    for (let i = 0; i < 8; i++) s.chat({ id: 'u' + i, name: 'U' + i, avatar: null }, 'x');
+    assert.equal(s.file.total, 8);
+    assert.equal((await req('POST', '/api/action', { action: 'retirer', id: 'u3' })).code, 200);
+    assert.equal(s.file.total, 7); assert.equal(s.file.trouver('u3'), null);
+    assert.equal((await req('POST', '/api/action', { action: 'retirer', id: 'u3' })).code, 404);
+    assert.equal((await req('GET', '/api/statut')).j.turbo, true);
+    assert.equal((await req('POST', '/api/reglage', { cle: 'turbo', valeur: false })).code, 200);
+    assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), /turbo=non/);
+  } finally { await s.arreter(); }
+});

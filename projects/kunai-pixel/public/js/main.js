@@ -6,6 +6,7 @@ import * as P from './portrait.js';
 
 const $ = (s) => document.querySelector(s);
 const etat = window.__etat = { pret: false, tours: 0, erreurs: [], gpu: '', phase: 'chargement', courant: null };
+etat.photos = P.stats;
 const KF = window.KunaiFile;
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 let ws = null, reglages = { vitesse: 1, paliers: KF.PALIERS_DEFAUT }, enCours = null, enAttente = false, pause = false;
@@ -36,7 +37,8 @@ scene.on('surCompte', (n, _p, total) => {
 });
 scene.on('surCoupe', (s, nEt) => { sons.shing(s / nEt); pulse($('#compteur'), 1.06); });
 scene.on('surTic', (e, p) => { const t = now(); if (t - dernierTic > 28) { dernierTic = t; sons.tic(p); } });
-scene.on('surCoupes', (n) => { $('#n-coupes').textContent = fmt(n); });
+const coupesTxt = (n) => { $('#n-coupes').textContent = fmt(n); $('#u-coupes').textContent = n > 1 ? 'COUPES' : 'COUPE'; };
+scene.on('surCoupes', coupesTxt);
 scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'), 1.12); pulse($('#coupes'), 1.15); });
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
@@ -84,9 +86,17 @@ async function avatarDe(u) {
   const cle = u.id || u.name; if (vignettes.has(cle)) return vignettes.get(cle);
   const v = P.source(u).then((s) => P.vignette(s, 200)); vignettes.set(cle, v); if (vignettes.size > 400) vignettes.delete(vignettes.keys().next().value); return v;
 }
+let totalAvant = 0;
 async function majFile({ prochains = [], total = 0 } = {}) {
   const liste = $('#file-liste'), noms = $('#file-noms'), cles = prochains.map((u) => u.id + u.taille).join('|');
   $('#file-total b').textContent = total > 5 ? '×' + fmt(total) : '';
+  // quelqu'un rejoint la file : « +1 » qui s'envole au-dessus du compteur (un seul à la fois, pas de rafale)
+  if (total > totalAvant && totalAvant > 0 && !document.querySelector('.plus-un')) {
+    const p = document.createElement('div'); p.className = 'plus-un'; p.textContent = '+' + (total - totalAvant); $('#file').appendChild(p);
+    anime(p, [{ transform: 'translateY(0) scale(.6)', opacity: 0 }, { transform: 'translateY(-26px) scale(1.1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-70px) scale(1)', opacity: 0 }], 900, { easing: 'ease-out' }).finished.then(() => p.remove());
+    pulse($('#file-total'), 1.25);
+  }
+  totalAvant = total;
   if (liste.dataset.cles === cles) return;
   const avant = (liste.dataset.cles || '').split('|')[0]; liste.dataset.cles = cles;
   liste.innerHTML = ''; noms.innerHTML = '';
@@ -129,19 +139,19 @@ async function jouer(m) {
     const k = caseDe(N, m.pourquoi);
     document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
     const t = $('#titre'); t.className = 'inconnu'; titre('?');
-    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`;
-    $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; $('#n-coupes').textContent = '0';
+    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1);
+    $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
-    await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: reglages.vitesse || 1, theme: m.theme || 0 });
+    await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
     etat.tours++;
   } catch (e) { etat.erreurs.push(String(e && e.stack || e)); envoyer({ type: 'erreur', texte: 'tour : ' + e }); }
-  envoyer({ type: 'fini', id: m.id });
+  envoyer({ type: 'fini', id: m.id, photos: P.stats });
   enCours = null; etat.courant = null; etat.phase = 'entre-deux';
   const suite = fileTours.shift(); if (suite) jouer(suite);
 }
 function attente() {
   if (enCours) return; enAttente = true; etat.phase = 'attente'; $('#attente').hidden = false;
-  titre(''); $('#taille').hidden = true; $('#compte').textContent = '0'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; $('#n-coupes').textContent = '0';
+  titre(''); $('#taille').hidden = true; $('#compte').textContent = '0'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
   document.querySelectorAll('.pal').forEach((e) => e.classList.remove('actif'));
 }
 

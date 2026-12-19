@@ -89,4 +89,8 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #attente .petit { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 42px; text-shadow: 0 3px 6px #000; }
 #pause { position: absolute; top: 900px; left: 0; width: 1080px; text-align: center; font-size: 130px; }
 #info-son[hidden] { display: none !important; }
-#info-son { position: absolute; top: 30px; z-index: 9; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.75); }
+#info-son { position: absolute; top: 6px; white-space: nowrap; font-size: 22px !important; z-index: 9; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.75); }
+#turbo { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #1a1030; background: linear-gradient(#fff36b, #ffb020); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #b86a00; animation: hoche 0.9s ease-in-out infinite; }
+#turbo[hidden] { display: none; }
+.plus-un { position: absolute; right: 26px; bottom: -40px; z-index: 3; font-size: 46px; color: #5dff9b; -webkit-text-stroke: 7px #15121b; paint-order: stroke fill; pointer-events: none; }
+#u-coupes { font-style: normal; }

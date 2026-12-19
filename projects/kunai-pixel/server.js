@@ -20,7 +20,7 @@ const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
 const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
-  rejouer_minutes: 10, vitesse: 100, musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+  rejouer_minutes: 10, vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
 const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
@@ -36,7 +36,7 @@ function lireReglages(fichier) {
   cadeaux.sort((a, b) => a.pieces - b.pieces);
   return {
     paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: cadeaux[0].taille, cadeaux },
-    rejouerMs: num(r.rejouer_minutes, 10, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100,
+    rejouerMs: num(r.rejouer_minutes, 10, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'),
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
 }
@@ -66,18 +66,32 @@ function creerServeur(options = {}) {
   const cumulCadeaux = new Map();   // pièces offertes par personne pendant ce live (un cadeau qui s'ajoute à d'autres peut passer un palier)
 
   // ---------- photos de profil : récupérées par le serveur (la page ne peut pas les lire directement sur le site de TikTok)
-  const cacheImg = new Map();
-  async function chercherImage(src) {
-    let host = ''; try { host = new URL(src).hostname; } catch {}
-    if (!IMG_HOTES.test(host)) return null;
-    if (cacheImg.has(src)) return cacheImg.get(src);
-    const p = (async () => { try { const r = await fetch(src, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return null;
-      return { type: r.headers.get('content-type') || 'image/jpeg', data: Buffer.from(await r.arrayBuffer()) }; } catch { return null; } })();
-    cacheImg.set(src, p); if (cacheImg.size > 600) cacheImg.delete(cacheImg.keys().next().value);
-    const v = await p; if (!v) cacheImg.delete(src); return v;
+  // Plusieurs adresses par photo (TikTok en donne 2 ou 3) : on essaie dans l'ordre, la première image valide gagne.
+  // En-têtes de navigateur : certains serveurs d'images de TikTok refusent une requête « nue ».
+  const cacheImg = new Map(), photos = { ok: 0, echec: 0 }; let photosEcran = null;
+  const chercher = o.chercherImage || (async (src) => {
+    const r = await fetch(src, { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+      Referer: 'https://www.tiktok.com/', Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8' } });
+    if (!r.ok) return null;
+    return { type: r.headers.get('content-type') || '', data: Buffer.from(await r.arrayBuffer()) };
+  });
+  const imageValide = (v) => v && v.data && v.data.length > 60 && /^image\/(jpe?g|png|webp|gif|avif)/i.test(v.type || '') ? v : null;
+  async function chercherImage(liste) {
+    const srcs = [].concat(liste).filter((x) => { try { return IMG_HOTES.test(new URL(x).hostname); } catch { return false; } }).slice(0, 4);
+    if (!srcs.length) return null;
+    const cle = srcs[0];
+    if (cacheImg.has(cle)) return cacheImg.get(cle);
+    const p = (async () => { for (const src of srcs) { try { const v = imageValide(await chercher(src)); if (v) return v; } catch {} } return null; })();
+    cacheImg.set(cle, p); if (cacheImg.size > 600) cacheImg.delete(cacheImg.keys().next().value);
+    const v = await p;
+    if (v) photos.ok++; else { photos.echec++; cacheImg.delete(cle); log(`[PHOTO] photo introuvable (${new URL(cle).hostname}) : portrait dessiné à la place`); }
+    return v;
   }
-  const imgUrl = (src) => (src ? '/img?u=' + encodeURIComponent(src) : null);
-  const imgSrc = (url) => { try { return url && url.startsWith('/img?') ? new URL(url, 'http://x').searchParams.get('u') : null; } catch { return null; } };
+  // /img?u=a&u=b… : la page n'a qu'une adresse à charger, le serveur fait les essais
+  const imgUrl = (srcs) => { const l = [].concat(srcs || []).filter(Boolean).slice(0, 3); return l.length ? '/img?' + l.map((x) => 'u=' + encodeURIComponent(x)).join('&') : null; };
+  const imgListe = (url) => { try { return url && url.startsWith('/img?') ? new URL(url, 'http://x').searchParams.getAll('u') : []; } catch { return []; } };
+  const prechauffer = (user) => { const l = imgListe(user && user.avatar); if (l.length) chercherImage(l).catch(() => {}); };
+  const imgSrc = (url) => imgListe(url)[0] || null;
 
   // ---------- clé du lien https (Cloudflare) : depuis Internet, la page ne s'ouvre qu'avec ?k=<cle_page.txt>
   let PAGE_KEY = null, pageKeyAt = 0;
@@ -118,7 +132,7 @@ function creerServeur(options = {}) {
   async function api(req, res, u) {
     if (fromInternet(req)) return json(res, 403, { erreur: 'régie réservée à l\'ordinateur du live' });
     if (u.pathname === '/api/statut') return json(res, 200, { demo, connecte: !!lastRoom && !!conn, compte: o.utilisateur, tours: nTours, chats: nChats, pause,
-      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers,
+      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, photos: { ...photos, ecran: photosEcran },
       ecrans: [...wss.clients].filter((c) => c.pret).length });
     if (u.pathname === '/api/musique' && req.method === 'POST') {
       const nom = nomPiste(u.searchParams.get('nom'));
@@ -137,13 +151,15 @@ function creerServeur(options = {}) {
     }
     if (u.pathname === '/api/reglage' && req.method === 'POST') {
       let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
-      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))) };
+      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non') };
       if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
-      ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (c.cle !== 'vitesse') envoyerMusique(); return json(res, 200, { ok: true });
+      ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (/^(musique|volume_musique)$/.test(c.cle)) envoyerMusique(); return json(res, 200, { ok: true });
     }
     if (u.pathname === '/api/action' && req.method === 'POST') {
       let c; try { c = JSON.parse(String(await lireCorps(req, 1024))); } catch { return json(res, 400, { erreur: 'json' }); }
-      if (c.action === 'piste_suivante') envoyerTous({ type: 'piste_suivante' }); else regie(c.action);
+      if (c.action === 'piste_suivante') envoyerTous({ type: 'piste_suivante' });
+      else if (c.action === 'retirer') { const e = file.trouver(String(c.id || '')); if (!e || !file.retirer(e.id)) return json(res, 404, { erreur: 'plus dans la file' }); envoyerFile(); log(`[RÉGIE] ${e.name} retiré de la file`); }
+      else regie(c.action);
       return json(res, 200, { ok: true });
     }
     return json(res, 404, { erreur: 'inconnu' });
@@ -154,9 +170,9 @@ function creerServeur(options = {}) {
     if (!keyOk(req, u)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Accès refusé : ouvre le lien complet affiché par la fenêtre « Kunai Pixel - lien https » (avec ?k=…).'); }
     if (fromInternet(req) && u.searchParams.get('k') === pageKey()) res.setHeader('Set-Cookie', 'pk=' + pageKey() + '; Path=/; Secure; SameSite=None');
     if (u.pathname === '/img') {
-      const v = await chercherImage(u.searchParams.get('u') || '');
+      const v = await chercherImage(u.searchParams.getAll('u'));
       if (!v) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': v.type, 'Cache-Control': 'max-age=3600' }); return res.end(v.data);
+      res.writeHead(200, { 'Content-Type': v.type, 'Cache-Control': 'max-age=3600', 'Access-Control-Allow-Origin': '*' }); return res.end(v.data);
     }
     if (u.pathname.startsWith('/api/')) return api(req, res, u);
     if (u.pathname === '/regie') { if (fromInternet(req)) { res.writeHead(403); return res.end(); } return servirFichier(res, PUB, 'regie.html'); }
@@ -178,7 +194,7 @@ function creerServeur(options = {}) {
     ws.on('message', (b) => {
       let m; try { m = JSON.parse(b); } catch { return; }
       if (m.type === 'pret') { ws.pret = true; if (courant) ws.send(JSON.stringify({ type: 'tour', ...courant })); else lancerSuivant(); }
-      else if (m.type === 'fini' && courant && m.id === courant.id) terminerTour();
+      else if (m.type === 'fini' && courant && m.id === courant.id) { if (m.photos) photosEcran = { reelles: +m.photos.reelles || 0, dessinees: +m.photos.dessinees || 0 }; terminerTour(); }
       else if (m.type === 'regie' && !fromInternet(req)) regie(m.action);
       else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
       else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
@@ -192,7 +208,9 @@ function creerServeur(options = {}) {
     const e = file.suivant(); envoyerFile();
     if (!e) { envoyerTous({ type: 'attente' }); return; }
     nTours++; theme = (theme + 1) % THEMES;
-    courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, n: nTours, pourquoi: e.pourquoi };
+    // file longue : les tours s'accélèrent un peu pour que tout le monde passe (turbo=non dans reglages.txt pour l'éviter)
+    const turbo = REG.turbo ? (file.total >= 15 ? 1.4 : file.total >= 6 ? 1.2 : 1) : 1;
+    courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, n: nTours, pourquoi: e.pourquoi, turbo };
     log(`[TOUR ${nTours}] ${e.name} · ${e.taille}×${e.taille} (${e.pourquoi}) · reste ${file.total}`);
     envoyerTous({ type: 'tour', ...courant });
     clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.id === e.id) { log('[TOUR] pas de fin reçue de la page : suivant'); terminerTour(); } }, o.finTourMaxMs);
@@ -201,6 +219,7 @@ function creerServeur(options = {}) {
   function proposer(user, taille, pourquoi, texte) {
     const r = file.ajouter(user, taille, pourquoi);
     if (!r.ok) return r;
+    prechauffer(user);   // la photo est téléchargée dès l'entrée dans la file : elle est prête quand son tour arrive
     if (r.monte && texte) envoyerTous({ type: 'notif', texte, name: user.name, avatar: user.avatar, taille });
     envoyerFile();
     if (!courant) lancerSuivant();
@@ -243,8 +262,10 @@ function creerServeur(options = {}) {
     const nick = nomPropre(u.nickname), name0 = /[\p{L}\p{N}]/u.test(nick) && nick.length <= 24 ? nick : (/[\p{L}\p{N}]/u.test(handle) ? handle : 'anonyme');
     const listes = [u.avatarLarge, u.avatarMedium, u.avatarThumb, u.profilePicture].map((a) => a?.urlList || a?.url || []);
     const toutes = listes.flat().filter((x) => typeof x === 'string');
-    const src = toutes.find((x) => /\.jpe?g/.test(x)) || toutes.find((x) => /\.webp|\.png/.test(x)) || toutes[0] || null;
-    return { id: String(id), name: isBad(name0) || isBad(handle) ? 'anonyme' : name0, avatar: imgUrl(src) };
+    // jpeg d'abord, puis webp/png ; jamais .heic (Chrome ne sait pas l'afficher) ; plus grande photo d'abord (avatarLarge)
+    const ok = [...new Set(toutes.filter((x) => /^https:\/\//.test(x) && !/\.heic/i.test(x)))];
+    const tri = [...ok.filter((x) => /\.jpe?g/i.test(x)), ...ok.filter((x) => /\.(webp|png)/i.test(x)), ...ok.filter((x) => !/\.(jpe?g|webp|png)/i.test(x))];
+    return { id: String(id), name: isBad(name0) || isBad(handle) ? 'anonyme' : name0, avatar: imgUrl(tri) };
   }
   function lireCadeau(d) {
     const g = d.gift || d.giftDetails || d.extendedGiftInfo || {};

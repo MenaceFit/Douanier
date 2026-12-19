@@ -25,7 +25,16 @@ Page → serveur : `pret`, `fini {id}`, `regie {action}`, `erreur`, `ecran`.
 ## API de régie (refusée si en-tête cf-connecting-ip / cf-ray / x-forwarded-for, donc jamais via Cloudflare)
 `GET /api/statut` · `POST /api/musique?nom=` (corps brut, 80 Mo, extensions audio seulement, nom réduit au nom de
 fichier) · `DELETE /api/musique?nom=` · `POST /api/reglage {cle: musique|volume_musique|vitesse, valeur}` (réécrit
-`reglages.txt`) · `POST /api/action {action}`. Page `/regie`.
+`reglages.txt`) · `POST /api/action {action}` (pause, suivant, vider, piste_suivante, retirer + id). Page `/regie`.
+
+## Photos de profil
+`toUser` garde jusqu'à 3 adresses (jpeg puis webp/png, jamais .heic) → `/img?u=a&u=b&u=c`. Le serveur les essaie dans
+l'ordre avec des en-têtes de navigateur, garde l'image en cache, et la **précharge dès l'entrée dans la file**. La page
+charge `/img?…` tel quel (`adresseImage`) ; `P.stats` {reelles, dessinees} remonte dans `fini`. Injection de test :
+`creerServeur({ chercherImage })`. Bug corrigé le 19/12 : la page ré-enveloppait `/img?u=/img?u=…` → toujours le portrait dessiné.
+
+## Rythme
+≈ 3 s par photo (passes 170 → 72 ms) ; `turbo` ×1,2 dès 6 en file, ×1,4 dès 15 (`courant.turbo`).
 
 ## Interface (1080×1920)
 File (5 cases + ×total) → « ? »/pseudo doré → pastille taille → plateau 3D (décors brillants par thème) → N COUPES →

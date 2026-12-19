@@ -22,3 +22,22 @@ test('la page joue un tour complet sans erreur', { skip: !chromium && 'Playwrigh
     assert.match(await p.textContent('#compte'), /\d/);
   } finally { await nav.close(); await s.arreter(); }
 });
+
+test('une vraie photo de profil TikTok (relayée par le serveur) est utilisée, pas le portrait dessiné', { skip: !chromium && 'Playwright absent', timeout: 120000 }, async () => {
+  const png = require('./png');
+  const s = creerServeur({ port: 0, demo: false, live: false, log: () => {}, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'kpn-')),
+    chercherImage: async () => ({ type: 'image/png', data: png(96, [230, 20, 30]) }) });
+  const port = await s.demarrer();
+  const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const p = await nav.newPage({ viewport: { width: 540, height: 960 } });
+    const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message));
+    await p.goto(`http://127.0.0.1:${port}/?vitesse=3`);
+    await p.waitForFunction(() => window.__etat && window.__etat.pret, null, { timeout: 30000 });
+    s.chat(s.toUser({ uniqueId: 'sam_test', nickname: 'Sam', avatarThumb: { urlList: ['https://p16-sign.tiktokcdn-eu.com/x~tplv-tiktokx-cropcenter:100:100.jpeg'] } }), 'coucou');
+    await p.waitForFunction(() => window.__etat.tours >= 1, null, { timeout: 90000 });
+    const ph = await p.evaluate(() => window.__etat.photos);
+    assert.ok(ph.reelles >= 1, JSON.stringify(ph)); assert.equal(ph.dessinees, 0);
+    assert.deepEqual(erreurs, []);
+  } finally { await nav.close(); await s.arreter(); }
+});

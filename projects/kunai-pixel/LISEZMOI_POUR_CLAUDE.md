@@ -33,6 +33,17 @@ l'ordre avec des en-têtes de navigateur, garde l'image en cache, et la **préch
 charge `/img?…` tel quel (`adresseImage`) ; `P.stats` {reelles, dessinees} remonte dans `fini`. Injection de test :
 `creerServeur({ chercherImage })`. Bug corrigé le 19/12 : la page ré-enveloppait `/img?u=/img?u=…` → toujours le portrait dessiné.
 
+## Cadence et qualité
+Une seule horloge : `tween` s'inscrit dans `tics`, la boucle de la page appelle `tic()` puis dessine, à 30 i/s
+(`?ips=60`). Filet `setInterval` si la page est cachée. `scene.qualite(2|1|0)` (2 : ombres 2048 ; 1 : 1024, décors
+sans ombre, tuiles simplifiées ; 0 : sans ombres) ; auto : 2 fenêtres de 5 s sous 80 % → un cran de moins. La page
+envoie `perf {ips, cible, niveau}` toutes les 5 s (régie 🖥). `qualite=auto|haute|moyenne|basse` dans reglages.txt.
+Seules les cases utilisées sont envoyées au GPU (`addUpdateRange`).
+
+## Repasser / rediffusion
+`FilePixel({ libreSous })` : délai `rejouerMs` ignoré si moins de `libreSous` en file. Rediffusion (serveur) : file vide
+`rediffMs` (8 s) → tour `pourquoi: 'rediff'` d'un des 30 derniers passés (jamais en démo, 40 d'affilée au plus).
+
 ## Rythme
 ≈ 3 s par photo (passes 170 → 72 ms) ; `turbo` ×1,2 dès 6 en file, ×1,4 dès 15 (`courant.turbo`).
 

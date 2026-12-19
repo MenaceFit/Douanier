@@ -71,7 +71,7 @@ export class Scene {
       const creux = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.045, 7.9), new THREE.MeshStandardMaterial({ color: '#2b313b', roughness: 0.8 })); creux.position.y = 0.002; g.add(creux);
       this.themes.push({ g, fond: '#141b28', nom: 'nuit' });
     }
-    this.decors();
+    this.decors(); this.niveau = 2;
     for (const t of this.themes) { t.g.visible = false; this.s.add(t.g); }
     // pétales (thème sakura)
     const pg = new THREE.PlaneGeometry(0.28, 0.28), pm = new THREE.MeshStandardMaterial({ map: tex(TX.petaleSprite()), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
@@ -137,10 +137,18 @@ export class Scene {
     place(2, toro(), -6.4, -4.6, 0.3, 1.05); place(2, toro(), 6.4, 4.9, -0.2, 1.15);
     place(2, amas(['#5fd7ff', '#3d8bff', '#b9f0ff'], 8, 0.9, 31), -6.2, 5.0, 0, 1.15); place(2, amas(['#7a7f8c', '#5c606b', '#9aa0ad'], 6, 0.55, 3), 6.2, -4.4, 0, 1);
   }
-  qualiteBasse() {
-    this.basse = true; this.r.shadowMap.enabled = false;
-    this.s.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); if (o.isPointLight) o.visible = false; });
+  // qualité : 2 = complète, 1 = ombres allégées (carte 1024, décors sans ombre, tuiles plus simples), 0 = sans ombres
+  qualite(n) {
+    n = Math.max(0, Math.min(2, n)); if (n === this.niveau) return; this.niveau = n;
+    this.basse = n < 2;
+    const sh = n === 2 ? 2048 : 1024;
+    if (this.soleil.shadow.mapSize.x !== sh) { this.soleil.shadow.mapSize.set(sh, sh); if (this.soleil.shadow.map) { this.soleil.shadow.map.dispose(); this.soleil.shadow.map = null; } }
+    this.r.shadowMap.enabled = n > 0;
+    for (const t of this.themes) t.g.traverse((o) => { if (o.isMesh) o.castShadow = n === 2; if (o.isPointLight) o.visible = n > 0; });
+    this.petales.count = n === 2 ? 140 : 70;
+    this.s.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   }
+  qualiteBasse() { this.qualite(0); }
   theme(i) {
     this.iTheme = i % this.themes.length;
     this.themes.forEach((t, k) => { t.g.visible = k === this.iTheme; });
@@ -269,6 +277,9 @@ export class Scene {
       let f = 1; if (lumiere !== null) { const d = (C[o] + C[o + 1]) * 0.7071 - lumiere; f = 1 + 1.3 * Math.exp(-d * d * 1.8); }
       K[i * 3] = C[o + 5] * f; K[i * 3 + 1] = C[o + 6] * f; K[i * 3 + 2] = C[o + 7] * f;
     }
+    // n'envoyer à la carte graphique que les cases utilisées (et pas les 40 000 places réservées)
+    m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, Math.max(1, n) * 16);
+    m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, Math.max(1, n) * 3);
     m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
   }
 

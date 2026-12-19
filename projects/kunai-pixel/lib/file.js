@@ -14,8 +14,9 @@
   }
 
   class FilePixel {
-    constructor({ horloge = Date.now, rejouerMs = 10 * 60000, max = 500 } = {}) {
-      this.horloge = horloge; this.rejouerMs = rejouerMs; this.max = max;
+    // libreSous : si moins de libreSous personnes attendent, on peut repasser tout de suite en commentant (live calme)
+    constructor({ horloge = Date.now, rejouerMs = 10 * 60000, max = 500, libreSous = 0 } = {}) {
+      this.horloge = horloge; this.rejouerMs = rejouerMs; this.max = max; this.libreSous = libreSous;
       this.entrees = []; this.joue = new Map(); this.n = 0;
     }
     get total() { return this.entrees.length; }
@@ -31,7 +32,7 @@
         e.taille = taille; this.trier(); return { ok: true, monte: true, entree: e };
       }
       const t = this.joue.get(user.id);
-      if (pourquoi === 'commentaire' && t !== undefined && this.horloge() - t < this.rejouerMs) return { ok: false, raison: 'recent' };
+      if (pourquoi === 'commentaire' && t !== undefined && this.entrees.length >= this.libreSous && this.horloge() - t < this.rejouerMs) return { ok: false, raison: 'recent' };
       if (this.entrees.length >= this.max) {   // file pleine : on remplace la dernière entrée seulement si on est plus grand
         const der = this.entrees[this.entrees.length - 1];
         if (!der || der.taille >= taille) return { ok: false, raison: 'pleine' };

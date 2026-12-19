@@ -8,13 +8,21 @@ taille_abonnement=96
 # (deux cadeaux de 5 = 10 pièces). Tailles possibles : 16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200.
 cadeaux=1:80, 10:96, 30:128, 100:160, 199:200
 
-# Une même personne ne repasse pas avant ce nombre de minutes en commentant (un cadeau la fait toujours repasser) :
-rejouer_minutes=10
+# Repasser : une personne qui a déjà joué peut repasser en commentant à nouveau après ce nombre de minutes
+# (un cadeau la fait toujours repasser) :
+rejouer_minutes=3
+# … et tout de suite (sans attendre) quand moins de ce nombre de personnes attendent (live calme) :
+repasser_si_moins_de=3
+# Rediffusion : file vide depuis 8 s → la photo d'un spectateur déjà passé est retranchée (oui / non) :
+rediffusion=oui
 
 # Vitesse des découpes, en % (100 = normal, 150 = plus rapide, 70 = plus lent) :
 vitesse=100
 # Turbo : quand la file est longue (6 personnes et plus), les tours vont 20 à 40 % plus vite. oui / non :
 turbo=oui
+
+# Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne (ombres légères), basse (sans ombres) :
+qualite=auto
 
 # Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8766/regie ou dossier « musique » ;
 # ils remplacent la musique du jeu) :

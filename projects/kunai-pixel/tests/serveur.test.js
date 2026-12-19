@@ -126,3 +126,18 @@ test('régie : retirer une personne de la file, turbo quand la file est longue',
     assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), /turbo=non/);
   } finally { await s.arreter(); }
 });
+
+test('rediffusion : file vide, la photo d\'un spectateur déjà passé est retranchée ; un commentaire reprend la main', async () => {
+  const WebSocket = require('ws');
+  const s = creerServeur(base({ rediffMs: 60 })); const port = await s.demarrer();
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/`); const recus = [];
+  ws.on('message', (b) => { const m = JSON.parse(b); recus.push(m); if (m.type === 'tour') setTimeout(() => ws.send(JSON.stringify({ type: 'fini', id: m.id })), 20); });
+  await new Promise((r) => ws.on('open', r)); ws.send(JSON.stringify({ type: 'pret' }));
+  const attendre = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 20)); assert.ok(f()); };
+  try {
+    s.chat({ id: 'ana', name: 'Ana', avatar: null }, 'x');
+    await attendre(() => recus.some((m) => m.type === 'tour' && m.pourquoi === 'rediff' && m.name === 'Ana'));
+    s.chat({ id: 'ana', name: 'Ana', avatar: null }, 'encore');   // file vide : repasse tout de suite en commentant
+    await attendre(() => recus.filter((m) => m.type === 'tour' && m.pourquoi === 'commentaire').length >= 2);
+  } finally { ws.close(); await s.arreter(); }
+});

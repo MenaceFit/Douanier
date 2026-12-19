@@ -1,5 +1,5 @@
 // Page du live Kunai Pixel : reçoit les tours du serveur (WebSocket), joue la découpe 3D, met à jour l'interface.
-import { now, attendre, anime, avancer, VIDEO } from './horloge.js';
+import { now, attendre, anime, avancer, tic, VIDEO } from './horloge.js';
 import { Scene } from './scene.js';
 import { Sons, JournalSons, rendreJournal } from './sons.js';
 import * as P from './portrait.js';
@@ -139,7 +139,7 @@ async function jouer(m) {
     const k = caseDe(N, m.pourquoi);
     document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
     const t = $('#titre'); t.className = 'inconnu'; titre('?');
-    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1);
+    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff';
     $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
@@ -159,6 +159,9 @@ function attente() {
 function traiter(m) {
   if (m.type === 'etat') {
     reglages = { vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT }; majPaliers(reglages.paliers);
+    // qualité choisie dans la régie / reglages.txt : auto (descend toute seule si ça rame), haute, moyenne, basse
+    if (m.qualite && m.qualite !== reglages.qualiteVue && !VIDEO) { reglages.qualiteVue = m.qualite; const nv = { haute: 2, moyenne: 1, basse: 0 }[m.qualite];
+      window.__qualiteAuto = m.qualite === 'auto' && !/qualite=haute/.test(location.search); scene.qualite(nv ?? 2); }
     if (m.musique) sons.regler(m.musique);
     pause = !!m.pause; $('#pause').hidden = !pause;
     if (m.file) majFile(m.file);
@@ -199,14 +202,32 @@ if (VIDEO) {
     return btoa(s);
   };
 } else {
-  // qualité automatique : si l'ordinateur peine (moins de ~24 images/s pendant 4 s), ombres coupées et tuiles simplifiées
-  let tPrec = performance.now(), cumul = 0, nImg = 0, baisse = false;
-  const boucle = () => {
-    const t = performance.now(), dt = t - tPrec; tPrec = t;
-    if (!baisse && !/qualite=haute/.test(location.search) && !document.hidden && dt < 500) { cumul += dt; nImg++; if (cumul > 4000) { if (nImg / (cumul / 1000) < 24) { baisse = true; scene.qualiteBasse(); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(nImg / (cumul / 1000))} images/s) : qualité réduite` }); } cumul = 0; nImg = 0; } }
+  // Cadence : 30 images/s par défaut (TikTok diffuse en 30 i/s : en dessiner plus ne sert à rien et fait chauffer
+  // le PC, qui doit aussi encoder le live). ?ips=60 pour un écran local.
+  // Qualité automatique, par paliers : si l’image tombe sous 80 % de la cadence pendant 10 s, la scène s'allège
+  // d'un cran (2 → ombres plus légères, 1 → sans ombres) ; ?qualite=haute pour l'empêcher.
+  const q = new URLSearchParams(location.search), IPS = Math.max(15, Math.min(120, +q.get('ips') || 30)), pasMs = 1000 / IPS;
+  window.__qualiteAuto = !/qualite=haute/.test(location.search);
+  let tPrec = performance.now(), tImg = 0, cumul = 0, nImg = 0, ralenti = 0, dernier = performance.now();
+  const dessiner = (t) => { tic(); image(now()); dernier = t; };
+  const boucle = (t) => {
+    requestAnimationFrame(boucle);
+    if (t - tImg < pasMs - 1.5) return;               // pas encore l'heure de la prochaine image
+    tImg = t;
+    const dt = t - tPrec; tPrec = t; dessiner(t);
     etat.fps = dt > 0 ? Math.round(1000 / dt) : 0;
-    image(now()); requestAnimationFrame(boucle);
+    if (document.hidden || dt > 500) return;
+    cumul += dt; nImg++;
+    if (cumul > 5000) {
+      const ips = nImg / (cumul / 1000); etat.ipsMoy = Math.round(ips); cumul = 0; nImg = 0;
+      if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
+        if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne (ombres allégées)' : 'basse (sans ombres)'}` }); }
+      } else ralenti = 0;
+      envoyer({ type: 'perf', ips: Math.round(ips), cible: IPS, niveau: scene.niveau, gpu: etat.gpu });
+    }
   };
   requestAnimationFrame(boucle);
+  // page cachée (rAF arrêté) : le tour continue quand même, sinon la file se bloque
+  setInterval(() => { const t = performance.now(); if (t - dernier > 700) dessiner(t); }, 250);
 }
 document.fonts.ready.then(() => { connecter(); });

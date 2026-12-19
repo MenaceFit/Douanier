@@ -20,7 +20,7 @@ const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
 const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
-  rejouer_minutes: 10, vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+  rejouer_minutes: 3, repasser_si_moins_de: 3, rediffusion: 'oui', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
 const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
@@ -36,7 +36,8 @@ function lireReglages(fichier) {
   cadeaux.sort((a, b) => a.pieces - b.pieces);
   return {
     paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: cadeaux[0].taille, cadeaux },
-    rejouerMs: num(r.rejouer_minutes, 10, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'),
+    rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'oui'),
+    qualite: /^(auto|haute|moyenne|basse)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
 }
@@ -59,16 +60,16 @@ function creerServeur(options = {}) {
   const REG_TXT = path.join(o.dossier, 'reglages.txt');
   const lire = () => ({ ...lireReglages(REG_TXT), ...(o.reglagesForces || {}) });
   let REG = lire();
-  try { fs.watchFile(REG_TXT, { interval: 2000 }, () => { REG = lire(); file.rejouerMs = REG.rejouerMs; log(`[RÉGLAGES] commentaire ${REG.paliers.commentaire}×${REG.paliers.commentaire} · abonnement ${REG.paliers.abonnement} · cadeaux ${REG.paliers.cadeaux.map((c) => c.pieces + ' pièces = ' + c.taille).join(', ')}`); envoyerTous(msgEtat()); }); } catch {}
+  try { fs.watchFile(REG_TXT, { interval: 2000 }, () => { REG = lire(); file.rejouerMs = REG.rejouerMs; file.libreSous = REG.libreSous; log(`[RÉGLAGES] commentaire ${REG.paliers.commentaire}×${REG.paliers.commentaire} · abonnement ${REG.paliers.abonnement} · cadeaux ${REG.paliers.cadeaux.map((c) => c.pieces + ' pièces = ' + c.taille).join(', ')}`); envoyerTous(msgEtat()); }); } catch {}
 
-  const file = new FilePixel({ horloge: o.horloge, rejouerMs: REG.rejouerMs });
+  const file = new FilePixel({ horloge: o.horloge, rejouerMs: REG.rejouerMs, libreSous: REG.libreSous });
   let courant = null, finTour = null, pause = false, nTours = 0, theme = 0, lastRoom = null, conn = null, nChats = 0;
   const cumulCadeaux = new Map();   // pièces offertes par personne pendant ce live (un cadeau qui s'ajoute à d'autres peut passer un palier)
 
   // ---------- photos de profil : récupérées par le serveur (la page ne peut pas les lire directement sur le site de TikTok)
   // Plusieurs adresses par photo (TikTok en donne 2 ou 3) : on essaie dans l'ordre, la première image valide gagne.
   // En-têtes de navigateur : certains serveurs d'images de TikTok refusent une requête « nue ».
-  const cacheImg = new Map(), photos = { ok: 0, echec: 0 }; let photosEcran = null;
+  const cacheImg = new Map(), photos = { ok: 0, echec: 0 }; let photosEcran = null, perfEcran = null;
   const chercher = o.chercherImage || (async (src) => {
     const r = await fetch(src, { signal: AbortSignal.timeout(5000), headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
       Referer: 'https://www.tiktok.com/', Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8' } });
@@ -119,7 +120,7 @@ function creerServeur(options = {}) {
     const re = new RegExp('^(\\s*' + cle + '\\s*[=:]).*$', 'mi');
     t = re.test(t) ? t.replace(re, `${cle}=${val}`) : t.replace(/\s*$/, '') + `\r\n${cle}=${val}\r\n`;
     try { fs.writeFileSync(REG_TXT, t); } catch (e) { log('[RÉGIE] reglages.txt non enregistré : ' + e.message); }
-    REG = lire(); file.rejouerMs = REG.rejouerMs; envoyerTous(msgEtat());
+    REG = lire(); file.rejouerMs = REG.rejouerMs; file.libreSous = REG.libreSous; envoyerTous(msgEtat());
   }
   const nomPiste = (n) => path.basename(String(n || '')).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 120);
   function lireCorps(req, max) {
@@ -132,7 +133,7 @@ function creerServeur(options = {}) {
   async function api(req, res, u) {
     if (fromInternet(req)) return json(res, 403, { erreur: 'régie réservée à l\'ordinateur du live' });
     if (u.pathname === '/api/statut') return json(res, 200, { demo, connecte: !!lastRoom && !!conn, compte: o.utilisateur, tours: nTours, chats: nChats, pause,
-      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, photos: { ...photos, ecran: photosEcran },
+      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, rediffusion: REG.rediff, qualite: REG.qualite, perf: perfEcran, photos: { ...photos, ecran: photosEcran },
       ecrans: [...wss.clients].filter((c) => c.pret).length });
     if (u.pathname === '/api/musique' && req.method === 'POST') {
       const nom = nomPiste(u.searchParams.get('nom'));
@@ -151,7 +152,8 @@ function creerServeur(options = {}) {
     }
     if (u.pathname === '/api/reglage' && req.method === 'POST') {
       let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
-      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non') };
+      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'),
+        qualite: (v) => (/^(auto|haute|moyenne|basse)$/.test(String(v)) ? String(v) : 'auto') };
       if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
       ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (/^(musique|volume_musique)$/.test(c.cle)) envoyerMusique(); return json(res, 200, { ok: true });
     }
@@ -185,7 +187,7 @@ function creerServeur(options = {}) {
   });
   const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
   const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
-  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, musique: etatMusique(),
+  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, musique: etatMusique(),
     file: file.apercu(5), courant: courant && { ...courant } });
   const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
 
@@ -197,6 +199,7 @@ function creerServeur(options = {}) {
       else if (m.type === 'fini' && courant && m.id === courant.id) { if (m.photos) photosEcran = { reelles: +m.photos.reelles || 0, dessinees: +m.photos.dessinees || 0 }; terminerTour(); }
       else if (m.type === 'regie' && !fromInternet(req)) regie(m.action);
       else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
+      else if (m.type === 'perf') perfEcran = { ips: +m.ips || 0, cible: +m.cible || 30, niveau: +m.niveau, t: Date.now() };
       else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
     });
   });
@@ -206,7 +209,8 @@ function creerServeur(options = {}) {
     if (courant || pause) return;
     if (![...wss.clients].some((c) => c.pret && c.readyState === 1)) return;   // pas d'écran : on attend qu'il se connecte
     const e = file.suivant(); envoyerFile();
-    if (!e) { envoyerTous({ type: 'attente' }); return; }
+    if (!e) { envoyerTous({ type: 'attente' }); prevoirRediff(); return; }
+    nRediff = 0;
     nTours++; theme = (theme + 1) % THEMES;
     // file longue : les tours s'accélèrent un peu pour que tout le monde passe (turbo=non dans reglages.txt pour l'éviter)
     const turbo = REG.turbo ? (file.total >= 15 ? 1.4 : file.total >= 6 ? 1.2 : 1) : 1;
@@ -215,7 +219,29 @@ function creerServeur(options = {}) {
     envoyerTous({ type: 'tour', ...courant });
     clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.id === e.id) { log('[TOUR] pas de fin reçue de la page : suivant'); terminerTour(); } }, o.finTourMaxMs);
   }
-  function terminerTour() { clearTimeout(finTour); courant = null; setTimeout(lancerSuivant, 150); }
+  // ---------- rediffusion : live calme, file vide depuis quelques secondes → on retranche la photo d'un spectateur
+  // qui a déjà joué (vrais spectateurs de ce live uniquement). Un commentaire passe toujours avant.
+  const historique = [];   // derniers passés {id, name, avatar}
+  let tRediff = null, nRediff = 0;
+  function prevoirRediff() {
+    clearTimeout(tRediff);
+    if (!REG.rediff || demo || nRediff >= 40 || historique.length < 1) return;
+    tRediff = setTimeout(() => {
+      if (courant || pause || file.total) return;
+      if (![...wss.clients].some((c) => c.pret && c.readyState === 1)) return;
+      const choix = historique.filter((h) => h.id !== dernierId);
+      const h = (choix.length ? choix : historique)[Math.floor(Math.random() * (choix.length || historique.length))];
+      nRediff++; nTours++; theme = (theme + 1) % THEMES;
+      courant = { id: h.id + '#r' + nTours, name: h.name, avatar: h.avatar, taille: REG.paliers.commentaire, theme, n: nTours, pourquoi: 'rediff', turbo: 1 };
+      log(`[REDIFF] ${h.name} (file vide)`);
+      envoyerTous({ type: 'tour', ...courant });
+      clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.pourquoi === 'rediff') terminerTour(); }, o.finTourMaxMs);
+    }, o.rediffMs ?? 8000);
+  }
+  let dernierId = null;
+  function terminerTour() {
+    if (courant && courant.pourquoi !== 'rediff') { dernierId = courant.id; const i = historique.findIndex((h) => h.id === courant.id); if (i >= 0) historique.splice(i, 1);
+      historique.push({ id: courant.id, name: courant.name, avatar: courant.avatar }); if (historique.length > 30) historique.shift(); } clearTimeout(finTour); courant = null; setTimeout(lancerSuivant, 150); }
   function proposer(user, taille, pourquoi, texte) {
     const r = file.ajouter(user, taille, pourquoi);
     if (!r.ok) return r;

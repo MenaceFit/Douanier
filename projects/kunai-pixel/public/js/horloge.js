@@ -39,10 +39,10 @@ export function tween(ms, fn, ease = E.lin) {
       const p = ms <= 0 ? 1 : Math.min(1, (now() - t0) / ms);
       fn(ease(p), p);
       if (p >= 1) { tics.delete(pas); ok(); return true; }
-      if (!VIDEO) requestAnimationFrame(pas);
       return false;
     };
-    if (VIDEO) { if (!pas()) tics.add(pas); } else pas();
+    // une seule cadence pour tout : la boucle d'images de la page appelle tic() (live) ou avancer() (vidéo)
+    if (!pas()) tics.add(pas);
   });
 }
 export const lerp = (a, b, p) => a + (b - a) * p;
@@ -68,3 +68,6 @@ export async function avancer(dt) {
   await new Promise((r) => setTimeout(r, 0));
   synchroniserAnimations();
 }
+
+// live : fait avancer toutes les interpolations d'un pas, juste avant de dessiner l'image
+export function tic() { for (const f of [...tics]) f(); }

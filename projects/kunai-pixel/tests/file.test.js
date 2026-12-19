@@ -41,3 +41,10 @@ test('étapes : grilles croissantes, alternance colonnes / lignes, fin à taille
   }
   assert.deepEqual(etapes(96).map(([x, y]) => x * y), [2, 4, 12, 36, 90, 225, 585, 1521, 3744, 9216]);
 });
+test('live calme : avec peu de monde en file, on repasse tout de suite en commentant', () => {
+  let t = 0; const f = new FilePixel({ horloge: () => t, rejouerMs: 60000, libreSous: 3 });
+  f.ajouter(U(1), 64); f.suivant();
+  assert.ok(f.ajouter(U(1), 64).ok, 'file vide : repasse');
+  f.suivant(); f.ajouter(U(2), 64); f.ajouter(U(3), 64); f.ajouter(U(4), 64);
+  assert.equal(f.ajouter(U(1), 64).raison, 'recent', '3 personnes attendent : délai normal');
+});

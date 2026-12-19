@@ -30,8 +30,13 @@ Les pièces s'additionnent pendant le live. Les paliers se changent dans `reglag
 `cadeaux=1:80, 10:96, 30:128, 100:160, 199:200` (« pièces:taille »). Les cases en bas de l'écran suivent ce réglage
 et la case de la photo en cours s'allume.
 
-La plus grande taille passe en premier ; à taille égale, l'ordre d'arrivée. Une personne qui vient de passer ne
-repasse pas en commentant avant 10 minutes (`rejouer_minutes`). Tout se change dans **`reglages.txt`**, même pendant le
+La plus grande taille passe en premier ; à taille égale, l'ordre d'arrivée.
+
+**Repasser** : une personne qui a déjà joué repasse en commentant à nouveau — **tout de suite** si moins de 3
+personnes attendent (`repasser_si_moins_de=3`), sinon après 3 minutes (`rejouer_minutes=3`). Un cadeau fait
+toujours repasser. **Rediffusion** : quand la file est vide depuis 8 s, la photo d'un spectateur déjà passé est
+retranchée avec un badge « 🔁 ENCORE ! » (seulement de vrais spectateurs de ce live ; le premier commentaire reprend
+la main). `rediffusion=non` pour l'enlever. Tout se change dans **`reglages.txt`**, même pendant le
 live (le fichier est relu en 2 s).
 
 ⚠ **Abonnement = photo plus grande** : c'est une récompense contre un abonnement, que TikTok peut voir comme de
@@ -64,9 +69,14 @@ son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le d
 - **Dessin à la place de la photo** : regarde la ligne 📸 de la régie. Le compte n'a pas de photo, ou TikTok ne l'a
   pas donnée : un portrait dessiné à partir du pseudo la remplace (la fenêtre serveur écrit `[PHOTO] photo
   introuvable`). La photo est téléchargée dès que la personne commente, donc elle est prête quand son tour arrive.
-- **Ça rame** : si l'image descend sous 24 images/s, la page coupe toute seule les ombres (qualité réduite). Une carte
-  graphique aide beaucoup pour les 200×200. Pour garder la qualité haute coûte que coûte : ajoute `?qualite=haute`
-  à l'adresse de la source.
+- **Ça rame / ça lague** : la page dessine 30 images par seconde (ce que TikTok diffuse) au lieu de 60 ou plus :
+  deux fois moins de travail pour le PC, qui doit aussi encoder le live. Regarde la ligne 🖥 de la régie :
+  « 30 images/s sur 30 · fluide » = tout va bien. Si ça rame, la qualité baisse toute seule d'un cran
+  (ombres légères, puis sans ombres). Tu peux la fixer dans la régie (**Qualité** : Auto, Haute, Moyenne, Basse) ou
+  dans `reglages.txt` (`qualite=`). Aide aussi : fermer les autres programmes (navigateur, jeux), brancher le PC
+  portable sur secteur, et dans LIVE Studio garder la source en 1080 × 1920.
+- **Image floue sur TikTok** : source en 1080 × 1920 et « Ajuster à l'écran » ; dans les paramètres de LIVE Studio,
+  choisis la résolution 1080p et le débit le plus haut que ta connexion permet.
 - **La régie ne s'ouvre pas** : le serveur doit tourner ; tape http://localhost:8766/regie dans ton navigateur.
 
 ## Pour éviter la restriction TikTok

@@ -91,6 +91,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #info-son[hidden] { display: none !important; }
 #info-son { position: absolute; top: 6px; white-space: nowrap; font-size: 22px !important; z-index: 9; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.75); }
 #turbo { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #1a1030; background: linear-gradient(#fff36b, #ffb020); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #b86a00; animation: hoche 0.9s ease-in-out infinite; }
-#turbo[hidden] { display: none; }
+#turbo[hidden], #rediff[hidden] { display: none; }
+#rediff { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#7de2ff, #3a7bff); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #1d3f9e; }
 .plus-un { position: absolute; right: 26px; bottom: -40px; z-index: 3; font-size: 46px; color: #5dff9b; -webkit-text-stroke: 7px #15121b; paint-order: stroke fill; pointer-events: none; }
 #u-coupes { font-style: normal; }

@@ -96,7 +96,40 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #info-son[hidden] { display: none !important; }
 #info-son { position: absolute; top: 6px; white-space: nowrap; font-size: 22px !important; z-index: 9; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.75); }
 #turbo { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #1a1030; background: linear-gradient(#fff36b, #ffb020); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #b86a00; animation: hoche 0.9s ease-in-out infinite; }
-#turbo[hidden], #rediff[hidden], #passage[hidden] { display: none; }
+#turbo[hidden], #rediff[hidden], #passage[hidden], #feu-badge[hidden] { display: none; }
+#feu-badge { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#ffb347, #ff3d1f); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #9e1d08; animation: hoche 0.7s ease-in-out infinite; }
+/* ---------- ardoise : pages (menu, détectives, vote) + jauge des taps */
+#banniere .page[hidden] { display: none !important; }
+#banniere .page { position: relative; }
+#banniere .aide { position: relative; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 25px; color: rgba(255,244,220,.7); margin-top: 6px; }
+#scene.webcam #banniere .ligne { margin: 8px auto; }
+#top-liste { position: relative; display: flex; flex-direction: column; gap: 8px; margin: 10px 8px 0; }
+#top-liste .r { display: flex; align-items: center; gap: 14px; font-size: 42px; line-height: 1; color: #fdfbf3; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+#top-liste .r .m { width: 54px; font-size: 42px; }
+#top-liste .r .av { width: 52px; height: 52px; border-radius: 50%; background: #555 center/cover; border: 3px solid #fff4dc; flex: none; }
+#top-liste .r .nm { flex: 1; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#top-liste .r .sc { color: #ffd257; }
+#vote-choix { position: relative; display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
+#vote-choix .ch { width: 186px; text-align: center; }
+#vote-choix .im { position: relative; height: 84px; border-radius: 12px; border: 4px solid #fff4dc; background: #555 center 3%/125% auto; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#vote-choix .im b { position: absolute; left: -10px; top: -14px; width: 54px; height: 54px; border-radius: 50%; background: #ff5a3c; border: 4px solid #2b1508; color: #fff; font-size: 38px; line-height: 46px; font-weight: 400; }
+#vote-choix .ch.tete .im { border-color: #ffd257; box-shadow: 0 0 0 4px #ffd257, 0 0 26px rgba(255,210,87,.8); }
+#vote-choix .nm { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 1px; color: rgba(255,244,220,.85); margin-top: 4px; }
+#vote-choix .nb { font-size: 34px; color: #ffd257; margin-top: 0; line-height: 1; }
+#vote-choix .bar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.15); margin-top: 4px; overflow: hidden; }
+#vote-choix .bar i { display: block; height: 100%; width: 0; background: #ffd257; transition: width .3s; }
+#jauge { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 54px; border-radius: 27px; background: rgba(0,0,0,.45); border: 4px solid #fff4dc; overflow: hidden; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#jauge-plein { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #ffb347, #ff5a3c 60%, #ff2d55); transition: width .3s ease-out; }
+#jauge-txt { position: relative; display: block; line-height: 46px; font-size: 31px; color: #fff; -webkit-text-stroke: 6px #2b1508; paint-order: stroke fill; letter-spacing: 1px; }
+#jauge.plein { animation: hoche .6s ease-in-out infinite; border-color: #ffd257; box-shadow: 0 0 24px rgba(255,140,60,.9); }
+#bulles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#bulles i { position: absolute; font-style: normal; font-size: 54px; filter: drop-shadow(0 4px 2px rgba(0,0,0,.35)); }
+/* ---------- coup de feu : grand panneau au centre */
+#feu[hidden] { display: none; }
+#feu { position: absolute; top: 700px; left: 0; width: 1080px; text-align: center; pointer-events: none; z-index: 5; }
+#feu .gros { font-size: 128px; line-height: 1; color: #ffe066; -webkit-text-stroke: 14px #2b1508; paint-order: stroke fill; text-shadow: 0 10px 0 #2b1508, 0 0 50px rgba(255,90,40,.9); }
+#feu .petit { display: inline-block; margin-top: 18px; font-size: 44px; color: #2b1508; background: linear-gradient(180deg, #fff4dc, #f2cf9c); padding: 8px 30px; border-radius: 34px; border: 5px solid #2b1508; box-shadow: 0 7px 0 rgba(43,21,8,.5); }
+#feu .petit b { color: #ff3d1f; font-weight: 400; }
 #passage { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #2b1508; background: linear-gradient(#d7ffb0, #6fd34a); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #2f7a1c; }
 #rediff { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#7de2ff, #3a7bff); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #1d3f9e; }
 .plus-un { position: absolute; right: 26px; bottom: -40px; z-index: 3; font-size: 46px; color: #5dff9b; -webkit-text-stroke: 7px #15121b; paint-order: stroke fill; pointer-events: none; }
@@ -109,7 +142,8 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #webcam i { position: absolute; inset: -16px; border-radius: 44px; border: 4px dashed rgba(255,216,74,.85); animation: battre 1.6s ease-in-out infinite alternate; }
 @keyframes battre { from { opacity: .35; } to { opacity: 1; } }
 #scene.webcam #banniere { left: 404px; top: 1490px; width: 652px; height: 380px; border-radius: 10px;
-  display: flex; flex-direction: column; justify-content: center; padding-bottom: 14px; box-sizing: border-box; }
+  display: flex; flex-direction: column; justify-content: flex-start; padding: 4px 18px 0; box-sizing: border-box; }
+#scene.webcam #banniere .page { flex: 1; display: flex; flex-direction: column; justify-content: center; margin-bottom: 74px; }
 #scene.webcam #banniere .ligne { margin: 10px auto; }
 /* mascotte=oui : Mochi est dessiné par la scène 3D dans ce cadre ; son nom en étiquette (ce n'est pas une webcam) */
 #webcam .nom { display: none; }

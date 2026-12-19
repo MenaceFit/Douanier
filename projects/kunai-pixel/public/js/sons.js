@@ -58,6 +58,13 @@ export class Sons {
   sel() {   // la salière : trois secousses de grains (bruit aigu filtré, très court)
     const t = this.t; for (let i = 0; i < 3; i++) this.bruit(t + i * 0.11, 0.07, { type: 'highpass', f: 6500, q: 0.7, pic: 0.16, a: 0.006 });
   }
+  feu() {   // coup de feu : souffle qui monte + gong + fanfare courte
+    const t = this.t; this.bruit(t, 0.6, { type: 'bandpass', f: 400, f2: 3200, q: 0.8, pic: 0.45, a: 0.25 });
+    this.osc('sine', 98, t + 0.5, 0.9, 0.7, 60); this.metal(523.25, t + 0.5, 0.18, 1.4);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.osc('triangle', f, t + 0.55 + i * 0.09, 0.4, 0.2));
+  }
+  pop() { const t = this.t; this.osc('sine', 700 + Math.random() * 500, t, 0.07, 0.07, 1400); }   // un tap reçu (bulle)
+  vote() { const t = this.t; this.osc('square', 660, t, 0.05, 0.05); this.osc('square', 990, t + 0.05, 0.07, 0.05); }
   plonge() { const t = this.t; this.bruit(t, 0.2, { f: 900, f2: 4500, q: 1.2, pic: 0.35, a: 0.12 }); }
   boom() {   // explosion : grave + souffle + éclats
     const t = this.t; this.osc('sine', 120, t, 0.5, 0.95, 38, 0.003); this.osc('triangle', 70, t, 0.35, 0.4, 40);
@@ -103,7 +110,7 @@ export class Sons {
 }
 
 // ---------- mode vidéo : les sons sont notés puis rejoués hors ligne, calés à l'image près
-const BRUITAGES = ['pose', 'shing', 'tic', 'tchac', 'revele', 'plonge', 'boom', 'notif', 'sel'];
+const BRUITAGES = ['pose', 'shing', 'tic', 'tchac', 'revele', 'plonge', 'boom', 'notif', 'sel', 'feu', 'pop', 'vote'];
 export class JournalSons {
   constructor() { this.journal = []; this.pret = true; this.debloquer = () => {}; }
   noter(nom, ...args) { this.journal.push({ t: now() / 1000, nom, args }); }

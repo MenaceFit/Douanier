@@ -27,7 +27,7 @@
 
   <!-- titre : « ? » puis le pseudo ; taille de la photo -->
   <div id="titre"><span id="titre-texte">?</span></div>
-  <div id="taille"><span id="taille-ico">💬</span><span id="taille-txt">64 × 64</span><span id="turbo" hidden>⚡ TURBO</span><span id="rediff" hidden>🔁 ENCORE !</span><span id="passage" hidden></span></div>
+  <div id="taille"><span id="taille-ico">💬</span><span id="taille-txt">64 × 64</span><span id="turbo" hidden>⚡ TURBO</span><span id="rediff" hidden>🔁 ENCORE !</span><span id="passage" hidden></span><span id="feu-badge" hidden>🔥 COUP DE FEU</span></div>
 
   <!-- compteurs -->
   <div id="coupes"><span>⚔</span> <b id="n-coupes">0</b> <i id="u-coupes">COUPE</i></div>
@@ -42,10 +42,18 @@
   <!-- ardoise « au menu » : la règle du jeu -->
   <div id="banniere">
     <div id="confettis"></div>
-    <div class="menu">— AU MENU —</div>
-    <div class="ligne bleu" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
-    <div class="ligne orange" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div>
+    <div class="page" id="ard-menu"><div class="menu">— AU MENU —</div>
+      <div class="ligne bleu" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
+      <div class="ligne orange" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div></div>
+    <!-- classement des détectives (bonnes réponses à « DEVINE QUI ? ») -->
+    <div class="page" id="ard-top" hidden><div class="menu">— TOP DÉTECTIVES —</div><div id="top-liste"></div><div class="aide">devine le pseudo avant la révélation</div></div>
+    <!-- vote du décor -->
+    <div class="page" id="ard-vote" hidden><div class="menu">— PROCHAINE CUISINE ? —</div><div id="vote-choix"></div><div class="aide" id="vote-aide">écris 1, 2 ou 3</div></div>
+    <!-- jauge des taps : pleine → coup de feu -->
+    <div id="jauge"><div id="jauge-plein"></div><span id="jauge-txt">🔥 TAPE L'ÉCRAN · 0 / 150</span></div>
   </div>
+  <div id="bulles"></div>
+  <div id="feu" hidden><div class="gros">🔥 COUP DE FEU ! 🔥</div><div class="petit">merci pour les taps : le prochain passe en <b>128×128</b></div></div>
   <div id="mention">Animation générée par ordinateur · chaque photo passe dans l'ordre de la file</div>
 
   <div id="notifs"></div>

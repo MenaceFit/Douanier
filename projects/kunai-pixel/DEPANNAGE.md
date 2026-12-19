@@ -113,3 +113,18 @@ tout doit être vert) :
 - **À la révélation**, une salière assaisonne la photo, puis elle explose comme avant.
 - **« X entre en cuisine · n°4 »** quand quelqu'un arrive dans la file, **« 🔁 2e PASSAGE »** pour ceux qui reviennent,
   **« 👋 Bienvenue X ! »** quand quelqu'un entre dans le live (seulement si la file est courte, pour ne pas spammer).
+
+## Nouveautés « engagement » (pour que TikTok pousse le live)
+TikTok met en avant les lives où les gens **commentent, tapent l'écran (likes), partagent et restent**. Ces
+mécaniques font faire exactement ça, sans jamais demander de cadeau :
+- **Jauge « 🔥 TAPE L'ÉCRAN »** en bas de l'ardoise : les taps de tout le monde la remplissent (des tomates et des
+  cœurs montent à chaque série). Pleine → **« COUP DE FEU ! »** : la prochaine photo passe en 128×128. Le seuil
+  s'adapte au nombre de spectateurs (`jauge_likes=auto` dans reglages.txt, ou un nombre fixe, ex. `jauge_likes=500`).
+- **Vote de la cuisine** : tous les 6 tours, l'ardoise demande « PROCHAINE CUISINE ? » ; le chat écrit 1, 2 ou 3
+  pendant 20 s et la cuisine gagnante passe ensuite (`vote_decor=6`, 0 = jamais). Chaque vote est un commentaire.
+- **TOP DÉTECTIVES** : l'ardoise montre les 3 meilleurs devineurs du live. Celui qui passe n°1 a une annonce 👑.
+- **« place ? »** : quelqu'un qui écrit « place », « ma place », « mon tour » ou « ? » voit sa place et le temps
+  d'attente (« tu es n°7 · ~2 min »). L'arrivée dans la file l'affiche aussi.
+- **Partage** : « 🔗 X partage le live, merci ! » (aucune récompense, exprès : TikTok n'aime pas les partages « payés »).
+- **À dire au micro** (c'est ce qui compte le plus) : « tapez l'écran pour le coup de feu ! », « votez 1, 2 ou 3 »,
+  « qui devine ce pseudo ? », « écris place pour savoir quand tu passes ».

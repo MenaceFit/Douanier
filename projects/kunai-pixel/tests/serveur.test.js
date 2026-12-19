@@ -176,3 +176,41 @@ test('rétention : « devine qui » avant la révélation, place dans la file, 2
     await e.attendre((o) => o.type === 'attente');
   } finally { e.ws.close(); await s.arreter(); }
 });
+
+test('jauge des taps : pleine → coup de feu, le prochain plat passe en grand', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kpj-')); fs.writeFileSync(path.join(d, 'reglages.txt'), 'jauge_likes=100\ntaille_coup_de_feu=128\nvote_decor=0\n');
+  const s = creerServeur(base({ dossier: d })); const port = await s.demarrer(); const e = ecran(port);
+  try {
+    await e.ouvert; const etat = await e.attendre((o) => o.type === 'etat'); assert.equal(etat.jauge.seuil, 100);
+    s.like(U(9), 60); assert.equal(s.jauge().likes, 60); assert.equal(s.jauge().feu, false);
+    s.like(U(9), 50);
+    const f = await e.attendre((o) => o.type === 'feu'); assert.equal(f.taille, 128); assert.equal(s.jauge().feu, true); assert.equal(s.jauge().likes, 0);
+    s.like(U(9), 500); assert.equal(s.jauge().likes, 100, 'coup de feu déjà en attente : la jauge reste pleine');
+    s.chat(U(1), 'salut'); e.envoyer({ type: 'pret' });
+    const t = await e.attendre((o) => o.type === 'tour'); assert.equal(t.taille, 128); assert.equal(t.feu, true);
+    assert.equal(s.jauge().feu, false);
+    e.envoyer({ type: 'fini', id: 'u1' }); s.chat(U(2), 'yo');
+    const t2 = await e.attendre((o) => o.type === 'tour'); assert.equal(t2.taille, 64); assert.equal(t2.feu, false);
+  } finally { e.ws.close(); await s.arreter(); }
+});
+
+test('vote du décor, top détectives, « place ? » avec attente estimée, partage', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kpv-')); fs.writeFileSync(path.join(d, 'reglages.txt'), 'vote_decor=1\n');
+  const s = creerServeur(base({ dossier: d, voteMs: 200, rejouerMs: 0 })); const port = await s.demarrer(); const e = ecran(port);
+  try {
+    await e.ouvert; await e.attendre((o) => o.type === 'etat');
+    s.chat(U(1), 'salut'); e.envoyer({ type: 'pret' });
+    const t1 = await e.attendre((o) => o.type === 'tour'); await e.attendre((o) => o.type === 'vote');
+    s.chat(U(2), '2'); s.chat(U(3), '2 !'); s.chat(U(4), '3'); s.chat(U(2), '3');   // un seul vote par personne
+    const fin = await e.attendre((o) => o.type === 'vote_fin', 2000); assert.deepEqual(fin.compte, [0, 2, 1]); assert.equal(fin.gagnant, 1);
+    s.chat(U(5), 'viewer1'); s.chat(U(6), 'Viewer1');
+    const top = await e.attendre((o) => o.type === 'top' && o.liste.length === 2); assert.equal(top.liste[0].n, 1);
+    s.chat(U(4), 'place ?');
+    assert.match((await e.attendre((o) => o.type === 'notif' && /Viewer4 : tu es n°/.test(o.texte))).texte, /n°3 · ~\d+ (s|min)/);
+    assert.match(s.attenteTxt(1), /^~\d+ s$/); assert.match(s.attenteTxt(30), /^~\d+ min$/);
+    e.envoyer({ type: 'fini', id: t1.id });
+    const t2 = await e.attendre((o) => o.type === 'tour'); assert.equal(t2.theme, 1, 'la cuisine votée (2 = marbre) est jouée');
+    assert.equal(s.partage(U(7)), true); assert.equal(s.partage(U(8)), false, 'un merci au plus toutes les 5 s');
+    assert.match((await e.attendre((o) => o.type === 'notif' && /partage/.test(o.texte))).texte, /Viewer7 partage le live/);
+  } finally { e.ws.close(); await s.arreter(); }
+});

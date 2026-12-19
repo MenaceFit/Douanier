@@ -77,3 +77,18 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
 - Rétention (server.js) : `devine(texte, nom)` (3 premiers avant le message `revele` de la page → notif `prio`),
   `passages` (→ `tour.passage`, badge « 2e PASSAGE »), « X entre en cuisine · n°N » (≤ 1 / 2 s, file < 40),
   `bienvenue()` sur `WebcastEvent.MEMBER` (≤ 1 / 6 s, file < 12, jamais en démo). La démo fait deviner 14 % du temps.
+
+## Engagement (20/12, 2e passe)
+- Jauge de taps : `like(user, n)` sur `WebcastEvent.LIKE` (`likeCount`) ; seuil `jauge_likes` (auto = 15 × spectateurs
+  de `ROOM_USER`, borné 150–3000). Pleine → message `feu`, `feuEnAttente` ; le prochain tour réel passe à
+  `taille_coup_de_feu` (128) avec `tour.feu`. Messages `jauge` (≤ 3/s, champ `taps` → fruits qui montent `#bulles`).
+  Récompense collective (personne n'achète une place) : à garder ainsi.
+- Vote du décor : `lancerVote()` au début de chaque tour n° multiple de `vote_decor` (6) ; chat « 1 », « 2 », « 3 »
+  (un vote par personne) pendant 20 s (`voteMs`) ; `themeVote` impose la cuisine du tour suivant. Messages `vote`, `vote_fin`.
+- `detectives` → message `top` (3 premiers) ; notif « 👑 prend la tête » quand le n°1 change (≥ 2 bonnes réponses).
+- « place ? / ma place / mon tour / ? » → notif `prio` avec n° et `attenteTxt(pos)` (durée moyenne des tours, lissée) ;
+  ≤ 1 / 20 s par personne. « entre en cuisine · n°N · ~X min ».
+- `WebcastEvent.SHARE` → `partage()` : simple merci (≤ 1 / 5 s), jamais de récompense.
+- Ardoise : pages `#ard-menu` / `#ard-top` (tournent 9 s / 6 s) / `#ard-vote` (prioritaire) + `#jauge` en bas.
+- Vidéo de démo : `KP_FORCE` (JSON → `reglagesForces`) et `KP_VOTE_MS` : le serveur est en temps réel mais la page
+  capture ~15× plus lentement, donc vote tous les 4 tours, jauge à 1400 et vote de 110 s réelles (≈ 8 s de vidéo).

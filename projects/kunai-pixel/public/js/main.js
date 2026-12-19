@@ -87,7 +87,7 @@ function majPaliers(p) {
   mochi = window.__mochi = scene.activerMascotte(!!reglages.mascotte);
   if (cadre) $('#paliers').hidden = true;
   const larg = $('#banniere').clientWidth - 50;
-  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = cadre ? 84 : 100; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
+  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = cadre ? 78 : 92; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
 }
 function caseDe(N, pourquoi) {
   const p = reglages.paliers || KF.PALIERS_DEFAUT;
@@ -142,6 +142,77 @@ function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écra
     const d = 3 + (i * 7) % 5; c.style.animationDuration = d + 's'; c.style.animationDelay = -((i * 0.61) % d) + 's'; const z = 10 + (i * 5) % 10; c.style.width = c.style.height = z + 'px'; box.appendChild(c); }
 }
 
+// ---------- ardoise : pages qui tournent (menu ↔ top détectives), le vote passe devant tout
+let topListe = [], voteEnCours = false, pageArd = 'menu';
+function montrerPage(nom) {
+  if (pageArd === nom) return; pageArd = nom;
+  for (const id of ['menu', 'top', 'vote']) $('#ard-' + id).hidden = id !== nom;
+  anime($('#ard-' + nom), [{ transform: 'scaleY(.6)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], 240, { easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+(async () => { for (;;) { await attendre(9000); if (!voteEnCours && topListe.length) { montrerPage('top'); await attendre(6000); } if (!voteEnCours) montrerPage('menu'); } })();
+function majTop(liste) {
+  topListe = liste || []; const box = $('#top-liste'); box.innerHTML = '';
+  topListe.forEach((u, i) => {
+    const r = document.createElement('div'); r.className = 'r';
+    r.innerHTML = '<span class="m"></span><div class="av"></div><span class="nm"></span><span class="sc"></span>';
+    r.querySelector('.m').textContent = ['🥇', '🥈', '🥉'][i]; r.querySelector('.nm').textContent = u.name; r.querySelector('.sc').textContent = '🎯 ' + u.n;
+    avatarDe({ id: u.name, name: u.name, avatar: u.avatar }).then((url) => { r.querySelector('.av').style.backgroundImage = `url(${url})`; });
+    box.appendChild(r);
+  });
+}
+const CUISINES = ['CARRELAGE', 'MARBRE', 'TABLE DU SOIR'];
+let finVote = 0;
+function majVote(m, fin) {
+  const box = $('#vote-choix');
+  if (!box.children.length) for (let i = 0; i < 3; i++) {
+    const c = document.createElement('div'); c.className = 'ch';
+    c.innerHTML = `<div class="im" style="background-image:url(/assets/fonds/cuisine_${i}.jpg)"><b>${i + 1}</b></div><div class="nm">${CUISINES[i]}</div><div class="nb">0</div><div class="bar"><i></i></div>`;
+    box.appendChild(c);
+  }
+  const tot = m.compte.reduce((a, b) => a + b, 0), max = Math.max(...m.compte);
+  [...box.children].forEach((c, i) => {
+    const n = m.compte[i], el = c.querySelector('.nb');
+    if (el.textContent !== String(n)) { el.textContent = n; pulse(el, 1.3); }
+    c.querySelector('.bar i').style.width = (tot ? (n / tot) * 100 : 0) + '%';
+    c.classList.toggle('tete', max > 0 && n === max);
+  });
+  if (fin) { voteEnCours = false; const g = m.gagnant; $('#vote-aide').textContent = g === null || g === undefined ? 'personne n\'a voté' : `prochaine cuisine : ${CUISINES[g]} !`;
+    attendre(3500).then(() => { if (!voteEnCours) montrerPage('menu'); }); return; }
+  voteEnCours = true; finVote = now() + (m.resteMs || 0); montrerPage('vote');
+}
+(async () => { for (;;) { await attendre(500); if (voteEnCours) { const r = Math.max(0, Math.ceil((finVote - now()) / 1000)); $('#vote-aide').textContent = `écris 1, 2 ou 3 dans le chat · ${r} s`; } } })();
+// jauge des taps
+let jaugeVue = null;
+function majJauge(j) {
+  if (!j) return; jaugeVue = j;
+  const plein = j.feu || j.likes >= j.seuil;
+  $('#jauge-plein').style.width = (plein ? 100 : Math.min(100, (j.likes / Math.max(1, j.seuil)) * 100)) + '%';
+  $('#jauge').classList.toggle('plein', !!j.feu);
+  $('#jauge-txt').textContent = j.feu ? `🔥 PLEIN ! LE PROCHAIN EN ${j.taille}×${j.taille}` : `🔥 TAPE L'ÉCRAN · ${fmt(j.likes)} / ${fmt(j.seuil)}`;
+  if (j.taps > 0) bulles(j.taps);
+}
+const FRUITS = ['🍅', '❤️', '🍋', '🌶️', '🧄', '🫒', '💛'];
+function bulles(n) {   // chaque paquet de taps fait monter quelques fruits à droite de l'ardoise (pas plus de 24 à l'écran)
+  const box = $('#bulles'), k = Math.min(5, Math.ceil(n / 6));
+  for (let i = 0; i < k && box.children.length < 24; i++) {
+    const b = document.createElement('i'); b.textContent = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    const x = 880 + Math.random() * 150, dx = (Math.random() - 0.5) * 140, h = 380 + Math.random() * 260, r = (Math.random() - 0.5) * 60;
+    b.style.left = x + 'px'; b.style.top = '1500px'; box.appendChild(b);
+    anime(b, [{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${dx * 0.3}px,-60px) scale(1.15)`, opacity: 1, offset: 0.15 },
+      { transform: `translate(${dx}px,-${h}px) rotate(${r}deg) scale(.9)`, opacity: 0 }], 1500 + Math.random() * 700, { easing: 'cubic-bezier(.2,.6,.4,1)', delay: i * 90 }).finished.then(() => b.remove());
+  }
+  if (now() - (bulles.t || 0) > 220) { bulles.t = now(); sons.pop(); }
+}
+async function coupDeFeu(m) {
+  const f = $('#feu'); if (!f.hidden) return;   // déjà affiché : pas de doublon
+  f.querySelector('.petit b').textContent = `${m.taille}×${m.taille}`; f.hidden = false;
+  sons.feu(); scene.secousse = 0.5; M((d) => d.joie()); anime($('#flash'), [{ opacity: 0.6 }, { opacity: 0 }], 500, { easing: 'ease-out' });
+  bulles(30);
+  await anime(f, [{ transform: 'scale(.3) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1)', opacity: 1 }], 520, { easing: 'ease-out' }).finished;
+  await attendre(1700);
+  await anime(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.3)' }], 320).finished; f.hidden = true;
+}
+
 // ---------- un tour
 const fileTours = [];
 async function jouer(m) {
@@ -153,7 +224,7 @@ async function jouer(m) {
     const k = caseDe(N, m.pourquoi);
     document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
     const t = $('#titre'); t.className = 'inconnu'; titre(INCONNU);
-    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff'; $('#passage').hidden = !(m.passage > 1 && m.pourquoi !== 'rediff'); $('#passage').textContent = `🔁 ${m.passage}e PASSAGE`;
+    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff'; $('#passage').hidden = !(m.passage > 1 && m.pourquoi !== 'rediff'); $('#passage').textContent = `🔁 ${m.passage}e PASSAGE`; $('#feu-badge').hidden = !m.feu;
     $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
@@ -179,11 +250,17 @@ function traiter(m) {
     if (m.musique) sons.regler(m.musique);
     pause = !!m.pause; $('#pause').hidden = !pause;
     if (m.file) majFile(m.file);
+    if (m.jauge) majJauge(m.jauge); if (m.top) majTop(m.top);
     if (m.courant) jouer(m.courant);
   } else if (m.type === 'file') majFile(m);
   else if (m.type === 'tour') jouer(m);
   else if (m.type === 'attente') attente();
   else if (m.type === 'notif') notif(m);
+  else if (m.type === 'jauge') majJauge(m);
+  else if (m.type === 'feu') { coupDeFeu(m); if (jaugeVue) majJauge({ ...jaugeVue, feu: true, likes: 0, taps: 0 }); }
+  else if (m.type === 'top') majTop(m.liste);
+  else if (m.type === 'vote') { if (!voteEnCours) sons.vote(); majVote(m, false); }
+  else if (m.type === 'vote_fin') majVote(m, true);
   else if (m.type === 'pause') { pause = m.pause; $('#pause').hidden = !pause; }
   else if (m.type === 'musique_bascule') sons.basculerMusique();
   else if (m.type === 'musique') { sons.regler(m); }

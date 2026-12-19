@@ -18,7 +18,9 @@ const portLibre = () => new Promise((ok) => { const s = net.createServer().liste
 (async () => {
   fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(path.join(TMP, 'images'), { recursive: true });
   const port = await portLibre();
-  const env = { ...process.env, PORT: String(port), GRAINE: process.env.GRAINE || '7', FIN_TOUR_MS: '600000', DONNEES_DIR: path.join(TMP, 'donnees') };
+  const env = { ...process.env, PORT: String(port), GRAINE: process.env.GRAINE || '7', FIN_TOUR_MS: '600000', DONNEES_DIR: path.join(TMP, 'donnees'),
+    // le serveur tourne en temps réel, la page ~15 fois moins vite (capture image par image) : seuils adaptés à ça
+    KP_FORCE: JSON.stringify({ voteTous: 4, jaugeLikes: 1400 }), KP_VOTE_MS: '110000' };   // démo courte : vote et coup de feu visibles
   const srv = spawn(process.execPath, ['server.js', '--demo'], { cwd: DIR, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; srv.stdout.on('data', (d) => { log += d; }); srv.stderr.on('data', (d) => { log += d; });
   let nav;

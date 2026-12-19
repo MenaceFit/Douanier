@@ -6,6 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { now, tween, attendre, E, lerp } from './horloge.js';
 import * as TX from './textures.js';
+import { Mascotte } from './mascotte.js';
 
 const W = 7.4;                 // côté de la photo sur le plateau (unités 3D)
 const MAX = 200 * 200;          // tuiles au plus (200×200)
@@ -438,7 +439,10 @@ export class Scene {
     const z = 1 + this.zoom * 0.05 + Math.sin(t / 2400) * 0.006;
     this.cam.position.set(this.camBase.x * z + sx, this.camBase.y * z, this.camBase.z * z + sz); this.cam.lookAt(this.cible.x + sx * 0.3, this.cible.y, this.cible.z + sz * 0.3);
     this.r.render(this.s, this.cam);
+    // mascotte dans le cadre en bas à gauche (intérieur du cadre blanc ; WebGL compte y depuis le bas)
+    if (this.mascotte && this.mascotte.visible) this.mascotte.rendre(this.r, t, 34, 60, 340, 360);
   }
+  activerMascotte(oui) { if (oui && !this.mascotte) this.mascotte = new Mascotte(this.env); if (this.mascotte) this.mascotte.visible = !!oui; return this.mascotte; }
   // position d'un point 3D à l'écran (pixels de la page 1080×1920)
   ecran(x, y, z) { const v = new THREE.Vector3(x, y, z).project(this.cam); return { x: (v.x + 1) * 540, y: (1 - v.y) * 960 }; }
 }

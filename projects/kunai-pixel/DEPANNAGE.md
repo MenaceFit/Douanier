@@ -86,6 +86,8 @@ tout doit être vert) :
 1. **Montre-toi** : cadre webcam en bas à gauche (`webcam=oui`). Dans LIVE Studio, ajoute la source **Caméra** et
    pose-la dans le cadre ; parle au micro, réponds aux commentaires. Un live « automatique » sans personne est la
    première cause de restriction.
+   *Mochi* (le chien 3D animé dans ce cadre, `mascotte=oui`) n'est **pas** ta présence : pour TikTok, une mascotte
+   ne compte pas comme un créateur. Pose ta caméra par-dessus quand tu peux, et parle.
 2. **Rien contre un abonnement** : `taille_abonnement=64` (comme un commentaire). S'abonner affiche juste un merci.
 3. **Aucun prix de cadeau à l'écran** : `afficher_cadeaux=non`. Un cadeau agrandit quand même la photo, l'écran dit
    juste « Merci ! ». Si tu veux un objectif de cadeaux, utilise les outils officiels de LIVE Studio.
@@ -93,3 +95,12 @@ tout doit être vert) :
 5. **Musique originale du jeu** : une musique protégée (MP3 du commerce) peut couper le son ou restreindre le live.
 6. Jamais de mode démo pendant un vrai live (le programme le refuse), pas de faux comptes ni d'achat d'abonnés,
    titre honnête (« Jeu : ta photo découpée au kunai en pixels »). L'écran affiche « Animation générée par ordinateur ».
+
+## La mascotte Mochi
+- Un chien 3D animé (modèle original) vit dans le cadre en bas à gauche : il respire, cligne des yeux, remue la queue,
+  regarde la photo pendant la découpe, saute de joie à la révélation, sursaute à l'explosion, remue vite quand
+  quelqu'un rejoint la file, et **s'endort** (z z z) quand la file est vide.
+- Le cadre porte son nom, « MOCHI », et pas « WEBCAM » : écrire « webcam » sur un personnage animé ferait croire aux
+  spectateurs (et à TikTok) qu'on te voit en direct alors que non.
+- La couper : régie → carte 🛡 → « Mascotte Mochi », ou `mascotte=non` dans `reglages.txt`. Ta source Caméra posée
+  dans le cadre la recouvre simplement.

@@ -19,7 +19,7 @@ const IMG_HOTES = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|muscdn|by
 const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
-const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 64, afficher_cadeaux: 'non', webcam: 'oui', cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
+const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 64, afficher_cadeaux: 'non', webcam: 'oui', mascotte: 'oui', cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
   rejouer_minutes: 3, repasser_si_moins_de: 3, rediffusion: 'non', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
 const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
@@ -36,7 +36,7 @@ function lireReglages(fichier) {
   cadeaux.sort((a, b) => a.pieces - b.pieces);
   return {
     paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 64), petitCadeau: cadeaux[0].taille, cadeaux },
-    rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'non'), afficherCadeaux: oui(r.afficher_cadeaux ?? 'non'), webcam: oui(r.webcam ?? 'oui'),
+    rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'non'), afficherCadeaux: oui(r.afficher_cadeaux ?? 'non'), webcam: oui(r.webcam ?? 'oui'), mascotte: oui(r.mascotte ?? 'oui'),
     qualite: /^(auto|haute|moyenne|basse)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
@@ -133,7 +133,7 @@ function creerServeur(options = {}) {
   async function api(req, res, u) {
     if (fromInternet(req)) return json(res, 403, { erreur: 'régie réservée à l\'ordinateur du live' });
     if (u.pathname === '/api/statut') return json(res, 200, { demo, connecte: !!lastRoom && !!conn, compte: o.utilisateur, tours: nTours, chats: nChats, pause,
-      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, rediffusion: REG.rediff, qualite: REG.qualite, perf: perfEcran, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam,
+      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, rediffusion: REG.rediff, qualite: REG.qualite, perf: perfEcran, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, mascotte: REG.mascotte,
       pistesPerso: pistes().length, photos: { ...photos, ecran: photosEcran },
       ecrans: [...wss.clients].filter((c) => c.pret).length });
     if (u.pathname === '/api/musique' && req.method === 'POST') {
@@ -153,7 +153,7 @@ function creerServeur(options = {}) {
     }
     if (u.pathname === '/api/reglage' && req.method === 'POST') {
       let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
-      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'), afficher_cadeaux: (v) => (v ? 'oui' : 'non'), webcam: (v) => (v ? 'oui' : 'non'),
+      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'), afficher_cadeaux: (v) => (v ? 'oui' : 'non'), webcam: (v) => (v ? 'oui' : 'non'), mascotte: (v) => (v ? 'oui' : 'non'),
         taille_abonnement: (v) => ([16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200].includes(+v) ? +v : 64),
         qualite: (v) => (/^(auto|haute|moyenne|basse)$/.test(String(v)) ? String(v) : 'auto') };
       if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
@@ -189,7 +189,7 @@ function creerServeur(options = {}) {
   });
   const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
   const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
-  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, musique: etatMusique(),
+  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, mascotte: REG.mascotte, musique: etatMusique(),
     file: file.apercu(5), courant: courant && { ...courant } });
   const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
 

@@ -128,11 +128,11 @@ test('régie : retirer une personne de la file, turbo quand la file est longue',
     assert.equal((await req('GET', '/api/statut')).j.turbo, true);
     assert.equal((await req('POST', '/api/reglage', { cle: 'turbo', valeur: false })).code, 200);
     assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), /turbo=non/);
-    for (const [cle, valeur, re] of [['webcam', false, /webcam=non/], ['afficher_cadeaux', true, /afficher_cadeaux=oui/], ['taille_abonnement', 96, /taille_abonnement=96/], ['taille_abonnement', 'x', /taille_abonnement=64/]]) {
+    for (const [cle, valeur, re] of [['webcam', false, /webcam=non/], ['mascotte', false, /mascotte=non/], ['afficher_cadeaux', true, /afficher_cadeaux=oui/], ['taille_abonnement', 96, /taille_abonnement=96/], ['taille_abonnement', 'x', /taille_abonnement=64/]]) {
       assert.equal((await req('POST', '/api/reglage', { cle, valeur })).code, 200); assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), re);
     }
-    const txt = fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'); assert.equal(txt.split(/\r?\n/).filter((l) => /=/.test(l)).length, 4, 'une ligne par réglage : ' + JSON.stringify(txt));
-    const st = (await req('GET', '/api/statut')).j; assert.equal(st.webcam, false); assert.equal(st.afficherCadeaux, true);
+    const txt = fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'); assert.equal(txt.split(/\r?\n/).filter((l) => /=/.test(l)).length, 5, 'une ligne par réglage : ' + JSON.stringify(txt));
+    const st = (await req('GET', '/api/statut')).j; assert.equal(st.webcam, false); assert.equal(st.mascotte, false); assert.equal(st.afficherCadeaux, true);
   } finally { await s.arreter(); }
 });
 

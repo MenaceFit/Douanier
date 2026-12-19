@@ -29,7 +29,9 @@ addEventListener('pointerdown', () => { $('#info-son').hidden = true; });
 // ---------- scène
 const scene = new Scene($('#c3d'));
 etat.gpu = scene.gpu;
-let dernierTic = 0;
+let dernierTic = 0, mochi = null;
+// réactions de la mascotte (si elle est affichée)
+const M = (f) => { if (mochi && mochi.visible) f(mochi); };
 scene.on('surPose', () => sons.pose());
 scene.on('surCompte', (n, _p, total) => {
   $('#compte').textContent = fmt(n); $('#unite').textContent = n > 1 ? 'PIXELS' : 'PIXEL';
@@ -42,13 +44,13 @@ scene.on('surCoupes', coupesTxt);
 scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'), 1.12); pulse($('#coupes'), 1.15); });
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
-  sons.revele();
+  sons.revele(); M((d) => d.joie());
   const t = $('#titre'); t.className = 'revele'; titre(m.name);
   anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
 scene.on('surPlonge', () => sons.plonge());
-scene.on('surExplosion', () => { sons.boom(); anime($('#flash'), [{ opacity: 0.85 }, { opacity: 0 }], 360, { easing: 'ease-out' }); });
+scene.on('surExplosion', () => { sons.boom(); M((d) => d.surprise()); anime($('#flash'), [{ opacity: 0.85 }, { opacity: 0 }], 360, { easing: 'ease-out' }); });
 
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
 function titre(txt) {
@@ -77,10 +79,13 @@ function majPaliers(p) {
   $('#ban-2').innerHTML = avAbo ? 'ABONNEMENT <em>=</em> <b></b>' : 'TU PEUX REPASSER&nbsp;!'; if (avAbo) $('#ban-2 b').textContent = `${p.abonnement}×${p.abonnement}`;
   $('#paliers').hidden = cases.length < 2;
   // emplacement webcam : à gauche en bas, à la place des cases ; le bandeau se range à droite
-  $('#scene').classList.toggle('webcam', !!reglages.webcam); $('#webcam').hidden = !reglages.webcam;
-  if (reglages.webcam) $('#paliers').hidden = true;
+  // mascotte=oui : Mochi (chien 3D animé) occupe ce cadre ; une source Caméra posée par-dessus la recouvre
+  const cadre = !!(reglages.webcam || reglages.mascotte);
+  $('#scene').classList.toggle('webcam', cadre); $('#webcam').hidden = !cadre; $('#webcam').classList.toggle('mascotte', !!reglages.mascotte);
+  mochi = window.__mochi = scene.activerMascotte(!!reglages.mascotte);
+  if (cadre) $('#paliers').hidden = true;
   const larg = $('#banniere').clientWidth - 50;
-  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = reglages.webcam ? 84 : 100; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
+  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = cadre ? 84 : 100; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
 }
 function caseDe(N, pourquoi) {
   const p = reglages.paliers || KF.PALIERS_DEFAUT;
@@ -101,7 +106,7 @@ async function majFile({ prochains = [], total = 0 } = {}) {
   if (total > totalAvant && totalAvant > 0 && !document.querySelector('.plus-un')) {
     const p = document.createElement('div'); p.className = 'plus-un'; p.textContent = '+' + (total - totalAvant); $('#file').appendChild(p);
     anime(p, [{ transform: 'translateY(0) scale(.6)', opacity: 0 }, { transform: 'translateY(-26px) scale(1.1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-70px) scale(1)', opacity: 0 }], 900, { easing: 'ease-out' }).finished.then(() => p.remove());
-    pulse($('#file-total'), 1.25);
+    pulse($('#file-total'), 1.25); M((d) => d.coucou());
   }
   totalAvant = total;
   if (liste.dataset.cles === cles) return;
@@ -139,7 +144,7 @@ function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écra
 const fileTours = [];
 async function jouer(m) {
   if (enCours) { if (enCours.id !== m.id && !fileTours.some((x) => x.id === m.id)) fileTours.push(m); return; }
-  enCours = m; etat.courant = m; etat.phase = 'tour'; enAttente = false; $('#attente').hidden = true;
+  enCours = m; etat.courant = m; etat.phase = 'tour'; enAttente = false; $('#attente').hidden = true; M((d) => { d.dormir(false); d.regarder(1); });
   try {
     const src = await P.source(m), N = m.taille;
     scene.preparer(P.pixels(src, N), N);
@@ -152,12 +157,12 @@ async function jouer(m) {
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
     etat.tours++;
   } catch (e) { etat.erreurs.push(String(e && e.stack || e)); envoyer({ type: 'erreur', texte: 'tour : ' + e }); }
-  envoyer({ type: 'fini', id: m.id, photos: P.stats });
+  envoyer({ type: 'fini', id: m.id, photos: P.stats }); M((d) => d.regarder(0));
   enCours = null; etat.courant = null; etat.phase = 'entre-deux';
   const suite = fileTours.shift(); if (suite) jouer(suite);
 }
 function attente() {
-  if (enCours) return; enAttente = true; etat.phase = 'attente'; $('#attente').hidden = false;
+  if (enCours) return; enAttente = true; etat.phase = 'attente'; $('#attente').hidden = false; M((d) => { d.regarder(0); d.dormir(true); });
   titre(''); $('#taille').hidden = true; $('#compte').textContent = '0'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
   document.querySelectorAll('.pal').forEach((e) => e.classList.remove('actif'));
 }
@@ -165,7 +170,7 @@ function attente() {
 // ---------- messages du serveur
 function traiter(m) {
   if (m.type === 'etat') {
-    reglages = { ...reglages, vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT, afficherCadeaux: !!m.afficherCadeaux, webcam: !!m.webcam }; majPaliers(reglages.paliers);
+    reglages = { ...reglages, vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT, afficherCadeaux: !!m.afficherCadeaux, webcam: !!m.webcam, mascotte: !!m.mascotte }; majPaliers(reglages.paliers);
     // qualité choisie dans la régie / reglages.txt : auto (descend toute seule si ça rame), haute, moyenne, basse
     if (m.qualite && m.qualite !== reglages.qualiteVue && !VIDEO) { reglages.qualiteVue = m.qualite; const nv = { haute: 2, moyenne: 1, basse: 0 }[m.qualite];
       window.__qualiteAuto = m.qualite === 'auto' && !/qualite=haute/.test(location.search); scene.qualite(nv ?? 2); }

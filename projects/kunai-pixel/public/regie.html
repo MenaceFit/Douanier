@@ -120,6 +120,7 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
     <h2>🛡 Anti-restriction TikTok</h2>
     <ul id="conf"></ul>
     <div class="ligne"><label>Webcam</label><label class="interrupteur"><input id="c-webcam" type="checkbox"><span></span></label><span class="note" style="margin:0">cadre en bas à gauche pour ta caméra</span></div>
+    <div class="ligne"><label>Mascotte Mochi</label><label class="interrupteur"><input id="c-mascotte" type="checkbox"><span></span></label><span class="note" style="margin:0">chien 3D animé dans ce cadre</span></div>
     <div class="ligne"><label>Prix des cadeaux à l'écran</label><label class="interrupteur"><input id="c-cadeaux" type="checkbox"><span></span></label></div>
     <div class="ligne"><label>Abonnés en 96×96</label><label class="interrupteur"><input id="c-abo" type="checkbox"><span></span></label></div>
     <p class="note">Tout vert = le live suit les règles connues de TikTok. Rien ne garantit l'absence de restriction : si TikTok
@@ -184,10 +185,11 @@ function rendre(s) {
     [!s.rediffusion, s.rediffusion ? '⚠ Rediffusion active : des tours sans nouveau spectateur font « live en boucle »' : '✔ Pas de rediffusion automatique'],
     [!s.pistesPerso, s.pistesPerso ? `⚠ ${s.pistesPerso} musique(s) à toi : si elles sont protégées, TikTok coupe le son ou restreint` : '✔ Musique originale libre de droits'],
     [s.webcam, s.webcam ? '✔ Cadre webcam affiché : dans LIVE Studio, pose ta source Caméra dedans' : '⚠ Pas de cadre webcam : TikTok restreint les lives sans créateur visible'],
+    ...(s.mascotte ? [[null, '🐕 Mochi est une mascotte, pas toi : TikTok compte TA présence (caméra ou voix), pas la sienne']] : []),
     [null, '🎙 Parle, réponds aux commentaires, ne laisse pas le live tourner seul'],
   ];
   $('#conf').innerHTML = ''; for (const [ok, t] of items) { const li = document.createElement('li'); li.className = ok === null ? 'info' : ok ? '' : 'ko'; li.textContent = t; $('#conf').appendChild(li); }
-  if (Date.now() - edition > 1500) { $('#c-webcam').checked = !!s.webcam; $('#c-cadeaux').checked = !!s.afficherCadeaux; $('#c-abo').checked = ab; }
+  if (Date.now() - edition > 1500) { $('#c-webcam').checked = !!s.webcam; $('#c-mascotte').checked = !!s.mascotte; $('#c-cadeaux').checked = !!s.afficherCadeaux; $('#c-abo').checked = ab; }
   const ph = s.photos || {}, e = ph.ecran, tot = ph.ok + ph.echec;
   $('#photos').className = 'etat-photos ' + (!tot && !e ? '' : ph.echec > ph.ok || (e && e.dessinees > e.reelles) ? 'ko' : 'ok');
   $('#photos').textContent = s.demo && !tot ? '📸 Photos de profil : démo = portraits dessinés (normal)'
@@ -204,6 +206,7 @@ $('#turbo').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { c
 $('#rediffusion').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'rediffusion', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Rediffusion activée' : 'Rediffusion coupée')); };
 $('#qualite').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'qualite', valeur: e.target.value }).then(() => toast('Qualité : ' + e.target.value)); };
 $('#c-webcam').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'webcam', valeur: e.target.checked }).then(maj); };
+$('#c-mascotte').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'mascotte', valeur: e.target.checked }).then(maj); };
 $('#c-cadeaux').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'afficher_cadeaux', valeur: e.target.checked }).then(maj); };
 $('#c-abo').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'taille_abonnement', valeur: e.target.checked ? 96 : 64 }).then(maj); };
 $('#m-actif').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'musique', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Musique activée' : 'Musique coupée')); };

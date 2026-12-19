@@ -56,6 +56,11 @@ mention. Qualité auto : < 24 i/s pendant 4 s → `scene.qualiteBasse()` (sauf `
 `taille_abonnement=64` : `follow()` ne met plus en file, simple merci. `afficher_cadeaux=non` : pas de cases 🪙 ni de
 taille dans les mercis (« Merci X ! 💛 »), icône ✨ ; les cadeaux agrandissent toujours. `rediffusion=non`.
 `webcam=oui` : `#webcam` 360×380 en bas à gauche, bandeau à droite (`#scene.webcam`). Régie : carte 🛡.
+`mascotte=oui` : `public/js/mascotte.js`, chien procédural (Three.js, pas de Blender ici) dans sa propre scène,
+rendu par `Scene.image()` après la scène principale en viewport/scissor (34, 60, 340, 360) = intérieur du cadre.
+Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir (attente) / regarder (tour).
+`window.__mochi.fige('joie'|'surprise'|'dodo'|null)` pour les captures. Étiquette « MOCHI », jamais « WEBCAM »
+(tromperie sur la présence du créateur).
 `ecrireReglage` : regex sans `\s` (mangeait les CRLF de Windows et collait deux lignes).
 
 ## Règles

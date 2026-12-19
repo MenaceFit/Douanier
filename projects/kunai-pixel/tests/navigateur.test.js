@@ -38,6 +38,9 @@ test('une vraie photo de profil TikTok (relayée par le serveur) est utilisée, 
     await p.waitForFunction(() => window.__etat.tours >= 1, null, { timeout: 90000 });
     const ph = await p.evaluate(() => window.__etat.photos);
     assert.ok(ph.reelles >= 1, JSON.stringify(ph)); assert.equal(ph.dessinees, 0);
+    // mascotte (réglage par défaut) : affichée, nommée, et elle a réagi au tour (la boucle la fait vivre)
+    const mo = await p.evaluate(() => ({ vis: !!(window.__mochi && window.__mochi.visible), t: window.__mochi && window.__mochi.t, nom: document.querySelector('#webcam.mascotte .nom')?.textContent, cache: document.querySelector('#webcam').hidden }));
+    assert.equal(mo.vis, true); assert.equal(mo.nom, 'MOCHI'); assert.equal(mo.cache, false); assert.ok(mo.t > 0);
     assert.deepEqual(erreurs, []);
   } finally { await nav.close(); await s.arreter(); }
 });

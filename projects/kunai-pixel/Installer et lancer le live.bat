@@ -135,8 +135,8 @@ echo    3. Clic droit sur la source, Proprietes : Resolution personnalisee 1080 
 echo       puis clic droit : Ajuster a l'ecran (PAS "Remplir l'ecran" : image floue)
 echo    4. Demarre ton live : la page s'y connecte toute seule.
 echo    5. Son : active le son de la source Lien (kunai, explosion, musique).
-echo    6. Webcam : ajoute ta source Camera et pose-la dans le cadre en bas a gauche.
-echo       Montre-toi et parle : TikTok restreint les lives ou on ne voit pas le createur.
+echo    6. Cadre en bas a gauche : Mochi, la mascotte, y vit. Ta source Camera peut se poser dessus.
+echo       Mochi ne compte pas comme toi : montre-toi ou parle, TikTok restreint sinon.
 echo.
 echo  La fenetre "Kunai Pixel - serveur" affiche une ligne [TOUR] par photo decoupee.
 echo  Tailles, vitesse, musique : page de regie ou reglages.txt (relu tout seul). Aide : DEPANNAGE.md

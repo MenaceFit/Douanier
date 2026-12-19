@@ -40,3 +40,7 @@ journal_tiktok=non
 # Webcam : oui = un cadre en bas à gauche pour ta caméra (ajoute la source Caméra dans LIVE Studio et pose-la dedans).
 # TikTok restreint les lives où l'on ne voit ni n'entend le créateur : montre-toi et parle.
 webcam=oui
+
+# Mascotte : oui = Mochi, un chien 3D animé, occupe le cadre en bas à gauche (s'il dort, la file est vide).
+# Ce n'est pas toi : pour TikTok, une mascotte ne remplace pas ta présence. Montre-toi (caméra par-dessus) ou parle.
+mascotte=oui

@@ -105,3 +105,9 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #scene.webcam #banniere { left: 404px; top: 1490px; width: 652px; height: 380px; border-radius: 34px; border: 4px solid #6b6cff;
   display: flex; flex-direction: column; justify-content: center; padding-bottom: 14px; box-sizing: border-box; }
 #scene.webcam #banniere .ligne { margin: 10px auto; }
+/* mascotte=oui : Mochi est dessiné par la scène 3D dans ce cadre ; son nom en étiquette (ce n'est pas une webcam) */
+#webcam .nom { display: none; }
+#webcam.mascotte { background: none; }
+#webcam.mascotte i { display: none; }
+#webcam.mascotte .nom { display: block; position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%) rotate(-3deg); padding: 4px 26px 8px;
+  font-size: 46px; letter-spacing: 3px; color: #fff; background: #ff4f9a; border: 6px solid #15121b; border-radius: 20px; box-shadow: 0 6px 0 #15121b; white-space: nowrap; }

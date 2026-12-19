@@ -80,6 +80,16 @@ son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le d
 - **La régie ne s'ouvre pas** : le serveur doit tourner ; tape http://localhost:8766/regie dans ton navigateur.
 
 ## Pour éviter la restriction TikTok
-Jamais de mode démo pendant un vrai live (le programme le refuse), sois présent (webcam ou micro), titre honnête
-(« Jeu interactif : ta photo découpée au kunai en pixels »), pas de faux comptes ni d'achat d'engagement.
-L'écran ne demande jamais de cadeau et affiche « Animation générée par ordinateur ».
+Si TikTok restreint ton live, ouvre la notification et touche **« Voir les détails »** : le motif exact y est écrit.
+Par défaut, le jeu est réglé pour suivre les règles connues de TikTok (carte **🛡 Anti-restriction** de la régie :
+tout doit être vert) :
+1. **Montre-toi** : cadre webcam en bas à gauche (`webcam=oui`). Dans LIVE Studio, ajoute la source **Caméra** et
+   pose-la dans le cadre ; parle au micro, réponds aux commentaires. Un live « automatique » sans personne est la
+   première cause de restriction.
+2. **Rien contre un abonnement** : `taille_abonnement=64` (comme un commentaire). S'abonner affiche juste un merci.
+3. **Aucun prix de cadeau à l'écran** : `afficher_cadeaux=non`. Un cadeau agrandit quand même la photo, l'écran dit
+   juste « Merci ! ». Si tu veux un objectif de cadeaux, utilise les outils officiels de LIVE Studio.
+4. **Pas de rediffusion automatique** (`rediffusion=non`) : des tours sans nouveau spectateur font « live en boucle ».
+5. **Musique originale du jeu** : une musique protégée (MP3 du commerce) peut couper le son ou restreindre le live.
+6. Jamais de mode démo pendant un vrai live (le programme le refuse), pas de faux comptes ni d'achat d'abonnés,
+   titre honnête (« Jeu : ta photo découpée au kunai en pixels »). L'écran affiche « Animation générée par ordinateur ».

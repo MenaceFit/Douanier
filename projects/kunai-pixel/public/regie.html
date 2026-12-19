@@ -16,10 +16,11 @@ header h1 { margin: 0; font: 400 30px 'Lilita', sans-serif; letter-spacing: .5px
 .pastille { padding: 5px 12px; border-radius: 99px; font-weight: 900; font-size: 13px; background: #2b2f48; color: var(--doux); }
 .pastille.ok { background: rgba(61,220,132,.16); color: var(--vert); } .pastille.ko { background: rgba(255,77,94,.16); color: var(--rouge); } .pastille.demo { background: rgba(255,216,74,.16); color: var(--or); }
 header .lien { margin-left: auto; color: var(--doux); text-decoration: none; } header .lien:hover { color: var(--txt); }
-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); align-items: start; gap: 18px; padding: 22px 28px 40px; max-width: 1400px; margin: 0 auto; }
+main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); align-items: start; } .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; } main { gap: 18px; padding: 22px 28px 40px; max-width: 1400px; margin: 0 auto; }
 .carte { background: linear-gradient(180deg, #1c2138, var(--carte)); border: 1px solid var(--bord); border-radius: 18px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .carte h2 { margin: 0 0 14px; font: 400 21px 'Lilita', sans-serif; display: flex; align-items: center; gap: 10px; }
-.large { grid-column: 1; } .musique { grid-column: 2; grid-row: span 2; } @media (max-width: 860px) { main { grid-template-columns: 1fr; } .large, .musique { grid-column: auto; grid-row: auto; } }
+.large { grid-column: 1; } .col2 { grid-column: 2; }
+#conf { list-style: none; margin: 0; padding: 0; } #conf li { padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; font-weight: 700; font-size: 14.5px; background: #0f2e22; color: #7dffb5; } #conf li.ko { background: #3a1620; color: #ff9db0; } #conf li.info { background: #141a33; color: #cfd6ff; } .musique { grid-column: 2; grid-row: span 2; } @media (max-width: 860px) { main { grid-template-columns: 1fr; } .large, .musique, .col2 { grid-column: auto; grid-row: auto; } }
 .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .chiffre { background: #12162a; border: 1px solid var(--bord); border-radius: 14px; padding: 12px; text-align: center; }
 .chiffre b { display: block; font: 400 30px 'Lilita', sans-serif; color: var(--or); } .chiffre span { color: var(--doux); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
@@ -66,6 +67,7 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
   <a class="lien" href="/" target="_blank">ouvrir l'écran du live ↗</a>
 </header>
 <main>
+  <div class="col">
   <section class="carte large">
     <h2>📊 En direct</h2>
     <div class="chiffres">
@@ -83,18 +85,6 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
     <div id="photos" class="etat-photos">📸 Photos de profil : en attente du premier spectateur</div>
   </section>
 
-  <section class="carte musique">
-    <h2>🎵 Musique</h2>
-    <div id="depot"><div class="gros">Dépose tes MP3 ici</div><div class="petit">ou clique pour choisir · mp3, m4a, ogg, wav, flac · 80 Mo au plus</div>
-      <input id="choix" type="file" accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,audio/*" multiple hidden></div>
-    <div class="barre" id="envoi" hidden><div></div></div>
-    <ul id="pistes"></ul>
-    <div class="ligne"><label>Musique</label><label class="interrupteur"><input id="m-actif" type="checkbox"><span></span></label>
-      <button id="b-suivante" style="margin-left:auto">⏭ Morceau suivant</button></div>
-    <div class="ligne"><label>Volume</label><input id="m-vol" type="range" min="0" max="100"><span class="val" id="m-vol-v"></span></div>
-    <p class="note">Sans fichier ici, la musique originale du jeu (libre de droits) tourne en boucle. Tes morceaux passent au hasard, en boucle.
-      Une musique protégée peut faire couper le son du live par TikTok.</p>
-  </section>
 
   <section class="carte">
     <h2>⚙️ Jeu</h2>
@@ -109,6 +99,33 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
     <h2 style="margin-top:18px">⏳ Prochains</h2>
     <ul id="file"></ul>
   </section>
+  </div>
+  <div class="col">
+
+  <section class="carte musique">
+    <h2>🎵 Musique</h2>
+    <div id="depot"><div class="gros">Dépose tes MP3 ici</div><div class="petit">ou clique pour choisir · mp3, m4a, ogg, wav, flac · 80 Mo au plus</div>
+      <input id="choix" type="file" accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,audio/*" multiple hidden></div>
+    <div class="barre" id="envoi" hidden><div></div></div>
+    <ul id="pistes"></ul>
+    <div class="ligne"><label>Musique</label><label class="interrupteur"><input id="m-actif" type="checkbox"><span></span></label>
+      <button id="b-suivante" style="margin-left:auto">⏭ Morceau suivant</button></div>
+    <div class="ligne"><label>Volume</label><input id="m-vol" type="range" min="0" max="100"><span class="val" id="m-vol-v"></span></div>
+    <p class="note">Sans fichier ici, la musique originale du jeu (libre de droits) tourne en boucle. Tes morceaux passent au hasard, en boucle.
+      Une musique protégée peut faire couper le son du live par TikTok.</p>
+  </section>
+
+
+  <section class="carte col2">
+    <h2>🛡 Anti-restriction TikTok</h2>
+    <ul id="conf"></ul>
+    <div class="ligne"><label>Webcam</label><label class="interrupteur"><input id="c-webcam" type="checkbox"><span></span></label><span class="note" style="margin:0">cadre en bas à gauche pour ta caméra</span></div>
+    <div class="ligne"><label>Prix des cadeaux à l'écran</label><label class="interrupteur"><input id="c-cadeaux" type="checkbox"><span></span></label></div>
+    <div class="ligne"><label>Abonnés en 96×96</label><label class="interrupteur"><input id="c-abo" type="checkbox"><span></span></label></div>
+    <p class="note">Tout vert = le live suit les règles connues de TikTok. Rien ne garantit l'absence de restriction : si TikTok
+      en met une, ouvre la notification « Voir les détails » : elle donne le motif exact.</p>
+  </section>
+  </div>
 </main>
 <div id="toast"></div>
 <script>
@@ -141,7 +158,7 @@ function rendre(s) {
       ul.appendChild(li);
     }
   }
-  const p = s.paliers, pal = [`💬 commentaire = ${p.commentaire}×${p.commentaire}`, `➕ abonnement = ${p.abonnement}×${p.abonnement}`, ...p.cadeaux.map((c) => `🪙 ${c.pieces} = ${c.taille}×${c.taille}`)];
+  const p = s.paliers, pal = [`💬 commentaire = ${p.commentaire}×${p.commentaire}`, ...(p.abonnement > p.commentaire ? [`➕ abonnement = ${p.abonnement}×${p.abonnement}`] : []), ...p.cadeaux.map((c) => `🪙 ${c.pieces} = ${c.taille}×${c.taille}`)];
   $('#paliers').innerHTML = ''; for (const t of pal) { const e = document.createElement('span'); e.textContent = t; $('#paliers').appendChild(e); }
   const fcle = s.file.prochains.map((f) => f.id + f.taille).join('|');
   if ($('#file').dataset.cle !== fcle) {
@@ -159,6 +176,18 @@ function rendre(s) {
   const pf = s.perf, frais = pf && Date.now() - pf.t < 15000, nomQ = ['basse (sans ombres)', 'moyenne (ombres légères)', 'haute'];
   $('#perf').className = 'etat-photos ' + (!frais ? '' : pf.ips >= pf.cible * 0.8 ? 'ok' : 'ko');
   $('#perf').textContent = !frais ? '🖥 Écran : pas de mesure (ouvre la page dans LIVE Studio)' : `🖥 Écran : ${pf.ips} images/s sur ${pf.cible} · qualité ${nomQ[pf.niveau] || '?'}` + (pf.ips < pf.cible * 0.8 ? ' — ça rame : ferme les autres programmes ou choisis Moyenne' : ' — fluide');
+  const ab = s.paliers.abonnement > s.paliers.commentaire, pf2 = s.perf && Date.now() - s.perf.t < 15000;
+  const items = [
+    [!s.demo, s.demo ? '⚠ Mode démo : faux spectateurs (jamais pendant un vrai live)' : '✔ Vrais spectateurs seulement (démo refusée en live)'],
+    [!ab, ab ? '⚠ Un abonnement donne une photo plus grande = engagement « acheté » : coupe « Abonnés en 96×96 »' : '✔ S\'abonner ne donne rien à l\'écran (juste un merci)'],
+    [!s.afficherCadeaux, s.afficherCadeaux ? '⚠ Les prix des cadeaux sont affichés = demande de cadeaux : coupe « Prix des cadeaux »' : '✔ Aucun prix de cadeau à l\'écran'],
+    [!s.rediffusion, s.rediffusion ? '⚠ Rediffusion active : des tours sans nouveau spectateur font « live en boucle »' : '✔ Pas de rediffusion automatique'],
+    [!s.pistesPerso, s.pistesPerso ? `⚠ ${s.pistesPerso} musique(s) à toi : si elles sont protégées, TikTok coupe le son ou restreint` : '✔ Musique originale libre de droits'],
+    [s.webcam, s.webcam ? '✔ Cadre webcam affiché : dans LIVE Studio, pose ta source Caméra dedans' : '⚠ Pas de cadre webcam : TikTok restreint les lives sans créateur visible'],
+    [null, '🎙 Parle, réponds aux commentaires, ne laisse pas le live tourner seul'],
+  ];
+  $('#conf').innerHTML = ''; for (const [ok, t] of items) { const li = document.createElement('li'); li.className = ok === null ? 'info' : ok ? '' : 'ko'; li.textContent = t; $('#conf').appendChild(li); }
+  if (Date.now() - edition > 1500) { $('#c-webcam').checked = !!s.webcam; $('#c-cadeaux').checked = !!s.afficherCadeaux; $('#c-abo').checked = ab; }
   const ph = s.photos || {}, e = ph.ecran, tot = ph.ok + ph.echec;
   $('#photos').className = 'etat-photos ' + (!tot && !e ? '' : ph.echec > ph.ok || (e && e.dessinees > e.reelles) ? 'ko' : 'ok');
   $('#photos').textContent = s.demo && !tot ? '📸 Photos de profil : démo = portraits dessinés (normal)'
@@ -174,6 +203,9 @@ $('#b-suivante').onclick = () => poster('/api/action', { action: 'piste_suivante
 $('#turbo').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'turbo', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Turbo activé' : 'Turbo coupé')); };
 $('#rediffusion').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'rediffusion', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Rediffusion activée' : 'Rediffusion coupée')); };
 $('#qualite').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'qualite', valeur: e.target.value }).then(() => toast('Qualité : ' + e.target.value)); };
+$('#c-webcam').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'webcam', valeur: e.target.checked }).then(maj); };
+$('#c-cadeaux').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'afficher_cadeaux', valeur: e.target.checked }).then(maj); };
+$('#c-abo').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'taille_abonnement', valeur: e.target.checked ? 96 : 64 }).then(maj); };
 $('#m-actif').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'musique', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Musique activée' : 'Musique coupée')); };
 let tv; $('#m-vol').oninput = (e) => { edition = Date.now(); $('#m-vol-v').textContent = e.target.value; clearTimeout(tv); tv = setTimeout(() => poster('/api/reglage', { cle: 'volume_musique', valeur: +e.target.value }), 250); };
 let tvi; $('#vitesse').oninput = (e) => { edition = Date.now(); $('#vitesse-v').textContent = e.target.value + ' %'; clearTimeout(tvi); tvi = setTimeout(() => poster('/api/reglage', { cle: 'vitesse', valeur: +e.target.value }), 250); };

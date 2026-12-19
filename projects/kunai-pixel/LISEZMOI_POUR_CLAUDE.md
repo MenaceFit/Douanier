@@ -52,6 +52,12 @@ File (5 cases + ×total) → « ? »/pseudo doré → pastille taille → platea
 compteur de pixels + barre → cases des paliers (`cadeaux=` de reglages.txt) → bandeau néon COMMENTE / ABONNEMENT →
 mention. Qualité auto : < 24 i/s pendant 4 s → `scene.qualiteBasse()` (sauf `?qualite=haute`).
 
+## Anti-restriction (défauts depuis le 19/12)
+`taille_abonnement=64` : `follow()` ne met plus en file, simple merci. `afficher_cadeaux=non` : pas de cases 🪙 ni de
+taille dans les mercis (« Merci X ! 💛 »), icône ✨ ; les cadeaux agrandissent toujours. `rediffusion=non`.
+`webcam=oui` : `#webcam` 360×380 en bas à gauche, bandeau à droite (`#scene.webcam`). Régie : carte 🛡.
+`ecrireReglage` : regex sans `\s` (mangeait les CRLF de Windows et collait deux lignes).
+
 ## Règles
 - Démo refusée pendant un vrai live (pas de faux spectateurs). L'écran ne demande jamais de cadeau.
 - Le palier abonnement (96×96) est une récompense contre un abonnement : risque de restriction, à signaler.

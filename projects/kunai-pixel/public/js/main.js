@@ -62,7 +62,8 @@ function majPaliers(p) {
   const c = p.cadeaux || [];
   cases = [{ cle: 'commentaire', ico: '💬', txt: '', taille: p.commentaire }];
   if (p.abonnement > p.commentaire) cases.push({ cle: 'abonnement', ico: '➕', txt: '', taille: p.abonnement });
-  c.forEach((x, i) => cases.push({ cle: 'c' + i, ico: '🪙', txt: String(x.pieces), taille: x.taille }));
+  // paliers de cadeaux à l'écran seulement si afficher_cadeaux=oui (par défaut non : l'écran ne montre aucun prix)
+  if (reglages.afficherCadeaux) c.forEach((x, i) => cases.push({ cle: 'c' + i, ico: '🪙', txt: String(x.pieces), taille: x.taille }));
   const box = $('#paliers'); box.innerHTML = '';
   const w = Math.min(136, Math.floor((1040 - (cases.length - 1) * 10) / cases.length));
   for (const k of cases) {
@@ -72,8 +73,14 @@ function majPaliers(p) {
     box.appendChild(d);
   }
   $('#ban-1 b').textContent = `${p.commentaire}×${p.commentaire}`;
-  $('#ban-2').hidden = !(p.abonnement > p.commentaire); $('#ban-2 b').textContent = `${p.abonnement}×${p.abonnement}`;
-  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = 100; while (l.scrollWidth > 1020 && f > 50) { f -= 4; l.style.fontSize = f + 'px'; } }
+  const avAbo = p.abonnement > p.commentaire;
+  $('#ban-2').innerHTML = avAbo ? 'ABONNEMENT <em>=</em> <b></b>' : 'TU PEUX REPASSER&nbsp;!'; if (avAbo) $('#ban-2 b').textContent = `${p.abonnement}×${p.abonnement}`;
+  $('#paliers').hidden = cases.length < 2;
+  // emplacement webcam : à gauche en bas, à la place des cases ; le bandeau se range à droite
+  $('#scene').classList.toggle('webcam', !!reglages.webcam); $('#webcam').hidden = !reglages.webcam;
+  if (reglages.webcam) $('#paliers').hidden = true;
+  const larg = $('#banniere').clientWidth - 50;
+  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = reglages.webcam ? 84 : 100; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
 }
 function caseDe(N, pourquoi) {
   const p = reglages.paliers || KF.PALIERS_DEFAUT;
@@ -139,7 +146,7 @@ async function jouer(m) {
     const k = caseDe(N, m.pourquoi);
     document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
     const t = $('#titre'); t.className = 'inconnu'; titre('?');
-    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff';
+    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff';
     $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
@@ -158,7 +165,7 @@ function attente() {
 // ---------- messages du serveur
 function traiter(m) {
   if (m.type === 'etat') {
-    reglages = { vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT }; majPaliers(reglages.paliers);
+    reglages = { ...reglages, vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT, afficherCadeaux: !!m.afficherCadeaux, webcam: !!m.webcam }; majPaliers(reglages.paliers);
     // qualité choisie dans la régie / reglages.txt : auto (descend toute seule si ça rame), haute, moyenne, basse
     if (m.qualite && m.qualite !== reglages.qualiteVue && !VIDEO) { reglages.qualiteVue = m.qualite; const nv = { haute: 2, moyenne: 1, basse: 0 }[m.qualite];
       window.__qualiteAuto = m.qualite === 'auto' && !/qualite=haute/.test(location.search); scene.qualite(nv ?? 2); }

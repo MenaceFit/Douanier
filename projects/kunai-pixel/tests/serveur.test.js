@@ -18,7 +18,8 @@ function ecran(port) {
 const base = (x) => ({ port: 0, live: false, demo: false, log: () => {}, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'kp-')), dossier: fs.mkdtempSync(path.join(os.tmpdir(), 'kpd-')), ...x });
 
 test('pret -> tour -> fini -> tour suivant, dans l\'ordre de la file', async () => {
-  const s = creerServeur(base()); const port = await s.demarrer(); const e = ecran(port);
+  const d96 = fs.mkdtempSync(path.join(os.tmpdir(), 'kp96-')); fs.writeFileSync(path.join(d96, 'reglages.txt'), 'taille_abonnement=96\n');
+  const s = creerServeur(base({ dossier: d96 })); const port = await s.demarrer(); const e = ecran(port);
   try {
     await e.ouvert; const etat = await e.attendre((o) => o.type === 'etat');
     assert.equal(etat.paliers.commentaire, 64); assert.equal(etat.demo, false);
@@ -44,11 +45,14 @@ test('cadeaux cumulés par personne : 10 + 20 pièces = 128×128', async () => {
     s.cadeau(U(9), 170); assert.equal(s.file.trouver('u9').taille, 200);
   } finally { await s.arreter(); }
 });
-test('réglages : un palier d\'abonnement égal au commentaire supprime l\'avantage', async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'kpr-'));
-  fs.writeFileSync(path.join(dossier, 'reglages.txt'), 'taille_commentaire=64\ntaille_abonnement=64\n');
-  const s2 = creerServeur(base({ dossier })); await s2.demarrer();
-  try { s2.follow(U(5)); assert.equal(s2.file.trouver('u5').taille, 64); } finally { await s2.arreter(); }
+test('par défaut, s\'abonner ne donne rien à l\'écran (ni place ni taille) : juste un merci', async () => {
+  const s2 = creerServeur(base()); await s2.demarrer();
+  try {
+    s2.follow(U(5)); assert.equal(s2.file.trouver('u5'), null, 'pas de place dans la file contre un abonnement');
+    s2.chat(U(5), 'hello'); assert.equal(s2.file.trouver('u5').taille, 64);
+    s2.follow(U(5)); assert.equal(s2.file.trouver('u5').taille, 64);
+    assert.equal(s2.reglages().afficherCadeaux, false); assert.equal(s2.reglages().rediff, false);
+  } finally { await s2.arreter(); }
 });
 test('authenticité : la démo est refusée pendant un vrai live, aucun faux spectateur', async () => {
   const logs = []; const s = creerServeur(base({ log: (m) => logs.push(m) })); await s.demarrer();
@@ -124,12 +128,18 @@ test('régie : retirer une personne de la file, turbo quand la file est longue',
     assert.equal((await req('GET', '/api/statut')).j.turbo, true);
     assert.equal((await req('POST', '/api/reglage', { cle: 'turbo', valeur: false })).code, 200);
     assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), /turbo=non/);
+    for (const [cle, valeur, re] of [['webcam', false, /webcam=non/], ['afficher_cadeaux', true, /afficher_cadeaux=oui/], ['taille_abonnement', 96, /taille_abonnement=96/], ['taille_abonnement', 'x', /taille_abonnement=64/]]) {
+      assert.equal((await req('POST', '/api/reglage', { cle, valeur })).code, 200); assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), re);
+    }
+    const txt = fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'); assert.equal(txt.split(/\r?\n/).filter((l) => /=/.test(l)).length, 4, 'une ligne par réglage : ' + JSON.stringify(txt));
+    const st = (await req('GET', '/api/statut')).j; assert.equal(st.webcam, false); assert.equal(st.afficherCadeaux, true);
   } finally { await s.arreter(); }
 });
 
 test('rediffusion : file vide, la photo d\'un spectateur déjà passé est retranchée ; un commentaire reprend la main', async () => {
   const WebSocket = require('ws');
-  const s = creerServeur(base({ rediffMs: 60 })); const port = await s.demarrer();
+  const dr = fs.mkdtempSync(path.join(os.tmpdir(), 'kprd-')); fs.writeFileSync(path.join(dr, 'reglages.txt'), 'rediffusion=oui\n');
+  const s = creerServeur(base({ rediffMs: 60, dossier: dr })); const port = await s.demarrer();
   const ws = new WebSocket(`ws://127.0.0.1:${port}/`); const recus = [];
   ws.on('message', (b) => { const m = JSON.parse(b); recus.push(m); if (m.type === 'tour') setTimeout(() => ws.send(JSON.stringify({ type: 'fini', id: m.id })), 20); });
   await new Promise((r) => ws.on('open', r)); ws.send(JSON.stringify({ type: 'pret' }));

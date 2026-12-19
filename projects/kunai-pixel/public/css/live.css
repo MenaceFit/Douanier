@@ -95,3 +95,13 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 #rediff { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#7de2ff, #3a7bff); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #1d3f9e; }
 .plus-un { position: absolute; right: 26px; bottom: -40px; z-index: 3; font-size: 46px; color: #5dff9b; -webkit-text-stroke: 7px #15121b; paint-order: stroke fill; pointer-events: none; }
 #u-coupes { font-style: normal; }
+
+/* ---------- emplacement webcam (webcam=oui) : la source Caméra de LIVE Studio se pose dans ce cadre */
+#paliers[hidden], #webcam[hidden] { display: none; }
+#webcam { position: absolute; left: 24px; top: 1490px; width: 360px; height: 380px; border-radius: 34px; pointer-events: none;
+  border: 8px solid #fff; box-shadow: 0 0 0 6px #15121b, 0 0 34px rgba(255,90,170,.9), inset 0 0 26px rgba(255,90,170,.6); background: rgba(10,8,20,.35); }
+#webcam i { position: absolute; inset: -16px; border-radius: 44px; border: 4px dashed rgba(255,216,74,.85); animation: battre 1.6s ease-in-out infinite alternate; }
+@keyframes battre { from { opacity: .35; } to { opacity: 1; } }
+#scene.webcam #banniere { left: 404px; top: 1490px; width: 652px; height: 380px; border-radius: 34px; border: 4px solid #6b6cff;
+  display: flex; flex-direction: column; justify-content: center; padding-bottom: 14px; box-sizing: border-box; }
+#scene.webcam #banniere .ligne { margin: 10px auto; }

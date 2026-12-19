@@ -19,8 +19,8 @@ const IMG_HOTES = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|muscdn|by
 const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
-const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
-  rejouer_minutes: 3, repasser_si_moins_de: 3, rediffusion: 'oui', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 64, afficher_cadeaux: 'non', webcam: 'oui', cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
+  rejouer_minutes: 3, repasser_si_moins_de: 3, rediffusion: 'non', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
 const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
@@ -35,8 +35,8 @@ function lireReglages(fichier) {
   if (!cadeaux.length) cadeaux = [{ pieces: 1, taille: 96 }];
   cadeaux.sort((a, b) => a.pieces - b.pieces);
   return {
-    paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: cadeaux[0].taille, cadeaux },
-    rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'oui'),
+    paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 64), petitCadeau: cadeaux[0].taille, cadeaux },
+    rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'non'), afficherCadeaux: oui(r.afficher_cadeaux ?? 'non'), webcam: oui(r.webcam ?? 'oui'),
     qualite: /^(auto|haute|moyenne|basse)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
@@ -117,7 +117,7 @@ function creerServeur(options = {}) {
   // écrit une valeur dans reglages.txt (la ligne existante est remplacée, sinon ajoutée) : la régie garde ses choix
   function ecrireReglage(cle, val) {
     let t = ''; try { t = fs.readFileSync(REG_TXT, 'utf8'); } catch {}
-    const re = new RegExp('^(\\s*' + cle + '\\s*[=:]).*$', 'mi');
+    const re = new RegExp('^([ \\t]*' + cle + '[ \\t]*[=:])[^\\r\\n]*', 'mi');   // jamais \s : il mangerait la fin de ligne (fichiers Windows)
     t = re.test(t) ? t.replace(re, `${cle}=${val}`) : t.replace(/\s*$/, '') + `\r\n${cle}=${val}\r\n`;
     try { fs.writeFileSync(REG_TXT, t); } catch (e) { log('[RÉGIE] reglages.txt non enregistré : ' + e.message); }
     REG = lire(); file.rejouerMs = REG.rejouerMs; file.libreSous = REG.libreSous; envoyerTous(msgEtat());
@@ -133,7 +133,8 @@ function creerServeur(options = {}) {
   async function api(req, res, u) {
     if (fromInternet(req)) return json(res, 403, { erreur: 'régie réservée à l\'ordinateur du live' });
     if (u.pathname === '/api/statut') return json(res, 200, { demo, connecte: !!lastRoom && !!conn, compte: o.utilisateur, tours: nTours, chats: nChats, pause,
-      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, rediffusion: REG.rediff, qualite: REG.qualite, perf: perfEcran, photos: { ...photos, ecran: photosEcran },
+      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers, turbo: REG.turbo, rediffusion: REG.rediff, qualite: REG.qualite, perf: perfEcran, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam,
+      pistesPerso: pistes().length, photos: { ...photos, ecran: photosEcran },
       ecrans: [...wss.clients].filter((c) => c.pret).length });
     if (u.pathname === '/api/musique' && req.method === 'POST') {
       const nom = nomPiste(u.searchParams.get('nom'));
@@ -152,7 +153,8 @@ function creerServeur(options = {}) {
     }
     if (u.pathname === '/api/reglage' && req.method === 'POST') {
       let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
-      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'),
+      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'), afficher_cadeaux: (v) => (v ? 'oui' : 'non'), webcam: (v) => (v ? 'oui' : 'non'),
+        taille_abonnement: (v) => ([16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200].includes(+v) ? +v : 64),
         qualite: (v) => (/^(auto|haute|moyenne|basse)$/.test(String(v)) ? String(v) : 'auto') };
       if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
       ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (/^(musique|volume_musique)$/.test(c.cle)) envoyerMusique(); return json(res, 200, { ok: true });
@@ -187,7 +189,7 @@ function creerServeur(options = {}) {
   });
   const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
   const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
-  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, musique: etatMusique(),
+  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, musique: etatMusique(),
     file: file.apercu(5), courant: courant && { ...courant } });
   const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
 
@@ -258,6 +260,9 @@ function creerServeur(options = {}) {
   function follow(user) {
     if (!user) return null;
     const t = REG.paliers.abonnement;
+    // sans avantage (taille_abonnement = taille_commentaire, réglage par défaut) : un abonnement ne donne RIEN à l'écran
+    // (ni place, ni taille) : simple merci. Récompenser un abonnement est vu par TikTok comme de l'engagement « acheté ».
+    if (!(t > REG.paliers.commentaire)) { envoyerTous({ type: 'notif', texte: `Merci ${user.name} pour l'abonnement !`, name: user.name, avatar: user.avatar, taille: t }); return { ok: false, raison: 'sans avantage' }; }
     const r = proposer(user, t, 'abonnement', `${user.name} passe en ${t}×${t} !`);
     if (r && r.nouveau) envoyerTous({ type: 'notif', texte: `${user.name} s'abonne : ${t}×${t} !`, name: user.name, avatar: user.avatar, taille: t });
     return r;
@@ -268,8 +273,8 @@ function creerServeur(options = {}) {
     if (cumulCadeaux.size > 5000) cumulCadeaux.delete(cumulCadeaux.keys().next().value);
     const t = tailleCadeau(total, REG.paliers);
     log(`[CADEAU] ${user.name} : ${nom || 'cadeau'} ${pieces} pièce(s) (total ${total}) → ${t}×${t}`);
-    const r = proposer(user, t, 'cadeau', `${user.name} passe en ${t}×${t} !`);
-    if (r && r.nouveau) envoyerTous({ type: 'notif', texte: `Merci ${user.name} : ${t}×${t} !`, name: user.name, avatar: user.avatar, taille: t });
+    const r = proposer(user, t, 'cadeau', REG.afficherCadeaux ? `${user.name} passe en ${t}×${t} !` : '');
+    if (r && r.nouveau) envoyerTous({ type: 'notif', texte: REG.afficherCadeaux ? `Merci ${user.name} : ${t}×${t} !` : `Merci ${user.name} ! 💛`, name: user.name, avatar: user.avatar, taille: t });
     return r;
   }
   function regie(action) {

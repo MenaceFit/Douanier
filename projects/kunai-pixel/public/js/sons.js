@@ -55,6 +55,9 @@ export class Sons {
     const t = this.t; [880, 1108.7, 1318.5, 1760].forEach((f, i) => { this.osc('triangle', f, t + i * 0.06, 0.35, 0.18); this.osc('sine', f * 2, t + i * 0.06, 0.2, 0.05); });
     this.metal(2637, t + 0.25, 0.08, 0.9);
   }
+  sel() {   // la salière : trois secousses de grains (bruit aigu filtré, très court)
+    const t = this.t; for (let i = 0; i < 3; i++) this.bruit(t + i * 0.11, 0.07, { type: 'highpass', f: 6500, q: 0.7, pic: 0.16, a: 0.006 });
+  }
   plonge() { const t = this.t; this.bruit(t, 0.2, { f: 900, f2: 4500, q: 1.2, pic: 0.35, a: 0.12 }); }
   boom() {   // explosion : grave + souffle + éclats
     const t = this.t; this.osc('sine', 120, t, 0.5, 0.95, 38, 0.003); this.osc('triangle', 70, t, 0.35, 0.4, 40);
@@ -100,7 +103,7 @@ export class Sons {
 }
 
 // ---------- mode vidéo : les sons sont notés puis rejoués hors ligne, calés à l'image près
-const BRUITAGES = ['pose', 'shing', 'tic', 'tchac', 'revele', 'plonge', 'boom', 'notif'];
+const BRUITAGES = ['pose', 'shing', 'tic', 'tchac', 'revele', 'plonge', 'boom', 'notif', 'sel'];
 export class JournalSons {
   constructor() { this.journal = []; this.pret = true; this.debloquer = () => {}; }
   noter(nom, ...args) { this.journal.push({ t: now() / 1000, nom, args }); }

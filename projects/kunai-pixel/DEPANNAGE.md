@@ -104,3 +104,12 @@ tout doit être vert) :
   spectateurs (et à TikTok) qu'on te voit en direct alors que non.
 - La couper : régie → carte 🛡 → « Mascotte Mochi », ou `mascotte=non` dans `reglages.txt`. Ta source Caméra posée
   dans le cadre la recouvre simplement.
+
+## Nouveautés « cuisine »
+- **Fonds** : trois cuisines en 3D (carrelage vert, marbre blanc, table de bois du soir), une par tour, faites dans
+  Blender. Ça ne coûte presque rien au PC : ce sont des images, seule la découpe est calculée en direct.
+- **DEVINE QUI ?** : pendant la découpe, les spectateurs peuvent écrire le pseudo de la personne dans les
+  commentaires. Les 3 premiers qui trouvent avant la révélation ont « 🎯 X a deviné ! » à l'écran. Ça fait commenter.
+- **À la révélation**, une salière assaisonne la photo, puis elle explose comme avant.
+- **« X entre en cuisine · n°4 »** quand quelqu'un arrive dans la file, **« 🔁 2e PASSAGE »** pour ceux qui reviennent,
+  **« 👋 Bienvenue X ! »** quand quelqu'un entre dans le live (seulement si la file est courte, pour ne pas spammer).

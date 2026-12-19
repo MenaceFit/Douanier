@@ -27,7 +27,7 @@ if (!VIDEO) { setTimeout(() => { if (!sons.pret) $('#info-son').hidden = false; 
 addEventListener('pointerdown', () => { $('#info-son').hidden = true; });
 
 // ---------- scène
-const scene = new Scene($('#c3d'));
+const scene = window.__scene = new Scene($('#c3d'));
 etat.gpu = scene.gpu;
 let dernierTic = 0, mochi = null;
 // réactions de la mascotte (si elle est affichée)
@@ -44,18 +44,20 @@ scene.on('surCoupes', coupesTxt);
 scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'), 1.12); pulse($('#coupes'), 1.15); });
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
-  sons.revele(); M((d) => d.joie());
+  sons.revele(); M((d) => d.joie()); envoyer({ type: 'revele', id: m.id });   // fin des devinettes pour ce tour
   const t = $('#titre'); t.className = 'revele'; titre(m.name);
   anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
 scene.on('surPlonge', () => sons.plonge());
+scene.on('surSel', () => sons.sel());
 scene.on('surExplosion', () => { sons.boom(); M((d) => d.surprise()); anime($('#flash'), [{ opacity: 0.85 }, { opacity: 0 }], 360, { easing: 'ease-out' }); });
 
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
+const INCONNU = 'DEVINE QUI ?';   // invite à deviner dans les commentaires
 function titre(txt) {
   const el = $('#titre-texte'); el.textContent = txt;
-  const n = [...txt].length; $('#titre').style.fontSize = (txt === '?' ? 128 : Math.min(116, Math.floor(1850 / Math.max(1, n)))) + 'px';
+  const n = [...txt].length; $('#titre').style.fontSize = (txt === INCONNU ? 112 : Math.min(116, Math.floor(1850 / Math.max(1, n)))) + 'px';
 }
 
 // ---------- paliers : une case par façon de passer (commentaire, abonnement, chaque palier de cadeau)
@@ -114,17 +116,17 @@ async function majFile({ prochains = [], total = 0 } = {}) {
   liste.innerHTML = ''; noms.innerHTML = '';
   for (let i = 0; i < 5; i++) {
     const u = prochains[i], d = document.createElement('div'), n = document.createElement('span');
-    if (!u) { d.className = 'qp vide'; liste.appendChild(d); noms.appendChild(n); continue; }
+    if (!u) { d.className = 'qp vide'; d.innerHTML = '<div class="ph"></div>'; liste.appendChild(d); noms.appendChild(n); continue; }
     d.className = 'qp' + (u.taille > ((reglages.paliers && reglages.paliers.commentaire) || 64) ? ' gros' : '');
-    d.innerHTML = '<span class="t"></span>'; d.querySelector('.t').textContent = `${u.taille}×${u.taille}`; n.textContent = u.name;
+    d.innerHTML = '<div class="ph"></div><span class="t"></span>'; d.querySelector('.t').textContent = `${u.taille}×${u.taille}`; n.textContent = u.name;
     liste.appendChild(d); noms.appendChild(n);
-    avatarDe(u).then((url) => { d.style.backgroundImage = `url(${url})`; });
+    avatarDe(u).then((url) => { d.querySelector('.ph').style.backgroundImage = `url(${url})`; });
   }
   if (avant !== cles.split('|')[0]) [...liste.children].forEach((d, i) => anime(d, [{ transform: 'translateX(206px)', opacity: i === 4 ? 0 : 1 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.2,.8,.2,1)' }));
 }
 let dernierNotif = -1e9;
-function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écran
-  const t = now(); if (t - dernierNotif < 1800) return; dernierNotif = t;
+function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écran (sauf « a deviné ! », prioritaire)
+  const t = now(); if (!m.prio && t - dernierNotif < 1800) return; dernierNotif = t;
   const n = document.createElement('div'); n.className = 'notif';
   n.innerHTML = '<div class="av"></div><span></span>'; n.querySelector('span').textContent = m.texte;
   avatarDe({ id: m.name, name: m.name, avatar: m.avatar }).then((u) => { n.querySelector('.av').style.backgroundImage = `url(${u})`; });
@@ -150,8 +152,8 @@ async function jouer(m) {
     scene.preparer(P.pixels(src, N), N);
     const k = caseDe(N, m.pourquoi);
     document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
-    const t = $('#titre'); t.className = 'inconnu'; titre('?');
-    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff';
+    const t = $('#titre'); t.className = 'inconnu'; titre(INCONNU);
+    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff'; $('#passage').hidden = !(m.passage > 1 && m.pourquoi !== 'rediff'); $('#passage').textContent = `🔁 ${m.passage}e PASSAGE`;
     $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; coupesTxt(0);
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
@@ -189,7 +191,7 @@ function traiter(m) {
 }
 function connecter() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/' + location.search);
-  ws.onopen = () => { envoyer({ type: 'ecran', l: Math.round(innerWidth * devicePixelRatio), h: Math.round(innerHeight * devicePixelRatio) }); envoyer({ type: 'pret' }); etat.pret = true; };
+  ws.onopen = () => { envoyer({ type: 'ecran', l: Math.round(innerWidth * devicePixelRatio), h: Math.round(innerHeight * devicePixelRatio) }); scene.chargement.then(() => { envoyer({ type: 'pret' }); etat.pret = true; }); };
   ws.onmessage = (e) => { try { traiter(JSON.parse(e.data)); } catch (er) { etat.erreurs.push(String(er)); } };
   ws.onclose = () => { etat.pret = VIDEO; setTimeout(connecter, 1500); };
 }

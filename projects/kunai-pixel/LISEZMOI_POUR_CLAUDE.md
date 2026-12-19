@@ -9,7 +9,8 @@ pixels 3D, puis explose. Mécanique reprise d'un live de référence (19/12/2026
 |---|---|
 | `server.js` | HTTP + WebSocket, file, TikTok (`tiktok-live-connector`), démo, proxy `/img` des photos (hôtes TikTok seulement), clé `cle_page.txt` pour le lien Cloudflare |
 | `lib/file.js` | UMD : `FilePixel` (tri taille desc puis arrivée, monte seulement), `tailleCadeau`, `etapes(N)` (grilles 1→N, 5 par axe) |
-| `public/js/scene.js` | Three.js : 3 thèmes, tuiles `InstancedMesh` (3 niveaux de détail, ≤ 40 000), table de sommes pour la couleur moyenne, balayage avec front, kunai procédural, étincelles, explosion |
+| `blender/construire_cuisine.py` | Blender (bpy 5.3.1, `pip install bpy==5.3.1`) : 3 cuisines rendues en Cycles → `public/assets/fonds/cuisine_{0,1,2}.jpg` (caméra identique à scene.js), `ui/assiette.png`, `ui/etagere.jpg`, `3d/saliere.glb`. ≈ 2 min par cuisine sur CPU ; `--apercu` (16 échantillons, ½ résolution), `--seul 0|1|2|ui|glb` |
+| `public/js/scene.js` | Three.js : fond = image Blender (caméra FIXE, secousse/zoom en CSS sur le canevas, plans `ShadowMaterial` y 0 et −0,62 pour les ombres temps réel), salière + grains de sel à la révélation, tuiles `InstancedMesh` (3 niveaux de détail, ≤ 40 000), table de sommes pour la couleur moyenne, balayage avec front, kunai procédural, étincelles, explosion |
 | `public/js/main.js` | messages WS, interface, sons ; mode vidéo `__pas(dt)` / `__rendreSon(s)` |
 | `public/js/sons.js` | bruitages Web Audio + musique ; `JournalSons` / `rendreJournal` pour la vidéo |
 | `public/js/portrait.js` | photo via `/img`, sinon portrait dessiné depuis le pseudo |
@@ -67,3 +68,12 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
 - Démo refusée pendant un vrai live (pas de faux spectateurs). L'écran ne demande jamais de cadeau.
 - Le palier abonnement (96×96) est une récompense contre un abonnement : risque de restriction, à signaler.
 - Tests : `npm test`. Vidéo : `node scripts/video_demo.js 40` puis `tools/finish.sh` et `tools/qc_check.py`.
+
+## Cuisine (20/12, d'après une vidéo de référence : style seulement)
+- Fonds : ne pas bouger la caméra Three (le fond est rendu depuis ce point de vue) ; tout mouvement = transform CSS de
+  `#c3d` (toujours ≥ 1,012 pour ne jamais montrer un bord). Mochi compense ce zoom dans son viewport.
+- Étagère « EN CUISINE » : `.qp` = assiette PNG + `.ph` ronde (photo). Titre inconnu « DEVINE QUI ? » (pas le texte de la
+  référence). Ardoise « AU MENU » = `#banniere`. Palette : crème #fff4dc, contour #2b1508, tomate #ff5a3c.
+- Rétention (server.js) : `devine(texte, nom)` (3 premiers avant le message `revele` de la page → notif `prio`),
+  `passages` (→ `tour.passage`, badge « 2e PASSAGE »), « X entre en cuisine · n°N » (≤ 1 / 2 s, file < 40),
+  `bienvenue()` sur `WebcastEvent.MEMBER` (≤ 1 / 6 s, file < 12, jamais en démo). La démo fait deviner 14 % du temps.

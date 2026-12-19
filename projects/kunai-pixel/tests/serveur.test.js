@@ -151,3 +151,28 @@ test('rediffusion : file vide, la photo d\'un spectateur déjà passé est retra
     await attendre(() => recus.filter((m) => m.type === 'tour' && m.pourquoi === 'commentaire').length >= 2);
   } finally { ws.close(); await s.arreter(); }
 });
+test('rétention : « devine qui » avant la révélation, place dans la file, 2e passage', async () => {
+  const s = creerServeur(base({ rejouerMs: 0 })); const port = await s.demarrer(); const e = ecran(port);
+  try {
+    await e.ouvert; await e.attendre((o) => o.type === 'etat');
+    assert.equal(s.devine('c\'est Léa_Martin !', 'lea martin'), true); assert.equal(s.devine('trop beau', 'Lea'), false); assert.equal(s.devine('salut sam', 'Sam'), true);
+    assert.equal(s.devine('coucou', 'anonyme'), false);
+    s.chat({ id: 'a', name: 'Alice', avatar: null }, 'hello');
+    e.envoyer({ type: 'pret' });
+    const t1 = await e.attendre((o) => o.type === 'tour'); assert.equal(t1.id, 'a'); assert.equal(t1.passage, 1);
+    s.chat({ id: 'b', name: 'Bob', avatar: null }, 'c\'est alice');
+    assert.match((await e.attendre((o) => o.type === 'notif' && /deviné/.test(o.texte))).texte, /Bob a deviné/);
+    s.chat({ id: 'a', name: 'Alice', avatar: null }, 'alice');   // la personne en cours ne compte pas
+    e.envoyer({ type: 'revele', id: 'a' });
+    await new Promise((r) => setTimeout(r, 50));
+    s.chat({ id: 'c', name: 'Cleo', avatar: null }, 'alice !');   // après la révélation : trop tard
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(e.recus.filter((o) => o.type === 'notif' && /deviné/.test(o.texte)).length, 0);
+    e.envoyer({ type: 'fini', id: 'a' });
+    assert.equal((await e.attendre((o) => o.type === 'tour')).id, 'b'); e.envoyer({ type: 'fini', id: 'b' });
+    // Alice a recommenté pendant son tour (file courte : elle peut repasser) : elle revient avant Cleo, en 2e passage
+    const t3 = await e.attendre((o) => o.type === 'tour'); assert.equal(t3.id, 'a'); assert.equal(t3.passage, 2, 'Alice repasse : 2e passage'); e.envoyer({ type: 'fini', id: 'a' });
+    assert.equal((await e.attendre((o) => o.type === 'tour')).id, 'c'); e.envoyer({ type: 'fini', id: 'c' });
+    await e.attendre((o) => o.type === 'attente');
+  } finally { e.ws.close(); await s.arreter(); }
+});

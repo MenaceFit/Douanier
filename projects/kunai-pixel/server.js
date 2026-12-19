@@ -201,6 +201,7 @@ function creerServeur(options = {}) {
       else if (m.type === 'fini' && courant && m.id === courant.id) { if (m.photos) photosEcran = { reelles: +m.photos.reelles || 0, dessinees: +m.photos.dessinees || 0 }; terminerTour(); }
       else if (m.type === 'regie' && !fromInternet(req)) regie(m.action);
       else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
+      else if (m.type === 'revele' && courant && m.id === courant.id) courant.revele = true;
       else if (m.type === 'perf') perfEcran = { ips: +m.ips || 0, cible: +m.cible || 30, niveau: +m.niveau, t: Date.now() };
       else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
     });
@@ -216,7 +217,7 @@ function creerServeur(options = {}) {
     nTours++; theme = (theme + 1) % THEMES;
     // file longue : les tours s'accélèrent un peu pour que tout le monde passe (turbo=non dans reglages.txt pour l'éviter)
     const turbo = REG.turbo ? (file.total >= 15 ? 1.4 : file.total >= 6 ? 1.2 : 1) : 1;
-    courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, n: nTours, pourquoi: e.pourquoi, turbo };
+    courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, n: nTours, pourquoi: e.pourquoi, turbo, passage: (passages.get(e.id) || 0) + 1, devines: [] };
     log(`[TOUR ${nTours}] ${e.name} · ${e.taille}×${e.taille} (${e.pourquoi}) · reste ${file.total}`);
     envoyerTous({ type: 'tour', ...courant });
     clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.id === e.id) { log('[TOUR] pas de fin reçue de la page : suivant'); terminerTour(); } }, o.finTourMaxMs);
@@ -241,8 +242,24 @@ function creerServeur(options = {}) {
     }, o.rediffMs ?? 8000);
   }
   let dernierId = null;
+  // ---------- rétention
+  const passages = new Map();     // id → nombre de passages sur ce live (« 2e PASSAGE ! »)
+  const devineurs = new Map();    // id → nombre de bonnes réponses à « DEVINE QUI ? »
+  const plat = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // un commentaire « devine » si, avant la révélation, il contient le pseudo du joueur en cours (ou un mot de 4 lettres et plus de ce pseudo)
+  function devine(texte, nom) {
+    const t = plat(texte), n = plat(nom); if (!t || n.length < 3 || n === 'anonyme') return false;
+    if ((' ' + t + ' ').includes(' ' + n + ' ') || t.replace(/ /g, '').includes(n.replace(/ /g, ''))) return true;
+    const mots = new Set(t.split(' ')); return n.split(' ').some((m) => m.length >= 4 && mots.has(m));
+  }
+  let tBienvenue = 0, tEntree = 0;
+  function bienvenue(user) {   // un « bienvenue » à l'écran, au plus toutes les 6 s, seulement quand la file est courte
+    if (!user || demo && !o.bienvenueDemo) return false; const t = Date.now();
+    if (t - tBienvenue < 6000 || file.total >= 12) return false; tBienvenue = t;
+    envoyerTous({ type: 'notif', texte: `👋 Bienvenue ${user.name} ! Commente pour passer`, name: user.name, avatar: user.avatar }); return true;
+  }
   function terminerTour() {
-    if (courant && courant.pourquoi !== 'rediff') { dernierId = courant.id; const i = historique.findIndex((h) => h.id === courant.id); if (i >= 0) historique.splice(i, 1);
+    if (courant && courant.pourquoi !== 'rediff') { passages.set(courant.id, (passages.get(courant.id) || 0) + 1); if (passages.size > 5000) passages.delete(passages.keys().next().value); dernierId = courant.id; const i = historique.findIndex((h) => h.id === courant.id); if (i >= 0) historique.splice(i, 1);
       historique.push({ id: courant.id, name: courant.name, avatar: courant.avatar }); if (historique.length > 30) historique.shift(); } clearTimeout(finTour); courant = null; setTimeout(lancerSuivant, 150); }
   function proposer(user, taille, pourquoi, texte) {
     const r = file.ajouter(user, taille, pourquoi);
@@ -255,7 +272,18 @@ function creerServeur(options = {}) {
   }
   function chat(user, texte) {
     if (!user) return null;
-    return proposer(user, REG.paliers.commentaire, 'commentaire');
+    // « DEVINE QUI ? » : les 3 premiers qui trouvent le pseudo avant la révélation sont félicités
+    if (courant && !courant.revele && courant.pourquoi !== 'rediff' && courant.id !== user.id && courant.devines && courant.devines.length < 3
+      && !courant.devines.includes(user.id) && devine(texte, courant.name)) {
+      courant.devines.push(user.id); const n = (devineurs.get(user.id) || 0) + 1; devineurs.set(user.id, n);
+      log(`[DEVINE] ${user.name} a trouvé ${courant.name}`);
+      envoyerTous({ type: 'notif', prio: true, texte: `🎯 ${user.name} a deviné !` + (n > 1 ? ` (${n})` : ''), name: user.name, avatar: user.avatar });
+    }
+    const r = proposer(user, REG.paliers.commentaire, 'commentaire');
+    // entrée dans la file : « X entre en cuisine · n°4 » (au plus une toutes les 2 s, pas quand la file déborde)
+    if (r && r.nouveau && file.total < 40 && Date.now() - tEntree > 2000) { tEntree = Date.now(); const pos = file.position(user.id);
+      if (pos > 1) envoyerTous({ type: 'notif', texte: `${user.name} entre en cuisine · n°${pos}`, name: user.name, avatar: user.avatar }); }
+    return r;
   }
   function follow(user) {
     if (!user) return null;
@@ -325,7 +353,8 @@ function creerServeur(options = {}) {
   function live() {
     const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-live-connector');
     conn = new TikTokLiveConnection(o.utilisateur, { signApiKey: process.env.EULER_KEY || undefined, enableExtendedGiftInfo: true });
-    conn.on(WebcastEvent.CHAT, (d) => { journalBrut('chat', d); const u = toUser(d.user); if (!u) return; nChats++; log(`[CHAT] ${u.name} : ${String(d.comment ?? '').slice(0, 80)}`); chat(u); });
+    conn.on(WebcastEvent.CHAT, (d) => { journalBrut('chat', d); const u = toUser(d.user); if (!u) return; nChats++; log(`[CHAT] ${u.name} : ${String(d.comment ?? '').slice(0, 80)}`); chat(u, String(d.comment ?? '')); });
+    conn.on(WebcastEvent.MEMBER, (d) => { const u = toUser(d.user); if (u) bienvenue(u); });
     conn.on(WebcastEvent.FOLLOW, (d) => { journalBrut('follow', d); const u = toUser(d.user); if (u) { log(`[ABONNÉ] ${u.name}`); follow(u); } });
     conn.on(WebcastEvent.GIFT, (d) => { journalBrut('gift', d); const c = lireCadeau(d); if (c) cadeau(toUser(d.user), c.pieces, c.nom); });
     conn.on(ControlEvent.DISCONNECTED, () => { log('Déconnecté — nouvelle tentative dans 20 s'); setTimeout(essayer, 20000); });
@@ -349,7 +378,8 @@ function creerServeur(options = {}) {
     const boucle = () => {
       if (arrete) return;
       const k = i++, r = alea();
-      if (r < 0.70) chat(user(k));
+      if (r < 0.14 && courant && courant.pourquoi !== 'rediff') chat(user(k), 'c\'est ' + courant.name + ' !');   // un faux spectateur devine
+      else if (r < 0.70) chat(user(k));
       else if (r < 0.85) follow(user(k));
       else cadeau(user(k), [1, 5, 30, 99, 100, 199][Math.floor(alea() * 6)], 'cadeau de démo');
       plus(900 + alea() * 1600, boucle);
@@ -374,7 +404,7 @@ function creerServeur(options = {}) {
     for (const c of wss.clients) try { c.terminate(); } catch {}
     return new Promise((ok) => { wss.close(); server.close(() => ok()); });
   }
-  return { demarrer, arreter, chat, follow, cadeau, regie, file, server, wss, reglages: () => REG, courant: () => courant, imgSrc, toUser, lireCadeau };
+  return { demarrer, arreter, chat, follow, cadeau, regie, bienvenue, devine, courantPublic: () => courant, file, server, wss, reglages: () => REG, courant: () => courant, imgSrc, toUser, lireCadeau };
 }
 
 function lirePseudo() {

@@ -1,14 +1,12 @@
 # Réglages du Kunai Pixel — modifiables pendant le live (enregistre le fichier : c'est pris en compte en 2 s).
 # Les lignes qui commencent par # sont des explications.
 
-# Taille de la photo en pixels (côté du carré) : 16, 24, 32, 48, 64, 96, 128, 160 ou 200
+# Taille de la photo en pixels (côté du carré) : 16, 24, 32, 48, 64, 80, 96, 112, 128, 160 ou 200
 taille_commentaire=64
 taille_abonnement=96
-# cadeau de moins de cadeau_128 pièces :
-taille_petit_cadeau=96
-# pièces à offrir (au total pendant le live) pour 128×128, puis pour 200×200 :
-cadeau_128=30
-cadeau_200=100
+# Cadeaux : « pièces:taille », séparés par des virgules. Les pièces s'additionnent pendant le live
+# (deux cadeaux de 5 = 10 pièces). Tailles possibles : 16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200.
+cadeaux=1:80, 10:96, 30:128, 100:160, 199:200
 
 # Une même personne ne repasse pas avant ce nombre de minutes en commentant (un cadeau la fait toujours repasser) :
 rejouer_minutes=10
@@ -16,7 +14,8 @@ rejouer_minutes=10
 # Vitesse des découpes, en % (100 = normal, 150 = plus rapide, 70 = plus lent) :
 vitesse=100
 
-# Musique de fond : oui / non, volume de 0 à 100 (tes MP3 dans le dossier « musique » remplacent la musique du jeu) :
+# Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8766/regie ou dossier « musique » ;
+# ils remplacent la musique du jeu) :
 musique=oui
 volume_musique=60
 

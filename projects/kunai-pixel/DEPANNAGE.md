@@ -20,9 +20,15 @@ Dans **TikTok LIVE Studio** : source **Lien**, colle l'adresse, *Propriétés* �
 |---|---|
 | commentaire | 64×64 (4 096 pixels) |
 | abonnement | 96×96 (9 216 pixels) |
-| cadeau (petit) | 96×96 |
-| 30 pièces au total pendant le live | 128×128 |
-| 100 pièces au total | 200×200 (40 000 pixels) |
+| 1 pièce au total pendant le live | 80×80 |
+| 10 pièces | 96×96 |
+| 30 pièces | 128×128 |
+| 100 pièces | 160×160 |
+| 199 pièces | 200×200 (40 000 pixels) |
+
+Les pièces s'additionnent pendant le live. Les paliers se changent dans `reglages.txt`, ligne
+`cadeaux=1:80, 10:96, 30:128, 100:160, 199:200` (« pièces:taille »). Les cases en bas de l'écran suivent ce réglage
+et la case de la photo en cours s'allume.
 
 La plus grande taille passe en premier ; à taille égale, l'ordre d'arrivée. Une personne qui vient de passer ne
 repasse pas en commentant avant 10 minutes (`rejouer_minutes`). Tout se change dans **`reglages.txt`**, même pendant le
@@ -34,9 +40,16 @@ l'engagement « acheté » (risque de « Visibilité du LIVE restreinte »). Pou
 ## Raccourcis (page ouverte sur ton PC, clic dedans d'abord)
 `N` tour suivant · `P` pause · `M` musique oui/non.
 
-## Musique
-Musique originale du jeu (libre de droits) en boucle. Tes MP3 dans le dossier `musique` la remplacent
-(une musique protégée peut faire couper le son par TikTok). `musique=non` pour couper, `volume_musique=0…100`.
+## Page de régie : tes musiques et les commandes
+Au lancement du live, **http://localhost:8766/regie** s'ouvre dans ton navigateur (sur ton PC seulement : elle
+est refusée depuis Internet, et elle ne va **pas** dans LIVE Studio). Tu y trouves :
+- **Musiques** : glisse tes fichiers MP3 (ou m4a, ogg, wav, flac ; 80 Mo max) dans le cadre, ou clique dessus pour
+  les choisir. Ils sont copiés dans le dossier `musique` et jouent tout de suite, au hasard et en boucle.
+  « Retirer » enlève un morceau ; « Morceau suivant » passe au suivant ; interrupteur musique oui/non ; volume.
+- **Jeu** : pause, tour suivant, vider la file, vitesse des découpes, la file d'attente et les paliers.
+
+Sans tes musiques, c'est la musique originale du jeu (libre de droits). Une musique protégée peut faire couper le
+son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le dossier `musique`.
 
 ## Problèmes fréquents
 - **La page reste sur « COMMENTE ! »** : personne n'a encore commenté, ou le serveur n'est pas connecté au live :
@@ -46,7 +59,10 @@ Musique originale du jeu (libre de droits) en boucle. Tes MP3 dans le dossier `m
 - **Le lien Cloudflare ne marche pas** : relance et choisis 2 (adresse locale), ou lis `lien_journal.txt`.
 - **Photo grise / dessin à la place de la photo** : TikTok n'a pas donné la photo (compte sans photo, ou réseau) :
   un portrait dessiné à partir du pseudo la remplace.
-- **Ça rame** : `vitesse=100` reste conseillé ; une carte graphique aide beaucoup pour les 200×200.
+- **Ça rame** : si l'image descend sous 24 images/s, la page coupe toute seule les ombres (qualité réduite). Une carte
+  graphique aide beaucoup pour les 200×200. Pour garder la qualité haute coûte que coûte : ajoute `?qualite=haute`
+  à l'adresse de la source.
+- **La régie ne s'ouvre pas** : le serveur doit tourner ; tape http://localhost:8766/regie dans ton navigateur.
 
 ## Pour éviter la restriction TikTok
 Jamais de mode démo pendant un vrai live (le programme le refuse), sois présent (webcam ou micro), titre honnête

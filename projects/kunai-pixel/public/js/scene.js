@@ -20,7 +20,7 @@ export class Scene {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.s = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(34, 1080 / 1920, 0.1, 200);
-    this.camBase = new THREE.Vector3(0, 32.5, 10.6); this.cible = new THREE.Vector3(0, 0, 0.75);
+    this.camBase = new THREE.Vector3(0, 31, 21); this.cible = new THREE.Vector3(0, 0, 0.2);
     this.cam.position.copy(this.camBase); this.cam.lookAt(this.cible);
     const pm = new THREE.PMREMGenerator(this.r); this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; this.s.environment = this.env; this.s.environmentIntensity = 0.55;
     this.secousse = 0; this.zoom = 0; this.rappels = {};
@@ -71,12 +71,75 @@ export class Scene {
       const creux = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.045, 7.9), new THREE.MeshStandardMaterial({ color: '#2b313b', roughness: 0.8 })); creux.position.y = 0.002; g.add(creux);
       this.themes.push({ g, fond: '#141b28', nom: 'nuit' });
     }
+    this.decors();
     for (const t of this.themes) { t.g.visible = false; this.s.add(t.g); }
     // pétales (thème sakura)
     const pg = new THREE.PlaneGeometry(0.28, 0.28), pm = new THREE.MeshStandardMaterial({ map: tex(TX.petaleSprite()), transparent: true, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false });
     this.petales = new THREE.InstancedMesh(pg, pm, 140); this.petales.frustumCulled = false; this.s.add(this.petales);
     this.petalesData = Array.from({ length: 140 }, (_, i) => ({ x: (Math.random() - 0.5) * 16, y: Math.random() * 14, z: (Math.random() - 0.5) * 22, v: 0.8 + Math.random() * 1.2, ph: Math.random() * 6, rot: Math.random() * 6 }));
     this.theme(0);
+  }
+  // ---------- décors autour du plateau (objets « jouet », brillants), un jeu par thème
+  decors() {
+    const brillant = (c, r = 0.3) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.3 });
+    const mat = (c, r = 0.7, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    const ombre = (o) => { o.traverse((x) => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } }); return o; };
+    const amas = (couleurs, n, rayon, graine) => {   // grappe de boules brillantes (buisson, fleurs, cristaux)
+      const g = new THREE.Group(); let h = graine;
+      const r = () => { h = (h * 16807) % 2147483647; return h / 2147483647; };
+      for (let i = 0; i < n; i++) {
+        const k = 0.45 + r() * 0.55, b = new THREE.Mesh(new THREE.SphereGeometry(rayon * k, 28, 20), brillant(couleurs[i % couleurs.length]));
+        const a = r() * 6.28, d = rayon * (i ? 0.55 + r() * 0.5 : 0);
+        b.position.set(Math.cos(a) * d, rayon * k * 0.8 + r() * rayon * 0.7, Math.sin(a) * d); g.add(b);
+      }
+      return g;
+    };
+    const pot = (c, r = 0.75, h = 0.9) => { const g = new THREE.Group(), m = brillant(c, 0.4);
+      const corps = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.78, h, 32), m); corps.position.y = h / 2; g.add(corps);
+      const bord = new THREE.Mesh(new THREE.TorusGeometry(r, 0.09, 12, 32), m); bord.rotation.x = Math.PI / 2; bord.position.y = h; g.add(bord);
+      const terre = new THREE.Mesh(new THREE.CircleGeometry(r * 0.95, 24), mat('#3b2a1c', 1)); terre.rotation.x = -Math.PI / 2; terre.position.y = h * 0.96; g.add(terre); return g; };
+    const lanterne = (c) => { const g = new THREE.Group(), noir = mat('#1c1a1e', 0.5);
+      const corps = new THREE.Mesh(new THREE.SphereGeometry(0.75, 32, 24), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.55, roughness: 0.6 }));
+      corps.scale.set(1, 1.25, 1); corps.position.y = 1.0; g.add(corps);
+      for (const y of [0.1, 1.9]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.18, 24), noir); cap.position.y = y; g.add(cap); }
+      for (let i = 0; i < 5; i++) { const anneau = new THREE.Mesh(new THREE.TorusGeometry(0.75 * Math.sin(((i + 1) / 6) * Math.PI) * 1.0, 0.018, 6, 40), noir); anneau.rotation.x = Math.PI / 2; anneau.position.y = 1.0 + Math.cos(((i + 1) / 6) * Math.PI) * -0.94; g.add(anneau); }
+      g.userData.lueur = corps.material; return g; };
+    const tasse = (c) => { const g = new THREE.Group(), m = brillant(c, 0.25);
+      const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.55, 28, 1, true), m); corps.material.side = THREE.DoubleSide; corps.position.y = 0.28; g.add(corps);
+      const fond = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), m); fond.rotation.x = -Math.PI / 2; fond.position.y = 0.02; g.add(fond);
+      const the = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshPhysicalMaterial({ color: '#7fae3c', roughness: 0.1, clearcoat: 1 })); the.rotation.x = -Math.PI / 2; the.position.y = 0.42; g.add(the); return g; };
+    const bambou = (n) => { const g = new THREE.Group(), m = brillant('#7bc043', 0.35), nd = brillant('#5a9a2c', 0.4);
+      for (let i = 0; i < n; i++) { const h = 2.4 + i * 0.7, t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, h, 20), m); t.position.set(i * 0.45 - 0.4, h / 2 - 0.6, (i % 2) * 0.35); g.add(t);
+        for (let y = 0.4; y < h - 0.2; y += 0.7) { const k = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 20), nd); k.rotation.x = Math.PI / 2; k.position.set(t.position.x, y - 0.6, t.position.z); g.add(k); } }
+      return g; };
+    const dango = () => { const g = new THREE.Group(); const baton = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 8), mat('#d9b37a', 0.8)); baton.rotation.z = Math.PI / 2; g.add(baton);
+      ['#ff9ec4', '#fff6ea', '#8fd16a'].forEach((c, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 28, 20), brillant(c, 0.35)); b.position.x = -0.9 + i * 0.85; g.add(b); });
+      g.position.y = 0.42; return g; };
+    const toro = () => { const g = new THREE.Group(), pierre = mat('#8b8f99', 0.9);
+      const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 1.4, 6), pierre); pied.position.y = 0.7; g.add(pied);
+      const plat = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 6), pierre); plat.position.y = 1.5; g.add(plat);
+      const feu = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), new THREE.MeshStandardMaterial({ color: '#ffcf7a', emissive: '#ffb347', emissiveIntensity: 1.4, roughness: 0.5 })); feu.position.y = 1.95; g.add(feu);
+      const toit = new THREE.Mesh(new THREE.ConeGeometry(1.25, 0.75, 6), pierre); toit.position.y = 2.65; g.add(toit);
+      const bout = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), pierre); bout.position.y = 3.1; g.add(bout);
+      const l = new THREE.PointLight('#ffb347', 6, 7, 1.6); l.position.y = 1.95; g.add(l); g.userData.lueur = feu.material; return g; };
+    const branche = (couleurs) => { const g = new THREE.Group(), bois = mat('#4a2a22', 0.8);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 3.6, 8), bois); b.rotation.z = 1.2; b.position.y = 0.5; g.add(b);
+      const fl = amas(couleurs, 9, 0.75, 77); fl.position.set(-0.9, 0.3, 0); g.add(fl); const f2 = amas(couleurs, 6, 0.6, 91); f2.position.set(1.0, 0.9, 0.2); g.add(f2); return g; };
+    const place = (t, o, x, z, ry = 0, k = 1) => { o.position.x = x; o.position.z = z; o.position.y += -0.62; o.rotation.y = ry; o.scale.multiplyScalar(k); ombre(o); this.themes[t].g.add(o); if (o.userData.lueur) this.lueurs.push(o.userData.lueur); return o; };
+    this.lueurs = [];
+    // dojo : bonsaï en pot, bambous, tasses de thé, lanterne de papier
+    { const b = pot('#2f4f7a'); const f = amas(['#59c15a', '#3fa548', '#7fd36b'], 8, 0.95, 13); f.position.y = 0.9; b.add(f); place(0, b, -6.1, 5.2, 0, 1.25); }
+    place(0, bambou(3), 6.3, 4.6, 0.3, 1.1); place(0, tasse('#f4efe6'), 5.9, -4.4); place(0, tasse('#3a5d7c'), 6.5, -3.4); place(0, lanterne('#fff0c8'), -6.4, -4.6, 0, 1.05);
+    // sakura : branches fleuries, lanterne rouge, brochette de dango
+    place(1, branche(['#ffb3cf', '#ff8fb8', '#fff0f6']), -6.2, 5.0, 0.4, 1.2); place(1, lanterne('#ff3b3b'), 6.4, 4.6, 0, 1.1);
+    place(1, dango(), 6.0, -4.6, -0.6, 1.1); place(1, amas(['#ffb3cf', '#ffd9e8', '#ff8fb8'], 7, 0.8, 5), -6.3, -4.6, 0, 1.1);
+    // nuit : lanternes de pierre allumées, cristaux bleus, galets
+    place(2, toro(), -6.4, -4.6, 0.3, 1.05); place(2, toro(), 6.4, 4.9, -0.2, 1.15);
+    place(2, amas(['#5fd7ff', '#3d8bff', '#b9f0ff'], 8, 0.9, 31), -6.2, 5.0, 0, 1.15); place(2, amas(['#7a7f8c', '#5c606b', '#9aa0ad'], 6, 0.55, 3), 6.2, -4.4, 0, 1);
+  }
+  qualiteBasse() {
+    this.basse = true; this.r.shadowMap.enabled = false;
+    this.s.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); if (o.isPointLight) o.visible = false; });
   }
   theme(i) {
     this.iTheme = i % this.themes.length;
@@ -99,7 +162,7 @@ export class Scene {
     this.cases = new Float32Array(MAX * 8);   // par case : x, z, sx, sz, h, r, g, b
     this.nCases = 0;
   }
-  lodPour(n) { return n <= 1600 ? 0 : n <= 12000 ? 1 : 2; }
+  lodPour(n) { return this.basse ? (n <= 300 ? 0 : n <= 3000 ? 1 : 2) : (n <= 1600 ? 0 : n <= 12000 ? 1 : 2); }
 
   // ---------- kunai : lame en losange, poignée tressée, anneau
   kunai() {
@@ -220,7 +283,7 @@ export class Scene {
     this.construire(); const hauteur = this.cases[4];
     await tween(V(260), (e) => { this.cases[4] = hauteur * e; this.ecrire(); this.zoom = 1 - e; }, E.outBack);
     this.cases[4] = hauteur; this.ecrire(); this.emettre('surPose'); this.emettre('surCompte', 1, 0, taille * taille);
-    let px = -1, axePrec = -1, cote = { 0: 1, 1: 1 };   // côté de départ pour chaque axe (1 : depuis le bord négatif)
+    let px = -1, axePrec = -1, cote = { 0: 1, 1: 1 }, coupes = 0, coupesVues = 0; this.emettre('surCoupes', 0);   // côté de départ pour chaque axe (1 : depuis le bord négatif)
     const nEt = etapes.length;
     for (let s = 0; s < nEt; s++) {
       const [gx, gy] = etapes[s], axe = gx !== this.etat.grille[0] ? 0 : 1, de = this.etat.grille[axe], vers = axe === 0 ? gx : gy;
@@ -241,7 +304,9 @@ export class Scene {
         if (col !== derniereColonne) { derniereColonne = col; this.emettre('surTic', e, s / nEt); const t = 0.8 + Math.random() * 0.6;
           for (let r = 0; r < 3; r++) { const l = (Math.random() - 0.5) * W; axe === 0 ? this.jaillir(pos, 0.35, l, 2, t) : this.jaillir(l, 0.35, pos, 2, t); } }
         if (n !== px) { px = n; this.emettre('surCompte', n, s + e, N * N); }
+        const c = coupes + Math.floor(e * (vers - de)); if (c !== coupesVues) { coupesVues = c; this.emettre('surCoupes', c); }
       }, E.inOutSine);
+      coupes += vers - de; coupesVues = coupes; this.emettre('surCoupes', coupes);
       this.etat.grille[axe] = vers; this.etat.front = null; this.construire(); this.secousse = Math.min(0.35, 0.12 + s * 0.02);
       this.emettre('surFinPasse', s, nEt);
       this.emettre('surCompte', this.nCases, s + 1, N * N);
@@ -355,6 +420,7 @@ export class Scene {
       });
       this.petales.instanceMatrix.needsUpdate = true;
     }
+    if (this.lueurs) this.lueurs.forEach((m, i) => { m.emissiveIntensity = (m.userData.base ??= m.emissiveIntensity) * (0.9 + 0.1 * Math.sin(t / 130 + i * 2.1) * Math.sin(t / 370 + i)); });
     // caméra : légère respiration, secousse, zoom
     this.secousse = Math.max(0, this.secousse - dt * 1.6); this.zoom += (0 - this.zoom) * Math.min(1, dt * 5);
     const sx = (Math.random() - 0.5) * this.secousse * 0.5, sz = (Math.random() - 0.5) * this.secousse * 0.5;

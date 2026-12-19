@@ -13,12 +13,24 @@ pixels 3D, puis explose. Mécanique reprise d'un live de référence (19/12/2026
 | `public/js/main.js` | messages WS, interface, sons ; mode vidéo `__pas(dt)` / `__rendreSon(s)` |
 | `public/js/sons.js` | bruitages Web Audio + musique ; `JournalSons` / `rendreJournal` pour la vidéo |
 | `public/js/portrait.js` | photo via `/img`, sinon portrait dessiné depuis le pseudo |
+| `public/regie.html` | page de régie locale : MP3 (glisser-déposer), musique, volume, vitesse, pause, file |
 | `scripts/composer_musique.py` | boucle originale 128 BPM → `public/assets/audio/musique.*` |
 | `scripts/video_demo.js` | vidéo de démo 1080×1920 (serveur `--demo`, page en mode vidéo) |
 
 ## Messages
-Serveur → page : `etat`, `file`, `tour {id,name,avatar,taille,theme,n}`, `attente`, `notif`, `pause`, `musique_bascule`.
+Serveur → page : `etat`, `file`, `tour {id,name,avatar,taille,theme,n}`, `attente`, `notif`, `pause`, `musique {actif,volume,pistes}`,
+`piste_suivante`.
 Page → serveur : `pret`, `fini {id}`, `regie {action}`, `erreur`, `ecran`.
+
+## API de régie (refusée si en-tête cf-connecting-ip / cf-ray / x-forwarded-for, donc jamais via Cloudflare)
+`GET /api/statut` · `POST /api/musique?nom=` (corps brut, 80 Mo, extensions audio seulement, nom réduit au nom de
+fichier) · `DELETE /api/musique?nom=` · `POST /api/reglage {cle: musique|volume_musique|vitesse, valeur}` (réécrit
+`reglages.txt`) · `POST /api/action {action}`. Page `/regie`.
+
+## Interface (1080×1920)
+File (5 cases + ×total) → « ? »/pseudo doré → pastille taille → plateau 3D (décors brillants par thème) → N COUPES →
+compteur de pixels + barre → cases des paliers (`cadeaux=` de reglages.txt) → bandeau néon COMMENTE / ABONNEMENT →
+mention. Qualité auto : < 24 i/s pendant 4 s → `scene.qualiteBasse()` (sauf `?qualite=haute`).
 
 ## Règles
 - Démo refusée pendant un vrai live (pas de faux spectateurs). L'écran ne demande jamais de cadeau.

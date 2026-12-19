@@ -38,9 +38,10 @@ test('pret -> tour -> fini -> tour suivant, dans l\'ordre de la file', async () 
 test('cadeaux cumulés par personne : 10 + 20 pièces = 128×128', async () => {
   const s = creerServeur(base()); await s.demarrer();
   try {
-    s.cadeau(U(9), 10); assert.equal(s.file.trouver('u9').taille, 96);
+    s.cadeau(U(9), 1); assert.equal(s.file.trouver('u9').taille, 80);
+    s.cadeau(U(9), 9); assert.equal(s.file.trouver('u9').taille, 96);
     s.cadeau(U(9), 20); assert.equal(s.file.trouver('u9').taille, 128);
-    s.cadeau(U(9), 70); assert.equal(s.file.trouver('u9').taille, 200);
+    s.cadeau(U(9), 170); assert.equal(s.file.trouver('u9').taille, 200);
   } finally { await s.arreter(); }
 });
 test('réglages : un palier d\'abonnement égal au commentaire supprime l\'avantage', async () => {
@@ -61,5 +62,31 @@ test('proxy d\'images : refuse les adresses qui ne sont pas chez TikTok', async 
   try {
     const code = await new Promise((ok) => http.get(`http://127.0.0.1:${port}/img?u=${encodeURIComponent('http://127.0.0.1:1/x.jpg')}`, (r) => { r.resume(); ok(r.statusCode); }));
     assert.ok(code >= 400, 'code ' + code);
+  } finally { await s.arreter(); }
+});
+
+test('réglages : liste de cadeaux personnalisée et ancien format', () => {
+  const { lireReglages } = require('../server');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kpl-')), f = path.join(d, 'reglages.txt');
+  fs.writeFileSync(f, 'cadeaux=5:64, 50:200\n'); assert.deepEqual(lireReglages(f).paliers.cadeaux, [{ pieces: 5, taille: 64 }, { pieces: 50, taille: 200 }]);
+  fs.writeFileSync(f, 'cadeau_128=20\ncadeau_200=90\n'); assert.deepEqual(lireReglages(f).paliers.cadeaux, [{ pieces: 20, taille: 128 }, { pieces: 90, taille: 200 }]);
+});
+test('régie : ajout et retrait d\'un MP3, réglage du volume écrit dans reglages.txt, refusée depuis Internet', async () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'kpm-')); fs.writeFileSync(path.join(dossier, 'reglages.txt'), 'volume_musique=60\n');
+  const s = creerServeur(base({ dossier })); const port = await s.demarrer();
+  const req = (methode, chemin, corps, entetes = {}) => new Promise((ok) => { const r = http.request({ host: '127.0.0.1', port, path: chemin, method: methode, headers: entetes },
+    (res) => { let t = ''; res.on('data', (c) => { t += c; }); res.on('end', () => ok({ code: res.statusCode, t })); }); if (corps) r.write(corps); r.end(); });
+  try {
+    assert.equal((await req('POST', '/api/musique?nom=' + encodeURIComponent('Mon morceau.mp3'), Buffer.alloc(1000, 1))).code, 200);
+    assert.ok(fs.existsSync(path.join(dossier, 'musique', 'Mon morceau.mp3')));
+    assert.equal((await req('POST', '/api/musique?nom=virus.exe', Buffer.alloc(10, 1))).code, 400);
+    assert.equal((await req('POST', '/api/musique?nom=../../x.mp3', Buffer.alloc(10, 1))).code, 200);
+    assert.ok(fs.existsSync(path.join(dossier, 'musique', 'x.mp3')), 'le nom est réduit au seul fichier, dans musique/');
+    const st = JSON.parse((await req('GET', '/api/statut')).t); assert.deepEqual(st.musique.pistes, ['Mon morceau.mp3', 'x.mp3']);
+    assert.equal((await req('POST', '/api/reglage', JSON.stringify({ cle: 'volume_musique', valeur: 35 }))).code, 200);
+    assert.match(fs.readFileSync(path.join(dossier, 'reglages.txt'), 'utf8'), /volume_musique=35/);
+    assert.equal((await req('DELETE', '/api/musique?nom=x.mp3')).code, 200); assert.ok(!fs.existsSync(path.join(dossier, 'musique', 'x.mp3')));
+    assert.equal((await req('GET', '/api/statut', null, { 'cf-ray': 'abc' })).code, 403);
+    assert.equal((await req('GET', '/regie', null, { 'cf-ray': 'abc' })).code, 403);
   } finally { await s.arreter(); }
 });

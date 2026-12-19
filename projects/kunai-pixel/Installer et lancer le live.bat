@@ -117,6 +117,10 @@ if "%LIEN_CHOIX%"=="1" start "Kunai Pixel - lien https" cmd /k node lien.js
 start "Kunai Pixel - serveur" cmd /k "for /l %%i in (0,0,1) do (node server.js & echo. & echo  [!] Serveur arrete - redemarrage dans 5 s - ferme cette fenetre pour tout arreter & timeout /t 5 /nobreak >nul)"
 echo.
 echo  Le serveur demarre dans la fenetre "Kunai Pixel - serveur".
+echo  Page de regie (musiques MP3, pause, vitesse) : http://localhost:8766/regie
+echo  Elle s'ouvre dans ton navigateur ; ne la mets PAS dans LIVE Studio.
+timeout /t 4 /nobreak >nul
+start "" "http://localhost:8766/regie"
 echo.
 echo  Dans TikTok LIVE Studio :
 echo    1. Ajouter une source : Lien
@@ -133,7 +137,7 @@ echo    4. Demarre ton live : la page s'y connecte toute seule.
 echo    5. Son : active le son de la source Lien (kunai, explosion, musique).
 echo.
 echo  La fenetre "Kunai Pixel - serveur" affiche une ligne [TOUR] par photo decoupee.
-echo  Tailles, vitesse, musique : reglages.txt (relu tout seul). Aide : DEPANNAGE.md
+echo  Tailles, vitesse, musique : page de regie ou reglages.txt (relu tout seul). Aide : DEPANNAGE.md
 echo.
 echo  Pour tout arreter : ferme les fenetres "Kunai Pixel - serveur" et "Kunai Pixel - lien https".
 goto :fin

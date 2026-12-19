@@ -3,7 +3,8 @@
 // Ordre : la plus grande taille d'abord, puis l'ordre d'arrivée. Un cadeau ou un abonnement fait MONTER la taille
 // (jamais descendre) et donc avancer dans la file.
 (function (racine) {
-  const PALIERS_DEFAUT = { commentaire: 64, abonnement: 96, petitCadeau: 96, cadeaux: [{ pieces: 30, taille: 128 }, { pieces: 100, taille: 200 }] };
+  const PALIERS_DEFAUT = { commentaire: 64, abonnement: 96, petitCadeau: 80,
+    cadeaux: [{ pieces: 1, taille: 80 }, { pieces: 10, taille: 96 }, { pieces: 30, taille: 128 }, { pieces: 100, taille: 160 }, { pieces: 199, taille: 200 }] };
 
   // taille obtenue pour un cadeau de `pieces` pièces (cumul d'une série de cadeaux compris)
   function tailleCadeau(pieces, p = PALIERS_DEFAUT) {

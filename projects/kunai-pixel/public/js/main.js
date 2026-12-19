@@ -34,14 +34,15 @@ scene.on('surCompte', (n, _p, total) => {
   $('#compte').textContent = fmt(n); $('#unite').textContent = n > 1 ? 'PIXELS' : 'PIXEL';
   $('#barre-plein').style.width = (total > 1 ? Math.min(100, (Math.log(n) / Math.log(total)) * 100) : 100) + '%';
 });
-scene.on('surCoupe', (s, nEt) => { sons.shing(s / nEt); pulse($('#compteur'), 1.08); });
+scene.on('surCoupe', (s, nEt) => { sons.shing(s / nEt); pulse($('#compteur'), 1.06); });
 scene.on('surTic', (e, p) => { const t = now(); if (t - dernierTic > 28) { dernierTic = t; sons.tic(p); } });
-scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'), 1.14); });
+scene.on('surCoupes', (n) => { $('#n-coupes').textContent = fmt(n); });
+scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'), 1.12); pulse($('#coupes'), 1.15); });
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
   sons.revele();
   const t = $('#titre'); t.className = 'revele'; titre(m.name);
-  anime(t, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
 scene.on('surPlonge', () => sons.plonge());
@@ -50,40 +51,54 @@ scene.on('surExplosion', () => { sons.boom(); anime($('#flash'), [{ opacity: 0.8
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
 function titre(txt) {
   const el = $('#titre-texte'); el.textContent = txt;
-  const n = [...txt].length; $('#titre').style.fontSize = Math.min(104, Math.floor(1700 / Math.max(1, n))) + 'px';
+  const n = [...txt].length; $('#titre').style.fontSize = (txt === '?' ? 128 : Math.min(116, Math.floor(1850 / Math.max(1, n)))) + 'px';
 }
 
-// ---------- interface
+// ---------- paliers : une case par façon de passer (commentaire, abonnement, chaque palier de cadeau)
+let cases = [];
 function majPaliers(p) {
   const c = p.cadeaux || [];
-  const set = (k, t, pieces) => { const el = document.querySelector(`.palier[data-p="${k}"]`); if (!el) return; el.hidden = !t; if (t) el.querySelector('b').textContent = `${t}×${t}`; if (pieces !== undefined) el.querySelector('i').textContent = pieces; };
-  set('commentaire', p.commentaire); set('abonnement', p.abonnement > p.commentaire ? p.abonnement : 0);
-  set('c0', c[0] && c[0].taille, c[0] && c[0].pieces); set('c1', c[1] && c[1].taille, c[1] && c[1].pieces);
+  cases = [{ cle: 'commentaire', ico: '💬', txt: '', taille: p.commentaire }];
+  if (p.abonnement > p.commentaire) cases.push({ cle: 'abonnement', ico: '➕', txt: '', taille: p.abonnement });
+  c.forEach((x, i) => cases.push({ cle: 'c' + i, ico: '🪙', txt: String(x.pieces), taille: x.taille }));
+  const box = $('#paliers'); box.innerHTML = '';
+  const w = Math.min(136, Math.floor((1040 - (cases.length - 1) * 10) / cases.length));
+  for (const k of cases) {
+    const d = document.createElement('div'); d.className = 'pal'; d.dataset.cle = k.cle; d.style.width = w + 'px';
+    d.innerHTML = '<div class="tl"></div><div class="px"><span></span><small></small></div>';
+    d.querySelector('.tl').textContent = `${k.taille}×${k.taille}`; d.querySelector('.px span').textContent = k.ico; d.querySelector('.px small').textContent = k.txt;
+    box.appendChild(d);
+  }
   $('#ban-1 b').textContent = `${p.commentaire}×${p.commentaire}`;
   $('#ban-2').hidden = !(p.abonnement > p.commentaire); $('#ban-2 b').textContent = `${p.abonnement}×${p.abonnement}`;
+  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = 100; while (l.scrollWidth > 1020 && f > 50) { f -= 4; l.style.fontSize = f + 'px'; } }
 }
-function cleTaille(t) {
-  const p = reglages.paliers || KF.PALIERS_DEFAUT, c = p.cadeaux || [];
-  if (c[1] && t >= c[1].taille) return 'c1'; if (c[0] && t >= c[0].taille) return 'c0'; if (t >= p.abonnement && p.abonnement > p.commentaire) return 'abonnement'; return 'commentaire';
+function caseDe(N, pourquoi) {
+  const p = reglages.paliers || KF.PALIERS_DEFAUT;
+  if (pourquoi === 'abonnement' && N === p.abonnement) return cases.find((c) => c.cle === 'abonnement');
+  if (pourquoi === 'commentaire' && N === p.commentaire) return cases[0];
+  return cases.find((c) => c.cle.startsWith('c') && c.cle !== 'commentaire' && c.taille === N) || cases.find((c) => c.taille === N) || cases[0];
 }
 const vignettes = new Map();
 async function avatarDe(u) {
   const cle = u.id || u.name; if (vignettes.has(cle)) return vignettes.get(cle);
-  const v = P.source(u).then((s) => P.vignette(s, 128)); vignettes.set(cle, v); if (vignettes.size > 400) vignettes.delete(vignettes.keys().next().value); return v;
+  const v = P.source(u).then((s) => P.vignette(s, 200)); vignettes.set(cle, v); if (vignettes.size > 400) vignettes.delete(vignettes.keys().next().value); return v;
 }
 async function majFile({ prochains = [], total = 0 } = {}) {
-  const liste = $('#file-liste'), cles = prochains.map((u) => u.id).join('|');
-  $('#file-total b').textContent = '×' + fmt(total);
-  if (liste.dataset.cles === cles) return; liste.dataset.cles = cles;
-  liste.innerHTML = '';
-  for (const u of prochains.slice(0, 5)) {
-    const d = document.createElement('div'); d.className = 'qp' + (u.taille > (reglages.paliers.commentaire || 64) ? ' gros' : '');
-    d.innerHTML = '<div class="av"><span class="t"></span></div><div class="n"></div>';
-    d.querySelector('.t').textContent = `${u.taille}×${u.taille}`; d.querySelector('.n').textContent = u.name;
-    liste.appendChild(d);
-    avatarDe(u).then((url) => { d.querySelector('.av').style.backgroundImage = `url(${url})`; });
+  const liste = $('#file-liste'), noms = $('#file-noms'), cles = prochains.map((u) => u.id + u.taille).join('|');
+  $('#file-total b').textContent = total > 5 ? '×' + fmt(total) : '';
+  if (liste.dataset.cles === cles) return;
+  const avant = (liste.dataset.cles || '').split('|')[0]; liste.dataset.cles = cles;
+  liste.innerHTML = ''; noms.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const u = prochains[i], d = document.createElement('div'), n = document.createElement('span');
+    if (!u) { d.className = 'qp vide'; liste.appendChild(d); noms.appendChild(n); continue; }
+    d.className = 'qp' + (u.taille > ((reglages.paliers && reglages.paliers.commentaire) || 64) ? ' gros' : '');
+    d.innerHTML = '<span class="t"></span>'; d.querySelector('.t').textContent = `${u.taille}×${u.taille}`; n.textContent = u.name;
+    liste.appendChild(d); noms.appendChild(n);
+    avatarDe(u).then((url) => { d.style.backgroundImage = `url(${url})`; });
   }
-  const nouveau = liste.firstChild; if (nouveau) anime(nouveau, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 220, { easing: 'ease-out' });
+  if (avant !== cles.split('|')[0]) [...liste.children].forEach((d, i) => anime(d, [{ transform: 'translateX(206px)', opacity: i === 4 ? 0 : 1 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.2,.8,.2,1)' }));
 }
 let dernierNotif = -1e9;
 function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écran
@@ -96,6 +111,12 @@ function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écra
   anime(n, [{ transform: 'translateY(-30px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   attendre(2600).then(() => anime(n, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-16px)' }], 300).finished.then(() => n.remove()));
 }
+// confettis du bandeau (CSS ; suivent l'horloge en mode vidéo)
+{
+  const box = $('#confettis'), coul = ['#ff5fa2', '#ffd84a', '#5ff2ff', '#8b7bff', '#5dff9b', '#ff8a3d'];
+  for (let i = 0; i < 28; i++) { const c = document.createElement('i'); c.style.left = (i * 37 + (i * 53) % 29) % 1060 + 'px'; c.style.background = coul[i % coul.length];
+    const d = 3 + (i * 7) % 5; c.style.animationDuration = d + 's'; c.style.animationDelay = -((i * 0.61) % d) + 's'; const z = 10 + (i * 5) % 10; c.style.width = c.style.height = z + 'px'; box.appendChild(c); }
+}
 
 // ---------- un tour
 const fileTours = [];
@@ -105,9 +126,11 @@ async function jouer(m) {
   try {
     const src = await P.source(m), N = m.taille;
     scene.preparer(P.pixels(src, N), N);
-    document.querySelectorAll('.palier').forEach((e) => e.classList.toggle('actif', e.dataset.p === cleTaille(N)));
-    const t = $('#titre'); t.className = 'inconnu'; titre('?'); t.style.fontSize = '120px';
-    $('#taille').textContent = `${N} × ${N}`; $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%';
+    const k = caseDe(N, m.pourquoi);
+    document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
+    const t = $('#titre'); t.className = 'inconnu'; titre('?');
+    $('#taille').hidden = false; $('#taille-ico').textContent = k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`;
+    $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; $('#n-coupes').textContent = '0';
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: reglages.vitesse || 1, theme: m.theme || 0 });
     etat.tours++;
@@ -118,7 +141,8 @@ async function jouer(m) {
 }
 function attente() {
   if (enCours) return; enAttente = true; etat.phase = 'attente'; $('#attente').hidden = false;
-  titre(''); $('#taille').textContent = ''; $('#compte').textContent = '0'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%';
+  titre(''); $('#taille').hidden = true; $('#compte').textContent = '0'; $('#unite').textContent = 'PIXEL'; $('#barre-plein').style.width = '0%'; $('#n-coupes').textContent = '0';
+  document.querySelectorAll('.pal').forEach((e) => e.classList.remove('actif'));
 }
 
 // ---------- messages du serveur
@@ -135,6 +159,8 @@ function traiter(m) {
   else if (m.type === 'notif') notif(m);
   else if (m.type === 'pause') { pause = m.pause; $('#pause').hidden = !pause; }
   else if (m.type === 'musique_bascule') sons.basculerMusique();
+  else if (m.type === 'musique') { sons.regler(m); }
+  else if (m.type === 'piste_suivante') sons.suivante();
 }
 function connecter() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/' + location.search);
@@ -163,6 +189,14 @@ if (VIDEO) {
     return btoa(s);
   };
 } else {
-  const boucle = () => { image(now()); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+  // qualité automatique : si l'ordinateur peine (moins de ~24 images/s pendant 4 s), ombres coupées et tuiles simplifiées
+  let tPrec = performance.now(), cumul = 0, nImg = 0, baisse = false;
+  const boucle = () => {
+    const t = performance.now(), dt = t - tPrec; tPrec = t;
+    if (!baisse && !/qualite=haute/.test(location.search) && !document.hidden && dt < 500) { cumul += dt; nImg++; if (cumul > 4000) { if (nImg / (cumul / 1000) < 24) { baisse = true; scene.qualiteBasse(); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(nImg / (cumul / 1000))} images/s) : qualité réduite` }); } cumul = 0; nImg = 0; } }
+    etat.fps = dt > 0 ? Math.round(1000 / dt) : 0;
+    image(now()); requestAnimationFrame(boucle);
+  };
+  requestAnimationFrame(boucle);
 }
 document.fonts.ready.then(() => { connecter(); });

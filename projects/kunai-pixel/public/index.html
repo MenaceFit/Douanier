@@ -16,30 +16,32 @@
   <div id="vignette"></div>
   <div id="flash"></div>
 
-  <!-- haut : paliers puis file d'attente (la bande tout en haut reste libre pour l'interface de TikTok) -->
-  <div id="paliers">
-    <div class="palier" data-p="commentaire"><span class="ico">💬</span><b>64×64</b></div>
-    <div class="palier" data-p="abonnement"><span class="ico">➕</span><b>96×96</b></div>
-    <div class="palier" data-p="c0"><span class="ico">🪙</span><i>30</i><b>128×128</b></div>
-    <div class="palier" data-p="c1"><span class="ico">🪙</span><i>100</i><b>200×200</b></div>
-  </div>
+  <!-- haut (sous la bande réservée à TikTok) : les prochains, photos carrées dans un cadre -->
   <div id="file">
-    <div id="file-liste"></div>
-    <div id="file-total"><b>×0</b><span>en attente</span></div>
+    <div id="file-cadre">
+      <div id="file-liste"></div>
+      <div id="file-total"><b>×0</b></div>
+    </div>
+    <div id="file-noms"></div>
   </div>
 
-  <!-- titre : « ? » puis le pseudo -->
+  <!-- titre : « ? » puis le pseudo ; taille de la photo -->
   <div id="titre"><span id="titre-texte">?</span></div>
-  <div id="taille">96 × 96</div>
+  <div id="taille"><span id="taille-ico">💬</span><span id="taille-txt">64 × 64</span></div>
 
-  <!-- compteur de pixels -->
+  <!-- compteurs -->
+  <div id="coupes"><span>⚔</span> <b id="n-coupes">0</b> COUPES</div>
   <div id="compteur"><span id="compte">1</span> <span id="unite">PIXEL</span></div>
   <div id="barre"><div id="barre-plein"></div></div>
 
-  <!-- bas : règle du jeu -->
+  <!-- paliers : la case de la photo en cours s'allume -->
+  <div id="paliers"></div>
+
+  <!-- bandeau néon : la règle du jeu -->
   <div id="banniere">
-    <div class="ligne" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
-    <div class="ligne" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div>
+    <div id="confettis"></div>
+    <div class="ligne bleu" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
+    <div class="ligne orange" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div>
   </div>
   <div id="mention">Animation générée par ordinateur · chaque photo passe dans l'ordre de la file</div>
 

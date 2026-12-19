@@ -30,8 +30,8 @@ test('file pleine : seule une taille plus grande remplace la dernière', () => {
   assert.ok(f.ajouter(U(4), 96, 'abonnement').ok); assert.equal(f.total, 2); assert.equal(f.trouver('u2'), null);
 });
 test('paliers de cadeaux (cumul compris)', () => {
-  assert.equal(tailleCadeau(1), PALIERS_DEFAUT.petitCadeau);
-  assert.equal(tailleCadeau(29), 96); assert.equal(tailleCadeau(30), 128); assert.equal(tailleCadeau(99), 128); assert.equal(tailleCadeau(100), 200);
+  assert.equal(tailleCadeau(1), 80); assert.equal(tailleCadeau(9), 80); assert.equal(tailleCadeau(10), 96);
+  assert.equal(tailleCadeau(29), 96); assert.equal(tailleCadeau(30), 128); assert.equal(tailleCadeau(99), 128); assert.equal(tailleCadeau(100), 160); assert.equal(tailleCadeau(199), 200);
 });
 test('étapes : grilles croissantes, alternance colonnes / lignes, fin à taille × taille', () => {
   for (const N of [16, 64, 96, 128, 200]) {

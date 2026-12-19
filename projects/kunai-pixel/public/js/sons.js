@@ -65,13 +65,14 @@ export class Sons {
 
   // ---------- musique
   async regler({ actif = true, volume = 60, pistes = [] } = {}) {
-    const m = this.musique; m.actif = actif; m.pistes = pistes;
+    const m = this.musique; m.actif = actif; m.pistes = pistes; m.volume = volume;
     const v = actif ? dB(-34 + 20 * Math.max(0, Math.min(100, volume)) / 100) : 0;
     this.busMus.gain.setTargetAtTime(v, this.t, 0.2);
     const mode = !actif ? null : pistes.length ? 'dossier' : 'originale';
     if (mode === m.mode) return; this.arreterMusique(); m.mode = mode;
     if (mode === 'originale') await this.jouerOriginale(); else if (mode === 'dossier') this.jouerDossier();
   }
+  suivante() { const m = this.musique; if (m.mode !== 'dossier') return; if (m.audio) { m.audio.onended = null; m.audio.pause(); m.audio.src = ''; } this.jouerDossier(); }
   basculerMusique() { const m = this.musique; return this.regler({ actif: !m.actif, volume: m.volume ?? 60, pistes: m.pistes || [] }); }
   arreterMusique() { const m = this.musique; if (m.source) try { m.source.stop(); } catch {} if (m.audio) { m.audio.pause(); m.audio.src = ''; } m.source = null; m.audio = null; m.mode = null; }
   async jouerOriginale() {
@@ -104,6 +105,7 @@ export class JournalSons {
   constructor() { this.journal = []; this.pret = true; this.debloquer = () => {}; }
   noter(nom, ...args) { this.journal.push({ t: now() / 1000, nom, args }); }
   regler(o) { this.noter('regler', o); return Promise.resolve(); }
+  suivante() { this.noter('suivante'); }
   basculerMusique() { this.noter('basculer'); return Promise.resolve(); }
 }
 for (const n of BRUITAGES) JournalSons.prototype[n] = function (...a) { this.noter(n, ...a); };

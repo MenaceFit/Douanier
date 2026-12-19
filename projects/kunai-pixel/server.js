@@ -19,18 +19,23 @@ const IMG_HOTES = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|muscdn|by
 const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
-const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, taille_petit_cadeau: 96, cadeau_128: 30, cadeau_200: 100, rejouer_minutes: 10,
-  vitesse: 100, musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
-const TAILLES = [16, 24, 32, 48, 64, 96, 128, 160, 200];
+const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
+  rejouer_minutes: 10, vitesse: 100, musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
   try { for (const l of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([a-z_0-9]+)\s*[=:]\s*(.*?)\s*$/i); if (m && !l.trim().startsWith('#') && m[1].toLowerCase() in r) r[m[1].toLowerCase()] = m[2]; } } catch {}
   const num = (v, d, a, b) => { const x = +v; return Number.isFinite(x) && String(v).trim() !== '' ? Math.max(a, Math.min(b, x)) : d; };
   const taille = (v, d) => { const x = num(v, d, 8, 200); return TAILLES.reduce((p, c) => (Math.abs(c - x) < Math.abs(p - x) ? c : p)); };
   const oui = (v) => !/^(non|no|off|0|false)$/i.test(String(v).trim());
+  // paliers de cadeaux : « pièces:taille » séparés par des virgules (ancien format cadeau_128 / cadeau_200 encore lu)
+  let cadeaux = String(r.cadeaux).split(/[,;]/).map((x) => x.match(/^\s*(\d+)\s*[:=>-]+\s*(\d+)\s*$/)).filter(Boolean)
+    .map((m) => ({ pieces: Math.round(num(m[1], 1, 1, 1e6)), taille: taille(m[2], 96) }));
+  if (String(r.cadeau_128).trim() || String(r.cadeau_200).trim()) cadeaux = [{ pieces: Math.round(num(r.cadeau_128, 30, 1, 1e6)), taille: 128 }, { pieces: Math.round(num(r.cadeau_200, 100, 1, 1e6)), taille: 200 }];
+  if (!cadeaux.length) cadeaux = [{ pieces: 1, taille: 96 }];
+  cadeaux.sort((a, b) => a.pieces - b.pieces);
   return {
-    paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: taille(r.taille_petit_cadeau, 96),
-      cadeaux: [{ pieces: Math.round(num(r.cadeau_128, 30, 1, 1e6)), taille: 128 }, { pieces: Math.round(num(r.cadeau_200, 100, 1, 1e6)), taille: 200 }] },
+    paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: cadeaux[0].taille, cadeaux },
     rejouerMs: num(r.rejouer_minutes, 10, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100,
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
@@ -90,7 +95,59 @@ function creerServeur(options = {}) {
     fs.createReadStream(f).pipe(res);
   }
   const MUS_DIR = path.join(o.dossier, 'musique');
-  const pistes = () => { try { return fs.readdirSync(MUS_DIR).filter((n) => /\.(mp3|m4a|ogg|wav|flac)$/i.test(n)).sort(); } catch { return []; } };
+  const EXT_MUS = /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i;
+  const pistes = () => { try { return fs.readdirSync(MUS_DIR).filter((n) => EXT_MUS.test(n)).sort((a, b) => a.localeCompare(b, 'fr')); } catch { return []; } };
+  const etatMusique = () => ({ actif: REG.musique, volume: REG.volumeMusique, pistes: pistes() });
+  const envoyerMusique = () => envoyerTous({ type: 'musique', ...etatMusique() });
+  // écrit une valeur dans reglages.txt (la ligne existante est remplacée, sinon ajoutée) : la régie garde ses choix
+  function ecrireReglage(cle, val) {
+    let t = ''; try { t = fs.readFileSync(REG_TXT, 'utf8'); } catch {}
+    const re = new RegExp('^(\\s*' + cle + '\\s*[=:]).*$', 'mi');
+    t = re.test(t) ? t.replace(re, `${cle}=${val}`) : t.replace(/\s*$/, '') + `\r\n${cle}=${val}\r\n`;
+    try { fs.writeFileSync(REG_TXT, t); } catch (e) { log('[RÉGIE] reglages.txt non enregistré : ' + e.message); }
+    REG = lire(); file.rejouerMs = REG.rejouerMs; envoyerTous(msgEtat());
+  }
+  const nomPiste = (n) => path.basename(String(n || '')).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 120);
+  function lireCorps(req, max) {
+    return new Promise((ok, ko) => { const morceaux = []; let n = 0;
+      req.on('data', (c) => { n += c.length; if (n > max) { ko(new Error('trop gros')); req.destroy(); } else morceaux.push(c); });
+      req.on('end', () => ok(Buffer.concat(morceaux))); req.on('error', ko); });
+  }
+  const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  // API de la régie : seulement depuis cet ordinateur (jamais par le lien Internet)
+  async function api(req, res, u) {
+    if (fromInternet(req)) return json(res, 403, { erreur: 'régie réservée à l\'ordinateur du live' });
+    if (u.pathname === '/api/statut') return json(res, 200, { demo, connecte: !!lastRoom && !!conn, compte: o.utilisateur, tours: nTours, chats: nChats, pause,
+      courant: courant && { name: courant.name, taille: courant.taille }, file: file.apercu(12), musique: etatMusique(), vitesse: Math.round(REG.vitesse * 100), paliers: REG.paliers,
+      ecrans: [...wss.clients].filter((c) => c.pret).length });
+    if (u.pathname === '/api/musique' && req.method === 'POST') {
+      const nom = nomPiste(u.searchParams.get('nom'));
+      if (!EXT_MUS.test(nom)) return json(res, 400, { erreur: 'formats acceptés : mp3, m4a, aac, ogg, opus, wav, flac' });
+      try {
+        const corps = await lireCorps(req, 80 * 1024 * 1024); if (!corps.length) return json(res, 400, { erreur: 'fichier vide' });
+        fs.mkdirSync(MUS_DIR, { recursive: true }); const f = path.join(MUS_DIR, nom);
+        fs.writeFileSync(f + '.part', corps); fs.renameSync(f + '.part', f);
+        log(`[MUSIQUE] ajoutée : ${nom} (${(corps.length / 1048576).toFixed(1)} Mo)`); envoyerMusique(); return json(res, 200, { ok: true, nom });
+      } catch (e) { return json(res, 413, { erreur: 'fichier refusé (80 Mo au plus) : ' + e.message }); }
+    }
+    if (u.pathname === '/api/musique' && req.method === 'DELETE') {
+      const nom = nomPiste(u.searchParams.get('nom')), f = path.join(MUS_DIR, nom);
+      if (!EXT_MUS.test(nom) || !fs.existsSync(f)) return json(res, 404, { erreur: 'introuvable' });
+      fs.unlinkSync(f); log(`[MUSIQUE] retirée : ${nom}`); envoyerMusique(); return json(res, 200, { ok: true });
+    }
+    if (u.pathname === '/api/reglage' && req.method === 'POST') {
+      let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
+      const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))) };
+      if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
+      ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (c.cle !== 'vitesse') envoyerMusique(); return json(res, 200, { ok: true });
+    }
+    if (u.pathname === '/api/action' && req.method === 'POST') {
+      let c; try { c = JSON.parse(String(await lireCorps(req, 1024))); } catch { return json(res, 400, { erreur: 'json' }); }
+      if (c.action === 'piste_suivante') envoyerTous({ type: 'piste_suivante' }); else regie(c.action);
+      return json(res, 200, { ok: true });
+    }
+    return json(res, 404, { erreur: 'inconnu' });
+  }
 
   const server = http.createServer(async (req, res) => {
     let u; try { u = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
@@ -101,25 +158,28 @@ function creerServeur(options = {}) {
       if (!v) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'Content-Type': v.type, 'Cache-Control': 'max-age=3600' }); return res.end(v.data);
     }
+    if (u.pathname.startsWith('/api/')) return api(req, res, u);
+    if (u.pathname === '/regie') { if (fromInternet(req)) { res.writeHead(403); return res.end(); } return servirFichier(res, PUB, 'regie.html'); }
     if (u.pathname === '/musique/liste.json') { res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(pistes())); }
     if (u.pathname.startsWith('/musique/')) return servirFichier(res, MUS_DIR, u.pathname.slice('/musique/'.length));
     if (u.pathname.startsWith('/vendor/three/')) return servirFichier(res, THREE_DIR, u.pathname.slice('/vendor/three/'.length));
     if (u.pathname.startsWith('/lib/') && u.pathname === '/lib/file.js') return servirFichier(res, path.join(ICI, 'lib'), 'file.js');
+    if (u.pathname === '/regie.html' && fromInternet(req)) { res.writeHead(403); return res.end(); }
     return servirFichier(res, PUB, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
   });
   const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
   const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
-  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, musique: { actif: REG.musique, volume: REG.volumeMusique, pistes: pistes() },
+  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, musique: etatMusique(),
     file: file.apercu(5), courant: courant && { ...courant } });
   const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
 
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws, req) => {
     ws.send(JSON.stringify(msgEtat()));
     ws.on('message', (b) => {
       let m; try { m = JSON.parse(b); } catch { return; }
       if (m.type === 'pret') { ws.pret = true; if (courant) ws.send(JSON.stringify({ type: 'tour', ...courant })); else lancerSuivant(); }
       else if (m.type === 'fini' && courant && m.id === courant.id) terminerTour();
-      else if (m.type === 'regie') regie(m.action);
+      else if (m.type === 'regie' && !fromInternet(req)) regie(m.action);
       else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
       else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
     });

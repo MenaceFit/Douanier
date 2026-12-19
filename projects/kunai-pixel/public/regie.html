@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kunai Pixel — régie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: 'Lilita'; src: url('/fonts/LilitaOne.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; src: url('/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; }
+:root { --fond: #0f1220; --carte: #181c30; --bord: #2a3052; --txt: #eef1ff; --doux: #9aa3c7; --or: #ffd84a; --rouge: #ff4d5e; --vert: #3ddc84; --bleu: #4cc3ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #24306a 0%, transparent 60%), var(--fond); color: var(--txt); font: 600 15px/1.4 'Nunito', system-ui, sans-serif; min-height: 100vh; }
+header { display: flex; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: 1px solid var(--bord); background: rgba(10,12,24,.6); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 2; }
+header h1 { margin: 0; font: 400 30px 'Lilita', sans-serif; letter-spacing: .5px; } header h1 b { color: var(--or); font-weight: 400; }
+.pastille { padding: 5px 12px; border-radius: 99px; font-weight: 900; font-size: 13px; background: #2b2f48; color: var(--doux); }
+.pastille.ok { background: rgba(61,220,132,.16); color: var(--vert); } .pastille.ko { background: rgba(255,77,94,.16); color: var(--rouge); } .pastille.demo { background: rgba(255,216,74,.16); color: var(--or); }
+header .lien { margin-left: auto; color: var(--doux); text-decoration: none; } header .lien:hover { color: var(--txt); }
+main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); align-items: start; gap: 18px; padding: 22px 28px 40px; max-width: 1400px; margin: 0 auto; }
+.carte { background: linear-gradient(180deg, #1c2138, var(--carte)); border: 1px solid var(--bord); border-radius: 18px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.carte h2 { margin: 0 0 14px; font: 400 21px 'Lilita', sans-serif; display: flex; align-items: center; gap: 10px; }
+.large { grid-column: 1; } .musique { grid-column: 2; grid-row: span 2; } @media (max-width: 860px) { main { grid-template-columns: 1fr; } .large, .musique { grid-column: auto; grid-row: auto; } }
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.chiffre { background: #12162a; border: 1px solid var(--bord); border-radius: 14px; padding: 12px; text-align: center; }
+.chiffre b { display: block; font: 400 30px 'Lilita', sans-serif; color: var(--or); } .chiffre span { color: var(--doux); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+button, .bouton { font: 800 15px 'Nunito', sans-serif; color: var(--txt); background: #2a3052; border: 1px solid #3a4272; border-radius: 12px; padding: 10px 16px; cursor: pointer; transition: transform .08s, background .15s; }
+button:hover { background: #343c66; } button:active { transform: scale(.97); }
+button.primaire { background: linear-gradient(180deg, #ffe06a, #f2b313); color: #23190a; border-color: #f2b313; }
+button.danger { background: rgba(255,77,94,.15); color: #ff8a96; border-color: rgba(255,77,94,.35); }
+#depot { border: 2px dashed #3d4680; border-radius: 16px; padding: 26px; text-align: center; cursor: pointer; transition: .15s; background: rgba(76,195,255,.04); }
+#depot.survol { border-color: var(--bleu); background: rgba(76,195,255,.12); }
+#depot .gros { font: 400 22px 'Lilita', sans-serif; } #depot .petit { color: var(--doux); font-size: 13px; margin-top: 4px; }
+#pistes { list-style: none; margin: 14px 0 0; padding: 0; max-height: 340px; overflow: auto; }
+#pistes li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; } #pistes li:nth-child(odd) { background: rgba(255,255,255,.03); }
+#pistes li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #pistes li button { padding: 5px 10px; font-size: 13px; }
+.vide { color: var(--doux); font-style: italic; padding: 10px; }
+.ligne { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; } .ligne label { min-width: 120px; color: var(--doux); }
+input[type=range] { flex: 1; accent-color: var(--or); } .val { min-width: 48px; text-align: right; font-weight: 900; }
+.interrupteur { position: relative; width: 52px; height: 30px; flex: none; } .interrupteur input { display: none; }
+.interrupteur span { position: absolute; inset: 0; border-radius: 99px; background: #3a4060; transition: .2s; cursor: pointer; }
+.interrupteur span::after { content: ''; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .2s; }
+.interrupteur input:checked + span { background: var(--vert); } .interrupteur input:checked + span::after { left: 26px; }
+.barre { height: 8px; border-radius: 9px; background: #12162a; overflow: hidden; margin-top: 8px; } .barre div { height: 100%; width: 0; background: linear-gradient(90deg, var(--bleu), var(--or)); transition: width .2s; }
+#file { list-style: none; margin: 0; padding: 0; counter-reset: f; } #file li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #22284a; counter-increment: f; }
+#file li::before { content: counter(f); color: var(--doux); width: 22px; } #file li .t { margin-left: auto; color: var(--or); font-weight: 900; }
+.paliers { display: flex; flex-wrap: wrap; gap: 8px; } .paliers span { background: #12162a; border: 1px solid var(--bord); border-radius: 10px; padding: 6px 10px; }
+.note { color: var(--doux); font-size: 13px; margin-top: 12px; } code { background: #12162a; padding: 1px 6px; border-radius: 6px; }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); background: #262c4d; border: 1px solid #3a4272; padding: 12px 20px; border-radius: 14px; transition: .25s; font-weight: 800; opacity: 0; pointer-events: none; }
+#toast.vu { transform: translateX(-50%); opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KUNAI <b>PIXEL</b> · régie</h1>
+  <span id="p-live" class="pastille">…</span><span id="p-ecran" class="pastille">…</span>
+  <a class="lien" href="/" target="_blank">ouvrir l'écran du live ↗</a>
+</header>
+<main>
+  <section class="carte large">
+    <h2>📊 En direct</h2>
+    <div class="chiffres">
+      <div class="chiffre"><b id="c-tours">0</b><span>photos tranchées</span></div>
+      <div class="chiffre"><b id="c-file">0</b><span>en attente</span></div>
+      <div class="chiffre"><b id="c-chats">0</b><span>commentaires</span></div>
+      <div class="chiffre"><b id="c-courant">—</b><span>en cours</span></div>
+    </div>
+    <div class="boutons" style="margin-top:16px">
+      <button id="b-pause" class="primaire">⏸ Pause</button>
+      <button data-action="suivant">⏭ Tour suivant</button>
+      <button data-action="vider" class="danger">🗑 Vider la file</button>
+    </div>
+  </section>
+
+  <section class="carte musique">
+    <h2>🎵 Musique</h2>
+    <div id="depot"><div class="gros">Dépose tes MP3 ici</div><div class="petit">ou clique pour choisir · mp3, m4a, ogg, wav, flac · 80 Mo au plus</div>
+      <input id="choix" type="file" accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,audio/*" multiple hidden></div>
+    <div class="barre" id="envoi" hidden><div></div></div>
+    <ul id="pistes"></ul>
+    <div class="ligne"><label>Musique</label><label class="interrupteur"><input id="m-actif" type="checkbox"><span></span></label>
+      <button id="b-suivante" style="margin-left:auto">⏭ Morceau suivant</button></div>
+    <div class="ligne"><label>Volume</label><input id="m-vol" type="range" min="0" max="100"><span class="val" id="m-vol-v"></span></div>
+    <p class="note">Sans fichier ici, la musique originale du jeu (libre de droits) tourne en boucle. Tes morceaux passent au hasard, en boucle.
+      Une musique protégée peut faire couper le son du live par TikTok.</p>
+  </section>
+
+  <section class="carte">
+    <h2>⚙️ Jeu</h2>
+    <div class="ligne"><label>Vitesse</label><input id="vitesse" type="range" min="50" max="200" step="5"><span class="val" id="vitesse-v"></span></div>
+    <p class="note">Paliers (modifiables dans <code>reglages.txt</code>) :</p>
+    <div class="paliers" id="paliers"></div>
+    <h2 style="margin-top:18px">⏳ Prochains</h2>
+    <ul id="file"></ul>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const api = (chemin, o = {}) => fetch(chemin, o).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erreur || r.status); return j; });
+const poster = (chemin, corps) => api(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('vu'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('vu'), 2600); }
+let etat = null, edition = 0;
+
+function rendre(s) {
+  etat = s;
+  $('#p-live').textContent = s.demo ? 'MODE DÉMO' : s.connecte ? '● connecté à @' + s.compte : '○ pas connecté au live';
+  $('#p-live').className = 'pastille ' + (s.demo ? 'demo' : s.connecte ? 'ok' : 'ko');
+  $('#p-ecran').textContent = s.ecrans ? `écran du live ouvert (${s.ecrans})` : 'écran du live fermé'; $('#p-ecran').className = 'pastille ' + (s.ecrans ? 'ok' : 'ko');
+  $('#c-tours').textContent = s.tours; $('#c-file').textContent = s.file.total; $('#c-chats').textContent = s.chats;
+  $('#c-courant').textContent = s.courant ? s.courant.taille + '²' : '—'; $('#c-courant').title = s.courant ? s.courant.name : '';
+  $('#b-pause').textContent = s.pause ? '▶ Reprendre' : '⏸ Pause';
+  if (Date.now() - edition > 1500) {
+    $('#m-actif').checked = s.musique.actif; $('#m-vol').value = s.musique.volume; $('#m-vol-v').textContent = s.musique.volume;
+    $('#vitesse').value = s.vitesse; $('#vitesse-v').textContent = s.vitesse + ' %';
+  }
+  const ul = $('#pistes'), cle = s.musique.pistes.join('|');
+  if (ul.dataset.cle !== cle) {
+    ul.dataset.cle = cle; ul.innerHTML = '';
+    if (!s.musique.pistes.length) ul.innerHTML = '<li class="vide">Aucun morceau : musique originale du jeu</li>';
+    for (const n of s.musique.pistes) {
+      const li = document.createElement('li'); li.innerHTML = '<span>🎶</span><span class="n"></span><button class="danger">Retirer</button>';
+      li.querySelector('.n').textContent = n;
+      li.querySelector('button').onclick = () => api('/api/musique?nom=' + encodeURIComponent(n), { method: 'DELETE' }).then(() => { toast('Retiré : ' + n); maj(); }).catch((e) => toast(e.message));
+      ul.appendChild(li);
+    }
+  }
+  const p = s.paliers, pal = [`💬 commentaire = ${p.commentaire}×${p.commentaire}`, `➕ abonnement = ${p.abonnement}×${p.abonnement}`, ...p.cadeaux.map((c) => `🪙 ${c.pieces} = ${c.taille}×${c.taille}`)];
+  $('#paliers').innerHTML = ''; for (const t of pal) { const e = document.createElement('span'); e.textContent = t; $('#paliers').appendChild(e); }
+  $('#file').innerHTML = ''; for (const f of s.file.prochains) { const li = document.createElement('li'); li.innerHTML = '<span class="n"></span><span class="t"></span>'; li.querySelector('.n').textContent = f.name; li.querySelector('.t').textContent = f.taille + '×' + f.taille; $('#file').appendChild(li); }
+  if (!s.file.prochains.length) $('#file').innerHTML = '<li class="vide">Personne pour l\'instant</li>';
+}
+const maj = () => api('/api/statut').then(rendre).catch(() => { $('#p-live').textContent = 'serveur arrêté'; $('#p-live').className = 'pastille ko'; });
+maj(); setInterval(maj, 2000);
+
+document.querySelectorAll('[data-action]').forEach((b) => { b.onclick = () => poster('/api/action', { action: b.dataset.action }).then(() => { toast('OK'); maj(); }); });
+$('#b-pause').onclick = () => poster('/api/action', { action: 'pause' }).then(maj);
+$('#b-suivante').onclick = () => poster('/api/action', { action: 'piste_suivante' }).then(() => toast('Morceau suivant'));
+$('#m-actif').onchange = (e) => { edition = Date.now(); poster('/api/reglage', { cle: 'musique', valeur: e.target.checked }).then(() => toast(e.target.checked ? 'Musique activée' : 'Musique coupée')); };
+let tv; $('#m-vol').oninput = (e) => { edition = Date.now(); $('#m-vol-v').textContent = e.target.value; clearTimeout(tv); tv = setTimeout(() => poster('/api/reglage', { cle: 'volume_musique', valeur: +e.target.value }), 250); };
+let tvi; $('#vitesse').oninput = (e) => { edition = Date.now(); $('#vitesse-v').textContent = e.target.value + ' %'; clearTimeout(tvi); tvi = setTimeout(() => poster('/api/reglage', { cle: 'vitesse', valeur: +e.target.value }), 250); };
+
+// dépôt de fichiers : un par un, avec la progression
+const depot = $('#depot'), choix = $('#choix');
+depot.onclick = () => choix.click(); choix.onchange = () => envoyer([...choix.files]);
+['dragenter', 'dragover'].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.add('survol'); }));
+['dragleave', 'drop'].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.remove('survol'); }));
+depot.addEventListener('drop', (e) => envoyer([...e.dataTransfer.files]));
+addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => e.preventDefault());
+async function envoyer(fichiers) {
+  const ok = fichiers.filter((f) => /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name));
+  if (!ok.length) return toast('Choisis des fichiers audio (mp3, m4a, ogg, wav, flac)');
+  const barre = $('#envoi'); barre.hidden = false;
+  for (let i = 0; i < ok.length; i++) {
+    const f = ok[i];
+    await new Promise((fin) => {
+      const x = new XMLHttpRequest(); x.open('POST', '/api/musique?nom=' + encodeURIComponent(f.name));
+      x.upload.onprogress = (e) => { barre.firstElementChild.style.width = ((i + e.loaded / e.total) / ok.length * 100) + '%'; };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} toast(x.status === 200 ? 'Ajouté : ' + f.name : (j.erreur || 'échec')); fin(); };
+      x.onerror = () => { toast('Échec de l\'envoi : ' + f.name); fin(); }; x.send(f);
+    });
+  }
+  barre.hidden = true; barre.firstElementChild.style.width = '0'; choix.value = ''; maj();
+}
+</script>
+</body>
+</html>

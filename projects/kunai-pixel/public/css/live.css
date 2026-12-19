@@ -1,0 +1,66 @@
+@font-face { font-family: 'Lilita'; src: url('/fonts/LilitaOne.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+#scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: 'Lilita', 'Nunito', sans-serif; color: #fff; }
+#c3d { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 60% at 50% 47%, transparent 55%, rgba(0,0,0,.42) 100%); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+
+/* texte « autocollant » : contour sombre épais + ombre portée */
+.sticker, #titre, #taille, #compteur, #banniere .ligne, #attente .gros, #pause {
+  -webkit-text-stroke: 10px #16131c; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(10,8,16,.55);
+}
+
+/* ---------- paliers */
+#paliers { position: absolute; top: 112px; left: 0; width: 1080px; display: flex; justify-content: center; gap: 14px; }
+.palier { display: flex; align-items: center; gap: 8px; padding: 8px 18px 8px 12px; border-radius: 40px; background: rgba(14,12,22,.72); border: 3px solid rgba(255,255,255,.22); box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: 34px; line-height: 1; }
+.palier .ico { font-size: 30px; }
+.palier i { font-style: normal; color: #ffd84a; font-size: 30px; }
+.palier b { font-weight: 400; color: #fff; }
+.palier.actif { border-color: #ffd84a; background: rgba(60,44,6,.85); box-shadow: 0 0 0 4px rgba(255,216,74,.25), 0 0 30px rgba(255,216,74,.55); }
+
+/* ---------- file d'attente */
+#file { position: absolute; top: 178px; left: 40px; width: 1000px; height: 170px; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 34px; background: linear-gradient(180deg, rgba(20,18,30,.78), rgba(10,9,16,.78)); border: 3px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+#file-liste { flex: 1; display: flex; gap: 12px; overflow: hidden; }
+.qp { width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.qp .av { width: 104px; height: 104px; border-radius: 50%; background: #333 center/cover; border: 5px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.5); position: relative; }
+.qp .av .t { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: #ffd84a; color: #1b1406; font-size: 20px; padding: 2px 9px; border-radius: 12px; white-space: nowrap; }
+.qp.gros .av { border-color: #ffd84a; box-shadow: 0 0 18px rgba(255,216,74,.7); }
+.qp .n { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 4px #000; }
+#file-total { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+#file-total b { font-weight: 400; font-size: 58px; color: #ffd84a; -webkit-text-stroke: 6px #16131c; paint-order: stroke fill; }
+#file-total span { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px; opacity: .85; }
+
+/* ---------- titre */
+#titre { position: absolute; top: 368px; left: 0; width: 1080px; text-align: center; font-size: 104px; line-height: 1.05; white-space: nowrap; }
+#titre.inconnu #titre-texte { color: #ff3b4e; }
+#titre.revele #titre-texte { background: linear-gradient(180deg, #fff6c8 0%, #ffd84a 45%, #e59a12 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; filter: drop-shadow(0 0 0 #16131c) drop-shadow(5px 0 0 #16131c) drop-shadow(-5px 0 0 #16131c) drop-shadow(0 5px 0 #16131c) drop-shadow(0 -5px 0 #16131c) drop-shadow(0 10px 0 rgba(10,8,16,.55)); }
+#taille { position: absolute; top: 488px; left: 0; width: 1080px; text-align: center; font-size: 56px; color: #fff; opacity: .95; }
+
+/* ---------- compteur */
+#compteur { position: absolute; top: 1318px; left: 0; width: 1080px; text-align: center; font-size: 96px; line-height: 1; white-space: nowrap; }
+#compteur #unite { font-size: 64px; }
+#compteur.fini #compte { color: #ffd84a; }
+#barre { position: absolute; top: 1430px; left: 190px; width: 700px; height: 34px; border-radius: 20px; background: rgba(10,9,16,.78); border: 4px solid #16131c; box-shadow: 0 6px 0 rgba(10,8,16,.55), inset 0 2px 6px rgba(0,0,0,.6); overflow: hidden; }
+#barre-plein { height: 100%; width: 0%; border-radius: 16px; background: linear-gradient(180deg, #fff1a0, #ffd84a 45%, #f0a50f); box-shadow: 0 0 18px rgba(255,216,74,.9); }
+
+/* ---------- bannière */
+#banniere { position: absolute; top: 1492px; left: 0; width: 1080px; text-align: center; line-height: 1.02; }
+#banniere .ligne { font-size: 78px; color: #fff; }
+#banniere .ligne em { font-style: normal; color: #ffd84a; }
+#banniere .ligne b { font-weight: 400; color: #ffd84a; text-shadow: 0 8px 0 rgba(10,8,16,.55), 0 0 28px rgba(255,216,74,.85); }
+#mention { position: absolute; top: 1668px; left: 0; width: 1080px; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 22px; color: rgba(255,255,255,.72); text-shadow: 0 2px 4px #000; }
+
+/* ---------- notifications (abonnements, montées de palier) */
+#notifs { position: absolute; top: 1218px; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.notif { display: flex; align-items: center; gap: 12px; padding: 6px 20px 6px 6px; border-radius: 34px; background: linear-gradient(180deg, #ffe773, #f6b712); color: #1b1406; font-size: 30px; border: 4px solid #16131c; box-shadow: 0 8px 0 rgba(10,8,16,.5); }
+.notif .av { width: 46px; height: 46px; border-radius: 50%; background: #333 center/cover; border: 3px solid #16131c; }
+
+/* ---------- attente / pause */
+#attente { position: absolute; top: 760px; left: 0; width: 1080px; text-align: center; }
+#attente .gros { font-size: 150px; color: #ffd84a; }
+#attente .petit { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 40px; text-shadow: 0 3px 6px #000; }
+#pause { position: absolute; top: 860px; left: 0; width: 1080px; text-align: center; font-size: 130px; }
+#info-son { position: absolute; top: 1720px; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.7); }
+[hidden] { display: none !important; }

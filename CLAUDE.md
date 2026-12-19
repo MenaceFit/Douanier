@@ -24,3 +24,6 @@ Dépôt de lives TikTok interactifs. Langue de travail : **français**.
   d'hiver 3D (Blender → GLB → Three.js). Cahier des charges : `PROMPT.md` ; notes : `LISEZMOI_POUR_CLAUDE.md` ;
   mode d'emploi : `DEPANNAGE.md`. Règle : **un cadeau TikTok ne change jamais le verdict**. Tests :
   `cd projects/pere-noel-douane && npm test`. Lancement Windows : `Installer et lancer le live.bat`.
+- **Kunai Pixel** (`projects/kunai-pixel/`, depuis le 19/12/2026) : la photo de profil de chaque commentateur est
+  découpée au kunai en pixels 3D (1 → 64×64, abonnement 96×96, cadeaux 128 / 200), puis explose ; fond qui change à
+  chaque tour. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi : `DEPANNAGE.md`. Port 8766. Tests : `npm test`.

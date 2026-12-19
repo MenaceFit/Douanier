@@ -1,0 +1,3 @@
+Mets ici tes propres morceaux (.mp3, .m4a, .ogg, .wav, .flac) : ils remplacent la musique du jeu,
+joues au hasard et en boucle. Dossier vide = musique originale du jeu (libre de droits).
+Attention : une musique protegee peut faire couper le son du live par TikTok.

@@ -1,0 +1,278 @@
+// Kunai Pixel — serveur du live TikTok.
+// Chaque commentaire met son auteur dans la file. À son tour, sa photo de profil est découpée au kunai en pixels de plus
+// en plus fins (jusqu'à 64×64), puis explose. S'abonner = 96×96 ; un cadeau = 96, 128 ou 200 selon sa valeur
+// (réglable dans reglages.txt). Le serveur tient la file, récupère les photos et pousse chaque tour à la page
+// (1080×1920, capturée par TikTok LIVE Studio).
+// Usage : node server.js           -> se connecte au live de @pseudo (pseudo_tiktok.txt)
+//         node server.js --demo    -> faux spectateurs, faux abonnements, faux cadeaux (test sans live)
+// Les tests chargent ce fichier comme un module (creerServeur) avec options injectées.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+const { isBad } = require('./lib/filtre');
+const { FilePixel, tailleCadeau } = require('./lib/file');
+
+const ICI = __dirname, PUB = path.join(ICI, 'public'), THREE_DIR = path.join(ICI, 'node_modules', 'three');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png',
+  '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.flac': 'audio/flac', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const IMG_HOTES = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|muscdn|byteimg)\.com$/;
+const THEMES = 3;
+
+// ---------- réglages (reglages.txt, relu à chaque modification)
+const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 96, taille_petit_cadeau: 96, cadeau_128: 30, cadeau_200: 100, rejouer_minutes: 10,
+  vitesse: 100, musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+const TAILLES = [16, 24, 32, 48, 64, 96, 128, 160, 200];
+function lireReglages(fichier) {
+  const r = { ...REG_DEFAUT };
+  try { for (const l of fs.readFileSync(fichier, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([a-z_0-9]+)\s*[=:]\s*(.*?)\s*$/i); if (m && !l.trim().startsWith('#') && m[1].toLowerCase() in r) r[m[1].toLowerCase()] = m[2]; } } catch {}
+  const num = (v, d, a, b) => { const x = +v; return Number.isFinite(x) && String(v).trim() !== '' ? Math.max(a, Math.min(b, x)) : d; };
+  const taille = (v, d) => { const x = num(v, d, 8, 200); return TAILLES.reduce((p, c) => (Math.abs(c - x) < Math.abs(p - x) ? c : p)); };
+  const oui = (v) => !/^(non|no|off|0|false)$/i.test(String(v).trim());
+  return {
+    paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 96), petitCadeau: taille(r.taille_petit_cadeau, 96),
+      cadeaux: [{ pieces: Math.round(num(r.cadeau_128, 30, 1, 1e6)), taille: 128 }, { pieces: Math.round(num(r.cadeau_200, 100, 1, 1e6)), taille: 200 }] },
+    rejouerMs: num(r.rejouer_minutes, 10, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100,
+    musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
+  };
+}
+
+// ---------- démo : pseudos inventés (les photos sont dessinées par la page)
+const DEMO_NOMS = ['Inès_rose', 'karim.officiel', 'Lou 🌸', 'theo_mtl', 'Yasmine', 'nathan.prd', 'Sofia ✨', 'Mehdi93', 'clara.lune', 'Rayan', 'Jade_08',
+  'adam.bzh', 'Léa', 'zakaria_x', 'Manon', 'Hugo.lgl', 'Maëlys', 'samy_dz', 'Chloé 🎀', 'Noah', 'emma.vbn', 'Ilyes', 'Romane', 'tom_tom', 'Anaïs',
+  'Bilal', 'lola.ptt', 'Enzo_13', 'Camille', 'Nour ⭐', 'Lucas', 'Sarah', 'Wassim', 'Zoé', 'Axel.ski', 'Lina', 'Mathis', 'Jeanne', 'Kenza', 'Gabin'];
+
+function creerServeur(options = {}) {
+  const o = {
+    dossier: ICI, donnees: process.env.DONNEES_DIR || path.join(ICI, 'donnees'), port: process.env.PORT !== undefined ? +process.env.PORT : 8766,
+    demo: process.argv.includes('--demo'), live: true, horloge: Date.now, log: console.log, demoAuto: true, graine: +(process.env.GRAINE || 0) || null,
+    utilisateur: process.env.TT_USER || lirePseudo(), finTourMaxMs: +(process.env.FIN_TOUR_MS || 45000), ...options,
+  };
+  const log = o.log, demo = o.demo, BOOT = crypto.randomBytes(4).toString('hex');
+  fs.mkdirSync(o.donnees, { recursive: true });
+
+  // réglages relus à chaud
+  const REG_TXT = path.join(o.dossier, 'reglages.txt');
+  const lire = () => ({ ...lireReglages(REG_TXT), ...(o.reglagesForces || {}) });
+  let REG = lire();
+  try { fs.watchFile(REG_TXT, { interval: 2000 }, () => { REG = lire(); file.rejouerMs = REG.rejouerMs; log(`[RÉGLAGES] commentaire ${REG.paliers.commentaire}×${REG.paliers.commentaire} · abonnement ${REG.paliers.abonnement} · cadeaux ${REG.paliers.cadeaux.map((c) => c.pieces + ' pièces = ' + c.taille).join(', ')}`); envoyerTous(msgEtat()); }); } catch {}
+
+  const file = new FilePixel({ horloge: o.horloge, rejouerMs: REG.rejouerMs });
+  let courant = null, finTour = null, pause = false, nTours = 0, theme = 0, lastRoom = null, conn = null, nChats = 0;
+  const cumulCadeaux = new Map();   // pièces offertes par personne pendant ce live (un cadeau qui s'ajoute à d'autres peut passer un palier)
+
+  // ---------- photos de profil : récupérées par le serveur (la page ne peut pas les lire directement sur le site de TikTok)
+  const cacheImg = new Map();
+  async function chercherImage(src) {
+    let host = ''; try { host = new URL(src).hostname; } catch {}
+    if (!IMG_HOTES.test(host)) return null;
+    if (cacheImg.has(src)) return cacheImg.get(src);
+    const p = (async () => { try { const r = await fetch(src, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return null;
+      return { type: r.headers.get('content-type') || 'image/jpeg', data: Buffer.from(await r.arrayBuffer()) }; } catch { return null; } })();
+    cacheImg.set(src, p); if (cacheImg.size > 600) cacheImg.delete(cacheImg.keys().next().value);
+    const v = await p; if (!v) cacheImg.delete(src); return v;
+  }
+  const imgUrl = (src) => (src ? '/img?u=' + encodeURIComponent(src) : null);
+  const imgSrc = (url) => { try { return url && url.startsWith('/img?') ? new URL(url, 'http://x').searchParams.get('u') : null; } catch { return null; } };
+
+  // ---------- clé du lien https (Cloudflare) : depuis Internet, la page ne s'ouvre qu'avec ?k=<cle_page.txt>
+  let PAGE_KEY = null, pageKeyAt = 0;
+  const pageKey = () => { if (Date.now() - pageKeyAt > 3000) { pageKeyAt = Date.now(); try { const k = fs.readFileSync(path.join(o.dossier, 'cle_page.txt'), 'utf8').trim(); PAGE_KEY = k.length >= 8 ? k : null; } catch { PAGE_KEY = null; } } return PAGE_KEY; };
+  const fromInternet = (req) => !!(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for']);
+  const keyOk = (req, u) => { if (!fromInternet(req)) return true; const k = pageKey(); if (!k) return false;
+    const ck = /(?:^|;\s*)pk=([^;]+)/.exec(req.headers.cookie || '');
+    let ref = null; try { ref = new URL(req.headers.referer || '').searchParams.get('k'); } catch {}
+    return u.searchParams.get('k') === k || ref === k || (ck && ck[1] === k); };
+
+  function servirFichier(res, base, rel) {
+    let f; try { f = path.join(base, path.normalize(decodeURIComponent(rel))); } catch { res.writeHead(400); return res.end(); }
+    if (!f.startsWith(base + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(f).pipe(res);
+  }
+  const MUS_DIR = path.join(o.dossier, 'musique');
+  const pistes = () => { try { return fs.readdirSync(MUS_DIR).filter((n) => /\.(mp3|m4a|ogg|wav|flac)$/i.test(n)).sort(); } catch { return []; } };
+
+  const server = http.createServer(async (req, res) => {
+    let u; try { u = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
+    if (!keyOk(req, u)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Accès refusé : ouvre le lien complet affiché par la fenêtre « Kunai Pixel - lien https » (avec ?k=…).'); }
+    if (fromInternet(req) && u.searchParams.get('k') === pageKey()) res.setHeader('Set-Cookie', 'pk=' + pageKey() + '; Path=/; Secure; SameSite=None');
+    if (u.pathname === '/img') {
+      const v = await chercherImage(u.searchParams.get('u') || '');
+      if (!v) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': v.type, 'Cache-Control': 'max-age=3600' }); return res.end(v.data);
+    }
+    if (u.pathname === '/musique/liste.json') { res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(pistes())); }
+    if (u.pathname.startsWith('/musique/')) return servirFichier(res, MUS_DIR, u.pathname.slice('/musique/'.length));
+    if (u.pathname.startsWith('/vendor/three/')) return servirFichier(res, THREE_DIR, u.pathname.slice('/vendor/three/'.length));
+    if (u.pathname.startsWith('/lib/') && u.pathname === '/lib/file.js') return servirFichier(res, path.join(ICI, 'lib'), 'file.js');
+    return servirFichier(res, PUB, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
+  });
+  const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
+  const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
+  const msgEtat = () => ({ type: 'etat', boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, musique: { actif: REG.musique, volume: REG.volumeMusique, pistes: pistes() },
+    file: file.apercu(5), courant: courant && { ...courant } });
+  const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
+
+  wss.on('connection', (ws) => {
+    ws.send(JSON.stringify(msgEtat()));
+    ws.on('message', (b) => {
+      let m; try { m = JSON.parse(b); } catch { return; }
+      if (m.type === 'pret') { ws.pret = true; if (courant) ws.send(JSON.stringify({ type: 'tour', ...courant })); else lancerSuivant(); }
+      else if (m.type === 'fini' && courant && m.id === courant.id) terminerTour();
+      else if (m.type === 'regie') regie(m.action);
+      else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
+      else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
+    });
+  });
+
+  // ---------- tours
+  function lancerSuivant() {
+    if (courant || pause) return;
+    if (![...wss.clients].some((c) => c.pret && c.readyState === 1)) return;   // pas d'écran : on attend qu'il se connecte
+    const e = file.suivant(); envoyerFile();
+    if (!e) { envoyerTous({ type: 'attente' }); return; }
+    nTours++; theme = (theme + 1) % THEMES;
+    courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, n: nTours, pourquoi: e.pourquoi };
+    log(`[TOUR ${nTours}] ${e.name} · ${e.taille}×${e.taille} (${e.pourquoi}) · reste ${file.total}`);
+    envoyerTous({ type: 'tour', ...courant });
+    clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.id === e.id) { log('[TOUR] pas de fin reçue de la page : suivant'); terminerTour(); } }, o.finTourMaxMs);
+  }
+  function terminerTour() { clearTimeout(finTour); courant = null; setTimeout(lancerSuivant, 150); }
+  function proposer(user, taille, pourquoi, texte) {
+    const r = file.ajouter(user, taille, pourquoi);
+    if (!r.ok) return r;
+    if (r.monte && texte) envoyerTous({ type: 'notif', texte, name: user.name, avatar: user.avatar, taille });
+    envoyerFile();
+    if (!courant) lancerSuivant();
+    return r;
+  }
+  function chat(user, texte) {
+    if (!user) return null;
+    return proposer(user, REG.paliers.commentaire, 'commentaire');
+  }
+  function follow(user) {
+    if (!user) return null;
+    const t = REG.paliers.abonnement;
+    const r = proposer(user, t, 'abonnement', `${user.name} passe en ${t}×${t} !`);
+    if (r && r.nouveau) envoyerTous({ type: 'notif', texte: `${user.name} s'abonne : ${t}×${t} !`, name: user.name, avatar: user.avatar, taille: t });
+    return r;
+  }
+  function cadeau(user, pieces, nom = '') {
+    if (!user) return null;
+    const total = (cumulCadeaux.get(user.id) || 0) + Math.max(1, +pieces || 1); cumulCadeaux.set(user.id, total);
+    if (cumulCadeaux.size > 5000) cumulCadeaux.delete(cumulCadeaux.keys().next().value);
+    const t = tailleCadeau(total, REG.paliers);
+    log(`[CADEAU] ${user.name} : ${nom || 'cadeau'} ${pieces} pièce(s) (total ${total}) → ${t}×${t}`);
+    const r = proposer(user, t, 'cadeau', `${user.name} passe en ${t}×${t} !`);
+    if (r && r.nouveau) envoyerTous({ type: 'notif', texte: `Merci ${user.name} : ${t}×${t} !`, name: user.name, avatar: user.avatar, taille: t });
+    return r;
+  }
+  function regie(action) {
+    if (action === 'pause') { pause = !pause; log(pause ? '[RÉGIE] pause' : '[RÉGIE] reprise'); envoyerTous({ type: 'pause', pause }); if (!pause && !courant) lancerSuivant(); }
+    else if (action === 'suivant') { log('[RÉGIE] tour passé'); if (courant) terminerTour(); else lancerSuivant(); }
+    else if (action === 'vider') { file.vider(); envoyerFile(); log('[RÉGIE] file vidée'); }
+    else if (action === 'musique') envoyerTous({ type: 'musique_bascule' });
+    else if (action === 'demo' && !demo) log('[RÉGIE] démo refusée pendant un vrai live : de faux spectateurs à l\'écran seraient pris pour de la triche par TikTok');
+  }
+
+  // ---------- TikTok
+  const nomPropre = (n) => String(n || '').replace(/[ㅤᅟᅠﾠ￰-￿​-‏⁠-⁯]/g, '').trim();
+  function toUser(u) {
+    if (!u) return null;
+    const handle = u.uniqueId || u.displayId || '', id = handle || String(u.userId || u.id || '') || u.nickname; if (!id) return null;
+    const nick = nomPropre(u.nickname), name0 = /[\p{L}\p{N}]/u.test(nick) && nick.length <= 24 ? nick : (/[\p{L}\p{N}]/u.test(handle) ? handle : 'anonyme');
+    const listes = [u.avatarLarge, u.avatarMedium, u.avatarThumb, u.profilePicture].map((a) => a?.urlList || a?.url || []);
+    const toutes = listes.flat().filter((x) => typeof x === 'string');
+    const src = toutes.find((x) => /\.jpe?g/.test(x)) || toutes.find((x) => /\.webp|\.png/.test(x)) || toutes[0] || null;
+    return { id: String(id), name: isBad(name0) || isBad(handle) ? 'anonyme' : name0, avatar: imgUrl(src) };
+  }
+  function lireCadeau(d) {
+    const g = d.gift || d.giftDetails || d.extendedGiftInfo || {};
+    const type = g.type ?? g.giftType ?? d.giftType;
+    if (type === 1 && !d.repeatEnd) return null;   // série en cours : on compte à la fin de la série
+    const valeur = +(g.diamondCount ?? d.diamondCount ?? d.extendedGiftInfo?.diamond_count) || 1;
+    return { pieces: Math.max(1, valeur * Math.max(1, +d.repeatCount || 1)), nom: g.name || d.giftName || '' };
+  }
+  const JOURNAL_TT = path.join(o.donnees, 'journal_tiktok.jsonl'); let journalTaille = -1;
+  function journalBrut(type, d) {
+    if (!REG.journalTiktok) return;
+    if (journalTaille < 0) { try { journalTaille = fs.statSync(JOURNAL_TT).size; } catch { journalTaille = 0; } log(`[ESSAI] journal TikTok brut : ${JOURNAL_TT}`); }
+    if (journalTaille > 20e6) return;
+    let l; try { l = JSON.stringify({ t: new Date().toISOString(), type, d }, (k, v) => (typeof v === 'string' && v.length > 300 ? v.slice(0, 300) + '…' : v)) + '\n'; } catch { return; }
+    journalTaille += l.length; fs.appendFile(JOURNAL_TT, l, () => {});
+  }
+  function aideConnexion(e) {
+    const nom = e?.constructor?.name || 'Erreur', msg = String(e?.message || e || ''), t = nom + ' ' + msg, U = o.utilisateur;
+    if (U === 'TON_PSEUDO_TIKTOK') return 'pseudo non réglé (lance « Installer et lancer le live.bat » ou écris-le dans pseudo_tiktok.txt)';
+    if (/offline|not.*live|isn't online|UserOffline|LIVE has ended/i.test(t)) return `pas en live en ce moment, ou pseudo faux (pseudo_tiktok.txt : « ${U} ») [${nom}]`;
+    if (/sign|rate.?limit|429|too many/i.test(t)) return `service de signature saturé ou refusé : crée une clé gratuite sur eulerstream.com et définis EULER_KEY [${nom} : ${msg.slice(0, 100)}]`;
+    if (/not.?found|USER_NOT_FOUND|19881007/i.test(t)) return `compte « ${U} » introuvable : vérifie pseudo_tiktok.txt [${nom}]`;
+    if (/ENOTFOUND|ECONN|ETIMEDOUT|network|fetch failed/i.test(t)) return `pas d'accès à TikTok (connexion Internet, pare-feu ou VPN ?) [${nom} : ${msg.slice(0, 100)}]`;
+    return `${nom} : ${msg.slice(0, 160)}`;
+  }
+  function live() {
+    const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-live-connector');
+    conn = new TikTokLiveConnection(o.utilisateur, { signApiKey: process.env.EULER_KEY || undefined, enableExtendedGiftInfo: true });
+    conn.on(WebcastEvent.CHAT, (d) => { journalBrut('chat', d); const u = toUser(d.user); if (!u) return; nChats++; log(`[CHAT] ${u.name} : ${String(d.comment ?? '').slice(0, 80)}`); chat(u); });
+    conn.on(WebcastEvent.FOLLOW, (d) => { journalBrut('follow', d); const u = toUser(d.user); if (u) { log(`[ABONNÉ] ${u.name}`); follow(u); } });
+    conn.on(WebcastEvent.GIFT, (d) => { journalBrut('gift', d); const c = lireCadeau(d); if (c) cadeau(toUser(d.user), c.pieces, c.nom); });
+    conn.on(ControlEvent.DISCONNECTED, () => { log('Déconnecté — nouvelle tentative dans 20 s'); setTimeout(essayer, 20000); });
+    conn.on(WebcastEvent.STREAM_END, () => log('Live terminé.'));
+    async function essayer() {
+      try {
+        const s = await conn.connect();
+        log(`\n✅ CONNECTÉ au live de @${o.utilisateur} (room ${s.roomId}).\n   Écris un commentaire dans ton live : il doit apparaître ici sous la forme [CHAT] … puis [TOUR] ….\n`);
+        if (s.roomId !== lastRoom) { if (lastRoom) { file.vider(); cumulCadeaux.clear(); envoyerFile(); log('Nouveau live : file remise à zéro'); } lastRoom = s.roomId; }
+      } catch (e) { log(`⏳ Pas connecté au live de @${o.utilisateur} : ${aideConnexion(e)} — nouvel essai dans 20 s`); setTimeout(essayer, 20000); }
+    }
+    essayer();
+  }
+
+  // ---------- démo (sans live) : faux spectateurs qui commentent, s'abonnent, offrent
+  function lancerDemo() {
+    let i = 0, arrete = false; const minuteries = [];
+    let graine = o.graine || 7; const alea = () => { graine = (graine * 1664525 + 1013904223) >>> 0; return graine / 4294967296; };
+    const user = (k) => ({ id: 'demo-' + k, name: DEMO_NOMS[k % DEMO_NOMS.length] + (k >= DEMO_NOMS.length ? String(k) : ''), avatar: null });
+    const plus = (ms, f) => minuteries.push(setTimeout(() => { if (!arrete) f(); }, ms));
+    const boucle = () => {
+      if (arrete) return;
+      const k = i++, r = alea();
+      if (r < 0.70) chat(user(k));
+      else if (r < 0.85) follow(user(k));
+      else cadeau(user(k), [1, 5, 30, 99, 100, 199][Math.floor(alea() * 6)], 'cadeau de démo');
+      plus(900 + alea() * 1600, boucle);
+    };
+    for (let k = 0; k < 4; k++) chat(user(i++));
+    plus(1000, boucle);
+    return () => { arrete = true; minuteries.forEach(clearTimeout); };
+  }
+  let demoArret = null;
+
+  function demarrer() {
+    return new Promise((ok) => server.listen(o.port, () => {
+      const port = server.address().port;
+      log(`Kunai Pixel prêt : http://localhost:${port}  ${demo ? '(MODE DÉMO)' : '(live @' + o.utilisateur + ')'}`);
+      if (o.live) { if (demo) { if (o.demoAuto) demoArret = lancerDemo(); } else live(); }
+      ok(port);
+    }));
+  }
+  function arreter() {
+    if (demoArret) demoArret(); clearTimeout(finTour); try { fs.unwatchFile(REG_TXT); } catch {}
+    try { conn && conn.disconnect && conn.disconnect(); } catch {}
+    for (const c of wss.clients) try { c.terminate(); } catch {}
+    return new Promise((ok) => { wss.close(); server.close(() => ok()); });
+  }
+  return { demarrer, arreter, chat, follow, cadeau, regie, file, server, wss, reglages: () => REG, courant: () => courant, imgSrc, toUser, lireCadeau };
+}
+
+function lirePseudo() {
+  try { const p = fs.readFileSync(path.join(ICI, 'pseudo_tiktok.txt'), 'utf8').trim().replace(/^@/, ''); if (p) return p; } catch {}
+  return 'TON_PSEUDO_TIKTOK';
+}
+
+module.exports = { creerServeur, lireReglages, DEMO_NOMS };
+if (require.main === module) {
+  const s = creerServeur();
+  s.demarrer();
+  process.on('SIGINT', () => s.arreter().then(() => process.exit(0)));
+}

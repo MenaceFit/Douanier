@@ -1,0 +1,15 @@
+node_modules/
+donnees/
+cle_page.txt
+lien_live.txt
+lien_journal.txt
+lien_choix.txt
+pseudo_tiktok.txt
+cloudflared
+cloudflared.exe
+*.part
+musique/*.mp3
+musique/*.m4a
+musique/*.ogg
+musique/*.wav
+musique/*.flac

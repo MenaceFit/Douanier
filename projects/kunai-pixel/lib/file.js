@@ -1,0 +1,65 @@
+// File d'attente du Kunai Pixel. Même fichier pour le serveur (require) et pour la page (mode vidéo : <script>).
+// Chaque entrée = une personne et la taille de sa photo en pixels (64×64, 96×96…).
+// Ordre : la plus grande taille d'abord, puis l'ordre d'arrivée. Un cadeau ou un abonnement fait MONTER la taille
+// (jamais descendre) et donc avancer dans la file.
+(function (racine) {
+  const PALIERS_DEFAUT = { commentaire: 64, abonnement: 96, petitCadeau: 96, cadeaux: [{ pieces: 30, taille: 128 }, { pieces: 100, taille: 200 }] };
+
+  // taille obtenue pour un cadeau de `pieces` pièces (cumul d'une série de cadeaux compris)
+  function tailleCadeau(pieces, p = PALIERS_DEFAUT) {
+    let t = p.petitCadeau;
+    for (const c of [...p.cadeaux].sort((a, b) => a.pieces - b.pieces)) if (pieces >= c.pieces) t = c.taille;
+    return t;
+  }
+
+  class FilePixel {
+    constructor({ horloge = Date.now, rejouerMs = 10 * 60000, max = 500 } = {}) {
+      this.horloge = horloge; this.rejouerMs = rejouerMs; this.max = max;
+      this.entrees = []; this.joue = new Map(); this.n = 0;
+    }
+    get total() { return this.entrees.length; }
+    trouver(id) { return this.entrees.find((e) => e.id === id) || null; }
+    trier() { this.entrees.sort((a, b) => b.taille - a.taille || a.ordre - b.ordre); }
+    // pourquoi : 'commentaire' (refusé si déjà joué il y a peu), 'abonnement', 'cadeau' (toujours accepté)
+    ajouter(user, taille, pourquoi = 'commentaire') {
+      if (!user || !user.id) return { ok: false, raison: 'sans id' };
+      const e = this.trouver(user.id);
+      if (e) {
+        if (user.avatar && !e.avatar) e.avatar = user.avatar;
+        if (taille <= e.taille) return { ok: false, raison: 'deja', entree: e };
+        e.taille = taille; this.trier(); return { ok: true, monte: true, entree: e };
+      }
+      const t = this.joue.get(user.id);
+      if (pourquoi === 'commentaire' && t !== undefined && this.horloge() - t < this.rejouerMs) return { ok: false, raison: 'recent' };
+      if (this.entrees.length >= this.max) {   // file pleine : on remplace la dernière entrée seulement si on est plus grand
+        const der = this.entrees[this.entrees.length - 1];
+        if (!der || der.taille >= taille) return { ok: false, raison: 'pleine' };
+        this.entrees.pop();
+      }
+      const n = { id: user.id, name: user.name, avatar: user.avatar || null, taille, ordre: this.n++, pourquoi };
+      this.entrees.push(n); this.trier();
+      return { ok: true, nouveau: true, entree: n };
+    }
+    suivant() {
+      const e = this.entrees.shift() || null;
+      if (e) { this.joue.set(e.id, this.horloge()); if (this.joue.size > 5000) this.joue.delete(this.joue.keys().next().value); }
+      return e;
+    }
+    position(id) { const i = this.entrees.findIndex((e) => e.id === id); return i < 0 ? 0 : i + 1; }
+    retirer(id) { const i = this.entrees.findIndex((e) => e.id === id); if (i >= 0) this.entrees.splice(i, 1); return i >= 0; }
+    vider() { this.entrees = []; }
+    apercu(n = 5) { return { prochains: this.entrees.slice(0, n).map(({ id, name, avatar, taille }) => ({ id, name, avatar, taille })), total: this.entrees.length }; }
+  }
+
+  // nombre de « pixels » (cases) affichés pendant la découpe : grilles successives jusqu'à taille × taille
+  function etapes(taille, parAxe = 5) {
+    const d = [1]; for (let i = 1; i <= parAxe; i++) d.push(Math.max(d[d.length - 1] + 1, Math.round(taille ** (i / parAxe))));
+    d[d.length - 1] = taille;
+    const r = []; let x = 1, y = 1;
+    for (let i = 1; i < d.length; i++) { x = d[i]; r.push([x, y]); y = d[i]; r.push([x, y]); }   // une passe verticale, puis une horizontale
+    return r;
+  }
+
+  const api = { FilePixel, PALIERS_DEFAUT, tailleCadeau, etapes };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.KunaiFile = api;
+})(typeof window !== 'undefined' ? window : globalThis);

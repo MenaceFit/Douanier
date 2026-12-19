@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kunai Pixel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/live.css">
+<script src="/lib/file.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="scene">
+  <canvas id="c3d" width="1080" height="1920"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <!-- haut : paliers puis file d'attente (la bande tout en haut reste libre pour l'interface de TikTok) -->
+  <div id="paliers">
+    <div class="palier" data-p="commentaire"><span class="ico">💬</span><b>64×64</b></div>
+    <div class="palier" data-p="abonnement"><span class="ico">➕</span><b>96×96</b></div>
+    <div class="palier" data-p="c0"><span class="ico">🪙</span><i>30</i><b>128×128</b></div>
+    <div class="palier" data-p="c1"><span class="ico">🪙</span><i>100</i><b>200×200</b></div>
+  </div>
+  <div id="file">
+    <div id="file-liste"></div>
+    <div id="file-total"><b>×0</b><span>en attente</span></div>
+  </div>
+
+  <!-- titre : « ? » puis le pseudo -->
+  <div id="titre"><span id="titre-texte">?</span></div>
+  <div id="taille">96 × 96</div>
+
+  <!-- compteur de pixels -->
+  <div id="compteur"><span id="compte">1</span> <span id="unite">PIXEL</span></div>
+  <div id="barre"><div id="barre-plein"></div></div>
+
+  <!-- bas : règle du jeu -->
+  <div id="banniere">
+    <div class="ligne" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
+    <div class="ligne" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div>
+  </div>
+  <div id="mention">Animation générée par ordinateur · chaque photo passe dans l'ordre de la file</div>
+
+  <div id="notifs"></div>
+  <div id="attente" hidden><div class="gros">COMMENTE&nbsp;!</div><div class="petit">ta photo passe au kunai</div></div>
+  <div id="pause" hidden>PAUSE</div>
+  <div id="info-son" hidden>Clique une fois dans la page pour activer le son</div>
+</div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

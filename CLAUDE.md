@@ -27,3 +27,7 @@ Dépôt de lives TikTok interactifs. Langue de travail : **français**.
 - **Kunai Pixel** (`projects/kunai-pixel/`, depuis le 19/12/2026) : la photo de profil de chaque commentateur est
   découpée au kunai en pixels 3D (1 → 64×64, abonnement 96×96, cadeaux 128 / 200), puis explose ; fond qui change à
   chaque tour. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi : `DEPANNAGE.md`. Port 8766. Tests : `npm test`.
+- **Slime Pixel** (`projects/slime-pixel/`, depuis le 20/12/2026) : même moteur que Kunai Pixel, nouveau concept : la
+  photo de profil devient un gros slime qui tombe et se divise en slimes de plus en plus petits (1 → 64×64), puis
+  éclate ; ateliers de slime Blender qui changent à chaque tour. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi :
+  `DEPANNAGE.md`. Port 8767. Tests : `npm test`.

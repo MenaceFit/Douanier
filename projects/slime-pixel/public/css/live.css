@@ -1,0 +1,154 @@
+@font-face { font-family: 'Lilita'; src: url('/fonts/LilitaOne.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+#scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: 'Lilita', 'Nunito', sans-serif; color: #fff; }
+#c3d { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 82% 64% at 50% 48%, transparent 60%, rgba(40,0,50,.3) 100%); }
+#flash { position: absolute; inset: 0; background: #ffe0f0; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+[hidden] { display: none !important; }
+
+/* texte « autocollant » bonbon : blanc rosé, contour violet mûre épais, ombre portée */
+#titre, #taille-txt, #compteur, #attente .gros, #pause, #divs {
+  -webkit-text-stroke: 13px #3b1052; paint-order: stroke fill; text-shadow: 0 10px 0 rgba(59,16,82,.55), 0 14px 22px rgba(0,0,0,.35);
+}
+
+/* ---------- étagère « prochains slimes » : étagère acrylique (rendu Blender), les 5 prochains dans des pots */
+#file { position: absolute; top: 112px; left: 0; width: 1080px; }
+#file-cadre { position: relative; height: 222px; padding: 34px 20px 0; background: #c04fa0 url('/assets/ui/etagere.jpg') center/cover;
+  border-top: 5px solid #ff8cc6; border-bottom: 8px solid #7a2a78; box-shadow: 0 14px 26px rgba(0,0,0,.45), inset 0 -16px 22px rgba(60,10,70,.35), inset 0 10px 14px rgba(255,200,240,.35); }
+#file-titre { position: absolute; top: 2px; left: 0; width: 100%; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 1000; font-size: 26px; letter-spacing: 6px; color: #fff7fd;
+  text-shadow: 0 2px 0 #561a62, 0 0 10px rgba(0,0,0,.4); }
+#file-liste { display: flex; justify-content: space-between; height: 186px; }
+.qp { position: relative; width: 192px; height: 186px; background: url('/assets/ui/pot.png') center/contain no-repeat; filter: drop-shadow(0 10px 8px rgba(60,10,70,.55)); }
+.qp .ph { position: absolute; left: 50%; top: 50%; width: 118px; height: 118px; transform: translate(-50%, -50%); border-radius: 50%; background: #e9e2d6 center/cover;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 4px rgba(255,255,255,.65); }
+.qp .ph::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(150deg, rgba(255,255,255,.4) 0%, transparent 40%); }
+.qp .t { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 1; background: #3b1052; color: #ffd84a; font-size: 23px; padding: 2px 12px 0; border-radius: 12px; white-space: nowrap; }
+.qp.gros .ph { box-shadow: inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 5px #ffd84a, 0 0 22px rgba(255,200,60,.9); }
+.qp.vide { opacity: .85; }
+.qp.vide .ph { background: radial-gradient(circle, #f3ede3 0 55%, #e6dccd 100%); box-shadow: inset 0 2px 6px rgba(0,0,0,.15); }
+#file-noms { position: relative; height: 54px; display: flex; justify-content: space-between; padding: 0 20px; background: linear-gradient(180deg, #7a2a78, #561a62); box-shadow: 0 10px 18px rgba(0,0,0,.35); }
+#file-noms span { width: 192px; text-align: center; line-height: 54px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px; color: #fff7fd;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#file-total { position: absolute; right: 14px; bottom: -54px; z-index: 2; font-size: 44px; color: #ff4f9a; -webkit-text-stroke: 8px #fff7fd; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0,0,0,.3); }
+#file-total b { font-weight: 400; }
+
+/* ---------- titre */
+#titre { position: absolute; top: 418px; left: 0; width: 1080px; text-align: center; font-size: 128px; line-height: 1.05; white-space: nowrap; color: #fff7fd; }
+#titre.inconnu #titre-texte { color: #fff7fd; display: inline-block; animation: hoche 1.6s ease-in-out infinite; }
+#titre.inconnu #titre-texte::before { content: '🍭'; font-size: .62em; margin-right: 14px; vertical-align: 12%; -webkit-text-stroke: 0; display: inline-block; animation: hoche 1s ease-in-out infinite; }
+@keyframes hoche { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.04); } }
+#titre.revele #titre-texte { background: linear-gradient(180deg, #fffbe6 0%, #ffe27a 40%, #ffb428 72%, #e07a10 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0;
+  filter: drop-shadow(6px 0 0 #3b1052) drop-shadow(-6px 0 0 #3b1052) drop-shadow(0 6px 0 #3b1052) drop-shadow(0 -6px 0 #3b1052) drop-shadow(0 10px 0 rgba(59,16,82,.55)) drop-shadow(0 0 24px rgba(255,200,60,.6)); }
+#titre.revele #titre-texte .l { display: inline-block; white-space: pre; background: linear-gradient(180deg, #fffbe6 0%, #ffe27a 40%, #ffb428 72%, #e07a10 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#taille { position: absolute; top: 562px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 4px 28px 4px 18px; border-radius: 40px;
+  background: rgba(74,22,96,.74); border: 3px solid rgba(255,247,253,.35); box-shadow: 0 6px 16px rgba(0,0,0,.3); font-size: 50px; white-space: nowrap; color: #fff7fd; }
+#taille-ico { font-size: 38px; }
+#taille-txt { -webkit-text-stroke-width: 8px; }
+
+/* ---------- compteurs */
+#divs { position: absolute; top: 1262px; left: 0; width: 1080px; text-align: center; font-size: 46px; color: #ff8fd0; -webkit-text-stroke-width: 9px; }
+#divs b { font-weight: 400; color: #fff7fd; }
+#compteur { position: absolute; top: 1310px; left: 0; width: 1080px; text-align: center; font-size: 132px; line-height: 1; white-space: nowrap; color: #fff7fd; }
+#compteur #unite { font-size: 132px; }
+#compteur.fini #compte, #compteur.fini #unite { color: #ffd84a; }
+#barre { position: absolute; top: 1452px; left: 250px; width: 580px; height: 24px; border-radius: 14px; background: rgba(255,247,253,.6); border: 4px solid #3b1052; box-shadow: 0 5px 0 rgba(59,16,82,.5); overflow: hidden; }
+#barre-plein { height: 100%; width: 0%; border-radius: 10px; background: linear-gradient(180deg, #ffb3dc, #ff4f9a 50%, #b04dff); box-shadow: 0 0 14px rgba(255,90,180,.9); }
+
+/* ---------- paliers : bonbons */
+#paliers { position: absolute; top: 1496px; left: 0; width: 1080px; display: flex; justify-content: center; gap: 10px; }
+.pal { width: 136px; height: 98px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  background: linear-gradient(180deg, #ffc4e1, #ff8cc6); border: 4px solid #3b1052; box-shadow: 0 6px 0 rgba(59,16,82,.6), inset 0 3px 0 rgba(255,240,210,.7); color: #4a1660; transition: transform .2s; }
+.pal .tl { font-size: 29px; }
+.pal .px { margin-top: 6px; font-size: 30px; display: flex; align-items: center; gap: 5px; color: #3b1052; }
+.pal .px small { font-size: 22px; }
+.pal.actif { background: linear-gradient(180deg, #d9fff4, #4fe3c1); color: #0d3d33; transform: translateY(-10px) scale(1.1); box-shadow: 0 6px 0 rgba(59,16,82,.6), 0 0 0 5px #fff7fd, 0 0 30px rgba(79,227,193,.9); }
+
+/* ---------- panneau du jeu : gelée de raisin, cadre rose */
+#banniere { position: absolute; top: 1626px; left: 0; width: 1080px; height: 250px; overflow: hidden; text-align: center;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(255,255,255,.05), transparent 50%), linear-gradient(180deg, #6a2f97, #431a70);
+  border: 12px solid #c04fa0; border-image: linear-gradient(180deg, #ff8cc6, #c04fa0 50%, #7a2a78) 1; box-shadow: inset 0 0 40px rgba(0,0,0,.6); }
+#banniere::before { content: ''; position: absolute; inset: 0; opacity: .5;
+  background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 3px, transparent 3px 9px); }
+#confettis { display: none; }
+#banniere .menu { position: relative; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px; letter-spacing: 5px; color: rgba(255,247,253,.75); margin-top: 6px; }
+#banniere .ligne { position: relative; font-size: 100px; width: max-content; line-height: 1; margin: 4px auto 0; white-space: nowrap; letter-spacing: 1px; }
+#banniere .ligne em { font-style: normal; }
+#banniere .bleu { color: #fdfbf3; text-shadow: 0 0 2px rgba(255,255,255,.7), 0 0 14px rgba(255,255,255,.25), 0 4px 0 rgba(0,0,0,.35); }
+#banniere .orange { color: #ffd257; text-shadow: 0 0 2px rgba(255,220,120,.8), 0 0 14px rgba(255,200,80,.3), 0 4px 0 rgba(0,0,0,.35); }
+#banniere .ligne b { font-weight: 400; color: #ff8fd0; }
+#banniere .orange b { color: #ffd257; }
+#banniere .ligne { animation: lueur 1.8s ease-in-out infinite alternate; }
+#banniere .orange { animation-delay: .9s; }
+@keyframes lueur { from { transform: scale(1); } to { transform: scale(1.025); } }
+#mention { position: absolute; top: 1884px; left: 0; width: 1080px; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 21px; color: rgba(255,255,255,.75); text-shadow: 0 2px 4px #000; }
+
+/* ---------- notifications */
+#notifs { position: absolute; top: 650px; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.notif { display: flex; align-items: center; gap: 12px; padding: 6px 22px 6px 6px; border-radius: 34px; background: linear-gradient(180deg, #fff7fd, #ffc4e1); color: #3b1052; font-size: 32px; border: 4px solid #3b1052; box-shadow: 0 7px 0 rgba(59,16,82,.5); }
+.notif .av { width: 50px; height: 50px; border-radius: 50%; background: #333 center/cover; border: 3px solid #3b1052; }
+
+/* ---------- attente / pause */
+#attente { position: absolute; top: 860px; left: 0; width: 1080px; text-align: center; }
+#attente .gros { font-size: 150px; color: #ffd84a; animation: hoche 1.4s ease-in-out infinite; }
+#attente .petit { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 42px; text-shadow: 0 3px 6px #000; }
+#pause { position: absolute; top: 900px; left: 0; width: 1080px; text-align: center; font-size: 130px; }
+#info-son[hidden] { display: none !important; }
+#info-son { position: absolute; top: 6px; white-space: nowrap; font-size: 22px !important; z-index: 9; left: 50%; transform: translateX(-50%); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 26px; padding: 10px 22px; border-radius: 20px; background: rgba(0,0,0,.75); }
+#turbo { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #1a1030; background: linear-gradient(#fff36b, #ffb020); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #b86a00; animation: hoche 0.9s ease-in-out infinite; }
+#turbo[hidden], #rediff[hidden], #passage[hidden], #feu-badge[hidden] { display: none; }
+#feu-badge { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#ffb347, #ff3d1f); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #9e1d08; animation: hoche 0.7s ease-in-out infinite; }
+/* ---------- ardoise : pages (menu, détectives, vote) + jauge des taps */
+#banniere .page[hidden] { display: none !important; }
+#banniere .page { position: relative; }
+#banniere .aide { position: relative; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 25px; color: rgba(255,247,253,.7); margin-top: 6px; }
+#scene.webcam #banniere .ligne { margin: 8px auto; }
+#top-liste { position: relative; display: flex; flex-direction: column; gap: 8px; margin: 10px 8px 0; }
+#top-liste .r { display: flex; align-items: center; gap: 14px; font-size: 42px; line-height: 1; color: #fdfbf3; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+#top-liste .r .m { width: 54px; font-size: 42px; }
+#top-liste .r .av { width: 52px; height: 52px; border-radius: 50%; background: #555 center/cover; border: 3px solid #fff7fd; flex: none; }
+#top-liste .r .nm { flex: 1; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#top-liste .r .sc { color: #ffd257; }
+#vote-choix { position: relative; display: flex; gap: 14px; justify-content: center; margin-top: 10px; }
+#vote-choix .ch { width: 186px; text-align: center; }
+#vote-choix .im { position: relative; height: 84px; border-radius: 12px; border: 4px solid #fff7fd; background: #555 center 3%/125% auto; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#vote-choix .im b { position: absolute; left: -10px; top: -14px; width: 54px; height: 54px; border-radius: 50%; background: #ff4f9a; border: 4px solid #3b1052; color: #fff; font-size: 38px; line-height: 46px; font-weight: 400; }
+#vote-choix .ch.tete .im { border-color: #ffd257; box-shadow: 0 0 0 4px #ffd257, 0 0 26px rgba(255,210,87,.8); }
+#vote-choix .nm { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 19px; letter-spacing: 1px; color: rgba(255,247,253,.85); margin-top: 4px; }
+#vote-choix .nb { font-size: 34px; color: #ffd257; margin-top: 0; line-height: 1; }
+#vote-choix .bar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.15); margin-top: 4px; overflow: hidden; }
+#vote-choix .bar i { display: block; height: 100%; width: 0; background: #ffd257; transition: width .3s; }
+#jauge { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 54px; border-radius: 27px; background: rgba(0,0,0,.45); border: 4px solid #fff7fd; overflow: hidden; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+#jauge-plein { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #4fe3c1, #b36bff 55%, #ff4f9a); transition: width .3s ease-out; }
+#jauge-txt { position: relative; display: block; line-height: 46px; font-size: 31px; color: #fff; -webkit-text-stroke: 6px #3b1052; paint-order: stroke fill; letter-spacing: 1px; }
+#jauge.plein { animation: hoche .6s ease-in-out infinite; border-color: #ffd257; box-shadow: 0 0 24px rgba(255,90,180,.9); }
+#bulles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#bulles i { position: absolute; font-style: normal; font-size: 54px; filter: drop-shadow(0 4px 2px rgba(0,0,0,.35)); }
+/* ---------- méga slime : grand panneau au centre */
+#feu[hidden] { display: none; }
+#feu { position: absolute; top: 700px; left: 0; width: 1080px; text-align: center; pointer-events: none; z-index: 5; }
+#feu .gros { font-size: 128px; line-height: 1; color: #ffe066; -webkit-text-stroke: 14px #3b1052; paint-order: stroke fill; text-shadow: 0 10px 0 #3b1052, 0 0 50px rgba(255,80,180,.9); }
+#feu .petit { display: inline-block; margin-top: 18px; font-size: 44px; color: #3b1052; background: linear-gradient(180deg, #fff7fd, #ffc4e1); padding: 8px 30px; border-radius: 34px; border: 5px solid #3b1052; box-shadow: 0 7px 0 rgba(59,16,82,.5); }
+#feu .petit b { color: #ff3d1f; font-weight: 400; }
+#passage { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #3b1052; background: linear-gradient(#d7ffb0, #6fd34a); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #2f7a1c; }
+#rediff { font-family: 'Lilita', 'Nunito', sans-serif; font-size: 30px; color: #fff; background: linear-gradient(#7de2ff, #3a7bff); padding: 2px 12px; border-radius: 14px; margin-left: 4px; box-shadow: 0 3px 0 #1d3f9e; }
+.plus-un { position: absolute; right: 26px; bottom: -40px; z-index: 3; font-size: 46px; color: #5dff9b; -webkit-text-stroke: 7px #15121b; paint-order: stroke fill; pointer-events: none; }
+#u-divs { font-style: normal; }
+
+/* ---------- emplacement webcam (webcam=oui) : la source Caméra de LIVE Studio se pose dans ce cadre */
+#paliers[hidden], #webcam[hidden] { display: none; }
+#webcam { position: absolute; left: 24px; top: 1490px; width: 360px; height: 380px; border-radius: 34px; pointer-events: none;
+  border: 8px solid #fff7fd; box-shadow: 0 0 0 6px #3b1052, 0 12px 26px rgba(0,0,0,.45); background: rgba(10,8,20,.35); }
+#webcam i { position: absolute; inset: -16px; border-radius: 44px; border: 4px dashed rgba(255,216,74,.85); animation: battre 1.6s ease-in-out infinite alternate; }
+@keyframes battre { from { opacity: .35; } to { opacity: 1; } }
+#scene.webcam #banniere { left: 404px; top: 1490px; width: 652px; height: 380px; border-radius: 10px;
+  display: flex; flex-direction: column; justify-content: flex-start; padding: 4px 18px 0; box-sizing: border-box; }
+#scene.webcam #banniere .page { flex: 1; display: flex; flex-direction: column; justify-content: center; margin-bottom: 74px; }
+#scene.webcam #banniere .ligne { margin: 10px auto; }
+/* mascotte=oui : Mochi est dessiné par la scène 3D dans ce cadre ; son nom en étiquette (ce n'est pas une webcam) */
+#webcam .nom { display: none; }
+#webcam.mascotte { background: none; }
+#webcam.mascotte i { display: none; }
+#webcam.mascotte .nom { display: block; position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%) rotate(-3deg); padding: 4px 26px 8px;
+  font-size: 46px; letter-spacing: 3px; color: #fff; background: #ff4f9a; border: 6px solid #3b1052; border-radius: 20px; box-shadow: 0 6px 0 #3b1052; white-space: nowrap; }

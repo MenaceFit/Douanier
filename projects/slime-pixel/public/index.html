@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Slime Pixel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/live.css">
+<script src="/lib/file.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="scene">
+  <canvas id="c3d" width="1080" height="1920"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <!-- haut (sous la bande réservée à TikTok) : l'étagère « prochains slimes », les prochains dans des pots -->
+  <div id="file">
+    <div id="file-cadre"><div id="file-titre">★ PROCHAINS SLIMES ★</div>
+      <div id="file-liste"></div>
+      <div id="file-total"><b>×0</b></div>
+    </div>
+    <div id="file-noms"></div>
+  </div>
+
+  <!-- titre : « ? » puis le pseudo ; taille de la photo -->
+  <div id="titre"><span id="titre-texte">?</span></div>
+  <div id="taille"><span id="taille-ico">💬</span><span id="taille-txt">64 × 64</span><span id="turbo" hidden>⚡ TURBO</span><span id="rediff" hidden>🔁 ENCORE !</span><span id="passage" hidden></span><span id="feu-badge" hidden>💥 MÉGA SLIME</span></div>
+
+  <!-- compteurs -->
+  <div id="divs"><span>✦</span> <b id="n-divs">0</b> <i id="u-divs">DIVISION</i></div>
+  <div id="compteur"><span id="compte">1</span> <span id="unite">SLIME</span></div>
+  <div id="barre"><div id="barre-plein"></div></div>
+
+  <!-- paliers : la case de la photo en cours s'allume -->
+  <div id="paliers"></div>
+  <!-- emplacement de la webcam du créateur (la source Caméra de LIVE Studio se pose ici, par-dessus) -->
+  <div id="webcam" hidden><i></i><b class="nom">MOCHI</b></div>
+
+  <!-- panneau du jeu : la règle -->
+  <div id="banniere">
+    <div id="confettis"></div>
+    <div class="page" id="ard-menu"><div class="menu">— LE JEU —</div>
+      <div class="ligne bleu" id="ban-1">COMMENTE <em>=</em> <b>64×64</b></div>
+      <div class="ligne orange" id="ban-2">ABONNEMENT <em>=</em> <b>96×96</b></div></div>
+    <!-- classement des détectives (bonnes réponses à « DEVINE QUI ? ») -->
+    <div class="page" id="ard-top" hidden><div class="menu">— TOP DÉTECTIVES —</div><div id="top-liste"></div><div class="aide">devine le pseudo avant la révélation</div></div>
+    <!-- vote du décor -->
+    <div class="page" id="ard-vote" hidden><div class="menu">— PROCHAIN ATELIER ? —</div><div id="vote-choix"></div><div class="aide" id="vote-aide">écris 1, 2 ou 3</div></div>
+    <!-- jauge des taps : pleine → méga slime -->
+    <div id="jauge"><div id="jauge-plein"></div><span id="jauge-txt">💖 TAPE L'ÉCRAN · 0 / 150</span></div>
+  </div>
+  <div id="bulles"></div>
+  <div id="feu" hidden><div class="gros">💥 MÉGA SLIME ! 💥</div><div class="petit">merci pour les taps : le prochain passe en <b>128×128</b></div></div>
+  <div id="mention">Animation générée par ordinateur · chaque photo passe dans l'ordre de la file</div>
+
+  <div id="notifs"></div>
+  <div id="attente" hidden><div class="gros">COMMENTE&nbsp;!</div><div class="petit">ta photo devient un slime · tu peux repasser !</div></div>
+  <div id="pause" hidden>PAUSE</div>
+  <div id="info-son" hidden>Clique une fois dans la page pour activer le son</div>
+</div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

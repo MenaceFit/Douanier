@@ -1,0 +1,57 @@
+# Réglages du Slime Pixel — modifiables pendant le live (enregistre le fichier : c'est pris en compte en 2 s).
+# Les lignes qui commencent par # sont des explications.
+
+# Taille de la photo en pixels (côté du carré) : 16, 24, 32, 48, 64, 80, 96, 112, 128, 160 ou 200
+taille_commentaire=64
+# Abonnement : 64 = pas d'avantage (CONSEILLÉ : récompenser un abonnement est vu par TikTok comme de l'engagement
+# « acheté » et peut restreindre le live). Mettre 96 pour donner une photo plus grande aux abonnés (à tes risques).
+taille_abonnement=64
+# Cadeaux : « pièces:taille », séparés par des virgules. Les pièces s'additionnent pendant le live
+# (deux cadeaux de 5 = 10 pièces). Tailles possibles : 16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200.
+cadeaux=1:80, 10:96, 30:128, 100:160, 199:200
+# Afficher les paliers de cadeaux (pièces → taille) à l'écran : non CONSEILLÉ (un écran qui affiche des prix est vu
+# comme une demande de cadeaux). Les cadeaux agrandissent quand même la photo ; l'écran dit juste « Merci ! ».
+afficher_cadeaux=non
+
+# Repasser : une personne qui a déjà joué peut repasser en commentant à nouveau après ce nombre de minutes
+# (un cadeau la fait toujours repasser) :
+rejouer_minutes=3
+# … et tout de suite (sans attendre) quand moins de ce nombre de personnes attendent (live calme) :
+repasser_si_moins_de=3
+# Rediffusion (non conseillé : des tours sans spectateur nouveau ressemblent à un live en boucle) : file vide depuis 8 s → la photo d'un spectateur déjà passé est rejouée (oui / non) :
+rediffusion=non
+
+# Jauge des taps « MÉGA SLIME » : les likes (taps sur l'écran) de tout le live remplissent la jauge ; pleine, le
+# prochain plat passe en grand. auto = s'adapte au nombre de spectateurs (150 à 3000 taps), ou un nombre fixe (ex. 500) :
+jauge_likes=auto
+taille_mega_slime=128
+# Vote du décor : tous les N tours, le chat choisit le prochain atelier en écrivant 1, 2 ou 3 (0 = jamais) :
+vote_decor=6
+
+# Vitesse des divisions, en % (100 = normal, 150 = plus rapide, 70 = plus lent) :
+vitesse=100
+# Turbo : quand la file est longue (6 personnes et plus), les tours vont 20 à 40 % plus vite. oui / non :
+turbo=oui
+
+# Fluidité : auto = 60 images/s, et 30 toute seule si le PC ne suit pas ; ou 30 / 60 pour fixer.
+# Pour en profiter, règle aussi LIVE Studio sur 60 i/s (Paramètres → Vidéo → Fréquence d'images) si ta connexion le permet.
+images_par_seconde=auto
+
+# Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne (ombres légères), basse (sans ombres) :
+qualite=auto
+
+# Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8767/regie ou dossier « musique » ;
+# ils remplacent la musique du jeu) :
+musique=oui
+volume_musique=60
+
+# Essai TikTok : écrit tout ce que TikTok envoie dans donnees/journal_tiktok.jsonl (pour un live d'essai seulement) :
+journal_tiktok=non
+
+# Webcam : oui = un cadre en bas à gauche pour ta caméra (ajoute la source Caméra dans LIVE Studio et pose-la dedans).
+# TikTok restreint les lives où l'on ne voit ni n'entend le créateur : montre-toi et parle.
+webcam=oui
+
+# Mascotte : oui = Mochi, un chien 3D animé, occupe le cadre en bas à gauche (s'il dort, la file est vide).
+# Ce n'est pas toi : pour TikTok, une mascotte ne remplace pas ta présence. Montre-toi (caméra par-dessus) ou parle.
+mascotte=oui

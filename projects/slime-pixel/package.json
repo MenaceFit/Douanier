@@ -1,0 +1,24 @@
+{
+  "name": "slime-pixel-live",
+  "version": "1.0.0",
+  "description": "Live TikTok : la photo de profil de chaque spectateur est transformée en gros slime qui se divise en pixels de plus en plus fins, puis explose.",
+  "main": "server.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test",
+    "video": "node scripts/video_demo.js 30 ../../out/slime-pixel/demo_brut.mp4"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "0.187.0",
+    "tiktok-live-connector": "2.6.0",
+    "ws": "8.23.2"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

@@ -45,7 +45,7 @@ scene.on('surFinPasse', (s, nEt) => { sons.tchac(s / nEt); pulse($('#compteur'),
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
   sons.revele(); M((d) => d.joie()); envoyer({ type: 'revele', id: m.id });   // fin des devinettes pour ce tour
-  const t = $('#titre'); t.className = 'revele'; titre(m.name);
+  const t = $('#titre'); t.className = 'revele'; titre(m.name); lettres();
   anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
@@ -55,6 +55,11 @@ scene.on('surExplosion', () => { sons.boom(); M((d) => d.surprise()); anime($('#
 
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
 const INCONNU = 'DEVINE QUI ?';   // invite à deviner dans les commentaires
+function lettres() {   // révélation : les lettres du pseudo sautent l'une après l'autre
+  const el = $('#titre-texte'), txt = el.textContent, ch = [...txt]; if (ch.length > 28) return;
+  el.textContent = ''; ch.forEach((c, i) => { const s = document.createElement('span'); s.className = 'l'; s.textContent = c; el.appendChild(s);
+    anime(s, [{ transform: 'translateY(40px) scale(.3)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], 380, { easing: 'ease-out', delay: i * 34, fill: 'backwards' }); });
+}
 function titre(txt) {
   const el = $('#titre-texte'); el.textContent = txt;
   const n = [...txt].length; $('#titre').style.fontSize = (txt === INCONNU ? 112 : Math.min(116, Math.floor(1850 / Math.max(1, n)))) + 'px';
@@ -247,6 +252,7 @@ function traiter(m) {
     // qualité choisie dans la régie / reglages.txt : auto (descend toute seule si ça rame), haute, moyenne, basse
     if (m.qualite && m.qualite !== reglages.qualiteVue && !VIDEO) { reglages.qualiteVue = m.qualite; const nv = { haute: 2, moyenne: 1, basse: 0 }[m.qualite];
       window.__qualiteAuto = m.qualite === 'auto' && !/qualite=haute/.test(location.search); scene.qualite(nv ?? 2); }
+    if (window.__reglerIps) window.__reglerIps(m.ips || 0);
     if (m.musique) sons.regler(m.musique);
     pause = !!m.pause; $('#pause').hidden = !pause;
     if (m.file) majFile(m.file);
@@ -293,11 +299,15 @@ if (VIDEO) {
     return btoa(s);
   };
 } else {
-  // Cadence : 30 images/s par défaut (TikTok diffuse en 30 i/s : en dessiner plus ne sert à rien et fait chauffer
-  // le PC, qui doit aussi encoder le live). ?ips=60 pour un écran local.
+  // Cadence : 60 images/s (LIVE Studio peut diffuser en 60 i/s), 30 si le PC ne suit pas (il doit aussi encoder le live).
   // Qualité automatique, par paliers : si l’image tombe sous 80 % de la cadence pendant 10 s, la scène s'allège
   // d'un cran (2 → ombres plus légères, 1 → sans ombres) ; ?qualite=haute pour l'empêcher.
-  const q = new URLSearchParams(location.search), IPS = Math.max(15, Math.min(120, +q.get('ips') || 30)), pasMs = 1000 / IPS;
+  // 60 images/s par défaut (« auto ») : si le PC ne tient pas 48 i/s pendant 10 s, on passe à 30 avant de toucher à la qualité.
+  // images_par_seconde=30 ou 60 dans reglages.txt pour fixer ; ?ips=… dans l'adresse a le dernier mot.
+  const q = new URLSearchParams(location.search), ipsUrl = +q.get('ips') || 0;
+  let IPS = ipsUrl ? Math.max(15, Math.min(120, ipsUrl)) : 60, pasMs = 1000 / IPS, ipsAuto = !ipsUrl;
+  const fixerIps = (n) => { IPS = n; pasMs = 1000 / n; };
+  window.__reglerIps = (n) => { if (ipsUrl) return; if (n === 30 || n === 60) { ipsAuto = false; fixerIps(n); } else if (!ipsAuto) { ipsAuto = true; fixerIps(60); } };
   window.__qualiteAuto = !/qualite=haute/.test(location.search);
   let tPrec = performance.now(), tImg = 0, cumul = 0, nImg = 0, ralenti = 0, dernier = performance.now();
   const dessiner = (t) => { tic(); image(now()); dernier = t; };
@@ -311,7 +321,9 @@ if (VIDEO) {
     cumul += dt; nImg++;
     if (cumul > 5000) {
       const ips = nImg / (cumul / 1000); etat.ipsMoy = Math.round(ips); cumul = 0; nImg = 0;
-      if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
+      if (ipsAuto && IPS > 30 && ips < IPS * 0.8) {
+        if (++ralenti >= 2) { ralenti = 0; fixerIps(30); envoyer({ type: 'erreur', texte: `ordinateur un peu juste pour 60 images/s (${Math.round(ips)}) : passage à 30 images/s` }); }
+      } else if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
         if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne (ombres allégées)' : 'basse (sans ombres)'}` }); }
       } else ralenti = 0;
       envoyer({ type: 'perf', ips: Math.round(ips), cible: IPS, niveau: scene.niveau, gpu: etat.gpu });

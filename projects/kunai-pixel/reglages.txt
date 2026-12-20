@@ -33,6 +33,10 @@ vitesse=100
 # Turbo : quand la file est longue (6 personnes et plus), les tours vont 20 à 40 % plus vite. oui / non :
 turbo=oui
 
+# Fluidité : auto = 60 images/s, et 30 toute seule si le PC ne suit pas ; ou 30 / 60 pour fixer.
+# Pour en profiter, règle aussi LIVE Studio sur 60 i/s (Paramètres → Vidéo → Fréquence d'images) si ta connexion le permet.
+images_par_seconde=auto
+
 # Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne (ombres légères), basse (sans ombres) :
 qualite=auto
 

@@ -128,3 +128,11 @@ mécaniques font faire exactement ça, sans jamais demander de cadeau :
 - **Partage** : « 🔗 X partage le live, merci ! » (aucune récompense, exprès : TikTok n'aime pas les partages « payés »).
 - **À dire au micro** (c'est ce qui compte le plus) : « tapez l'écran pour le coup de feu ! », « votez 1, 2 ou 3 »,
   « qui devine ce pseudo ? », « écris place pour savoir quand tu passes ».
+
+## Fluidité (60 images par seconde)
+- Le jeu tourne maintenant en **60 images/s** (`images_par_seconde=auto` dans reglages.txt). Si ton PC ne suit pas,
+  il repasse tout seul à 30, puis allège les ombres si besoin. La régie affiche ce qui se passe.
+- Pour que les spectateurs voient la différence, règle **LIVE Studio sur 60 i/s** (Paramètres → Vidéo → fréquence
+  d'images). Si le live saccade ou si la connexion est faible, remets 30 i/s dans LIVE Studio et `images_par_seconde=30`.
+- Nouvelles animations : une vague parcourt les pixels à la fin de chaque coupe, et les lettres du pseudo sautent une
+  par une à la révélation.

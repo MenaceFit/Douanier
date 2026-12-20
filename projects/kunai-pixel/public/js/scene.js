@@ -219,11 +219,12 @@ export class Scene {
   ecrire(lumiere = null) {
     const n = this.nCases, C = this.cases, lod = this.lodPour(n);
     this.lods.forEach((m, k) => { m.count = k === lod ? n : 0; m.visible = k === lod; });
-    const m = this.lods[lod], M = m.instanceMatrix.array, K = m.instanceColor.array;
+    const m = this.lods[lod], M = m.instanceMatrix.array, K = m.instanceColor.array, vg = this.vague;
     for (let i = 0; i < n; i++) {
       const o = i * 8, b = i * 16, h = C[o + 4];
       M[b] = C[o + 2]; M[b + 1] = 0; M[b + 2] = 0; M[b + 3] = 0; M[b + 4] = 0; M[b + 5] = h; M[b + 6] = 0; M[b + 7] = 0;
       M[b + 8] = 0; M[b + 9] = 0; M[b + 10] = C[o + 3]; M[b + 11] = 0; M[b + 12] = C[o]; M[b + 13] = h / 2 + 0.01; M[b + 14] = C[o + 1]; M[b + 15] = 1;
+      if (vg) { const d = (vg.axe === 0 ? C[o] : C[o + 1]) - vg.pos, k = 1 + vg.amp * Math.exp(-d * d * 0.9); M[b + 5] = h * k; M[b + 13] = (h * k) / 2 + 0.01; }
       let f = 1; if (lumiere !== null) { const d = (C[o] + C[o + 1]) * 0.7071 - lumiere; f = 1 + 1.3 * Math.exp(-d * d * 1.8); }
       K[i * 3] = C[o + 5] * f; K[i * 3 + 1] = C[o + 6] * f; K[i * 3 + 2] = C[o + 7] * f;
     }
@@ -270,6 +271,10 @@ export class Scene {
       coupes += vers - de; coupesVues = coupes; this.emettre('surCoupes', coupes);
       this.etat.grille[axe] = vers; this.etat.front = null; this.construire(); this.secousse = Math.min(0.35, 0.12 + s * 0.02);
       this.emettre('surFinPasse', s, nEt);
+      // vague : une ondulation parcourt les nouveaux pixels dans le sens de la coupe (sans retarder la passe suivante)
+      { const v = this.vague = { axe, pos: -9, amp: 0 }, a0 = W / 2 + 1.5;
+        tween(V(300), (e) => { if (this.vague !== v) return; v.pos = sens > 0 ? lerp(-a0, a0, e) : lerp(a0, -a0, e); v.amp = 0.55 * Math.sin(Math.PI * Math.min(1, e * 1.4)) + 0.25 * (1 - e);
+          if (!this.etat.front) this.ecrire(); if (e >= 1) { this.vague = null; if (!this.etat.front) this.ecrire(); } }); }
       this.emettre('surCompte', this.nCases, s + 1, N * N);
       await attendre(V(6));
     }

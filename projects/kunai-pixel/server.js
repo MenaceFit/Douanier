@@ -20,7 +20,7 @@ const THEMES = 3;
 
 // ---------- réglages (reglages.txt, relu à chaque modification)
 const REG_DEFAUT = { taille_commentaire: 64, taille_abonnement: 64, afficher_cadeaux: 'non', webcam: 'oui', mascotte: 'oui', cadeaux: '1:80, 10:96, 30:128, 100:160, 199:200', cadeau_128: '', cadeau_200: '',
-  rejouer_minutes: 3, repasser_si_moins_de: 3, jauge_likes: 'auto', taille_coup_de_feu: 128, vote_decor: 6, rediffusion: 'non', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
+  rejouer_minutes: 3, repasser_si_moins_de: 3, jauge_likes: 'auto', images_par_seconde: 'auto', taille_coup_de_feu: 128, vote_decor: 6, rediffusion: 'non', qualite: 'auto', vitesse: 100, turbo: 'oui', musique: 'oui', volume_musique: 60, journal_tiktok: 'non' };
 const TAILLES = [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200];
 function lireReglages(fichier) {
   const r = { ...REG_DEFAUT };
@@ -38,6 +38,7 @@ function lireReglages(fichier) {
     paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 64), petitCadeau: cadeaux[0].taille, cadeaux },
     rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'non'), afficherCadeaux: oui(r.afficher_cadeaux ?? 'non'), webcam: oui(r.webcam ?? 'oui'), mascotte: oui(r.mascotte ?? 'oui'),
     qualite: /^(auto|haute|moyenne|basse)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
+    ips: /^\s*(30|60)\s*$/.test(String(r.images_par_seconde)) ? +String(r.images_par_seconde).trim() : 0,
     jaugeLikes: /^\s*auto\s*$/i.test(String(r.jauge_likes)) ? 0 : num(r.jauge_likes, 0, 0, 1e6), tailleFeu: taille(r.taille_coup_de_feu, 128), voteTous: Math.round(num(r.vote_decor, 6, 0, 100)),
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
   };
@@ -192,7 +193,7 @@ function creerServeur(options = {}) {
   });
   const wss = new WebSocketServer({ server, verifyClient: (info) => keyOk(info.req, new URL(info.req.url, 'http://x')) });
   const envoyerTous = (m) => { const s = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(s); };
-  const msgEtat = () => ({ type: 'etat', jauge: msgJauge(), top: top(), boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, mascotte: REG.mascotte, musique: etatMusique(),
+  const msgEtat = () => ({ type: 'etat', ips: REG.ips, jauge: msgJauge(), top: top(), boot: BOOT, demo, pause, paliers: REG.paliers, vitesse: REG.vitesse, qualite: REG.qualite, afficherCadeaux: REG.afficherCadeaux, webcam: REG.webcam, mascotte: REG.mascotte, musique: etatMusique(),
     file: file.apercu(5), courant: courant && { ...courant } });
   const envoyerFile = () => envoyerTous({ type: 'file', ...file.apercu(5) });
 

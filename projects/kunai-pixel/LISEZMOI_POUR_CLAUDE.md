@@ -92,3 +92,13 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
 - Ardoise : pages `#ard-menu` / `#ard-top` (tournent 9 s / 6 s) / `#ard-vote` (prioritaire) + `#jauge` en bas.
 - Vidéo de démo : `KP_FORCE` (JSON → `reglagesForces`) et `KP_VOTE_MS` : le serveur est en temps réel mais la page
   capture ~15× plus lentement, donc vote tous les 4 tours, jauge à 1400 et vote de 110 s réelles (≈ 8 s de vidéo).
+
+## Fluidité et animations (20/12, d'après une 2e vidéo de référence)
+- Cadence : `images_par_seconde=auto` (défaut) → 60 i/s, repli à 30 si < 48 i/s pendant 10 s, puis seulement la
+  qualité baisse. 30/60 fixe ; `?ips=` gagne. `window.__reglerIps` reçoit `etat.ips`. Mesuré ici (swiftshader) :
+  `construire()` ≤ 7 ms à 40 000 cases, donc le coût CPU de 60 i/s reste bas ; le GPU du PC n'est pas mesurable ici.
+- Vague de fin de passe : `this.vague = {axe, pos, amp}` lue par `ecrire()` (hauteur × 1 + amp·e^(−0,9 d²)), 300 ms,
+  non bloquante (la passe suivante continue ; `ecrire()` n'est appelé par la vague que hors front).
+- Révélation : `lettres()` découpe le pseudo en `<span class="l">` qui sautent en cascade (34 ms d'écart, ≤ 28 caractères),
+  dégradé doré porté par chaque lettre.
+- Vidéo de démo à 60 i/s : `DEMO_IPS=60 node scripts/video_demo.js 30`.

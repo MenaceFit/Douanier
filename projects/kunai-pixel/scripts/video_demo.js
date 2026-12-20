@@ -9,7 +9,7 @@ const { spawn, spawnSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const DIR = path.join(__dirname, '..');
-const DUREE = +(process.argv[2] || 36), IPS = 30;
+const DUREE = +(process.argv[2] || 36), IPS = +(process.env.DEMO_IPS || 30);
 const SORTIE = path.resolve(process.argv[3] || path.join(DIR, '..', '..', 'out', 'kunai-pixel', 'demo_brut.mp4'));
 const TMP = path.join(path.dirname(SORTIE), 'demo_tmp');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

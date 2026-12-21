@@ -22,11 +22,14 @@ repasser_si_moins_de=3
 rediffusion=non
 
 # Jauge des taps « MÉGA SLIME » : les likes (taps sur l'écran) de tout le live remplissent la jauge ; pleine, le
-# prochain plat passe en grand. auto = s'adapte au nombre de spectateurs (150 à 3000 taps), ou un nombre fixe (ex. 500) :
+# prochain slime passe en grand. auto = s'adapte au nombre de spectateurs (150 à 3000 taps), ou un nombre fixe (ex. 500) :
 jauge_likes=auto
 taille_mega_slime=128
 # Vote du décor : tous les N tours, le chat choisit le prochain atelier en écrivant 1, 2 ou 3 (0 = jamais) :
 vote_decor=6
+
+# GRANDE FUSION : tous les N slimes, les photos des 4, 9 ou 16 derniers passés forment un seul slime géant (0 = jamais) :
+grande_fusion=15
 
 # Vitesse des divisions, en % (100 = normal, 150 = plus rapide, 70 = plus lent) :
 vitesse=100
@@ -37,7 +40,7 @@ turbo=oui
 # Pour en profiter, règle aussi LIVE Studio sur 60 i/s (Paramètres → Vidéo → Fréquence d'images) si ta connexion le permet.
 images_par_seconde=auto
 
-# Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne (ombres légères), basse (sans ombres) :
+# Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne, basse :
 qualite=auto
 
 # Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8767/regie ou dossier « musique » ;

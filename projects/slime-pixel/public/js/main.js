@@ -1,6 +1,6 @@
 // Page du live Slime Pixel : reçoit les tours du serveur (WebSocket), joue la division 3D, met à jour l'interface.
 import { now, attendre, anime, avancer, tic, VIDEO } from './horloge.js';
-import { Scene } from './scene.js';
+import { Scene, THEMES, TEMPS } from './scene.js';
 import { Sons, JournalSons, rendreJournal } from './sons.js';
 import * as P from './portrait.js';
 
@@ -29,19 +29,17 @@ addEventListener('pointerdown', () => { $('#info-son').hidden = true; });
 // ---------- scène
 const scene = window.__scene = new Scene($('#c3d'));
 etat.gpu = scene.gpu;
-let dernierTic = 0, mochi = null;
+let dernierTic = 0, mochi = null, sonB = 0.469, numDiv = 0;
 // réactions de la mascotte (si elle est affichée)
 const M = (f) => { if (mochi && mochi.visible) f(mochi); };
 scene.on('surPose', () => sons.pose());
-scene.on('surCompte', (n, _p, total) => {
+scene.on('surCompte', (n, total) => {
   $('#compte').textContent = fmt(n); $('#unite').textContent = n > 1 ? 'SLIMES' : 'SLIME';
   $('#barre-plein').style.width = (total > 1 ? Math.min(100, (Math.log(n) / Math.log(total)) * 100) : 100) + '%';
 });
-scene.on('surDivision', (s, nEt) => { sons.etire(s / nEt); pulse($('#compteur'), 1.06); });
-scene.on('surTic', (e, p) => { const t = now(); if (t - dernierTic > 28) { dernierTic = t; sons.tic(p); } });
-const divsTxt = (n) => { $('#n-divs').textContent = fmt(n); $('#u-divs').textContent = n > 1 ? 'DIVISIONS' : 'DIVISION'; };
-scene.on('surDivisions', divsTxt);
-scene.on('surFinPasse', (s, nEt) => { sons.boing(s / nEt); pulse($('#compteur'), 1.12); pulse($('#divs'), 1.15); });
+scene.on('surDivision', (s, nEt) => { numDiv = s; sons.etire(s / nEt, s); });
+scene.on('surTic', (p) => { const t = now(); if (t - dernierTic > 34) { dernierTic = t; sons.tic(p); } });
+scene.on('surFinPasse', (s, nEt) => { sons.boing(s / nEt, s); pulse($('#compteur'), 1.14); });
 scene.on('surRevele', () => {
   const m = enCours; if (!m) return;
   sons.revele(); M((d) => d.joie()); envoyer({ type: 'revele', id: m.id });   // fin des devinettes pour ce tour
@@ -49,9 +47,10 @@ scene.on('surRevele', () => {
   anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
-scene.on('surCharge', () => { sons.charge(); M((d) => d.surprise()); });
-scene.on('surPaillettes', () => sons.paillettes());
-scene.on('surExplosion', () => { sons.boom(); M((d) => d.surprise()); anime($('#flash'), [{ opacity: 0.55 }, { opacity: 0 }], 320, { easing: 'ease-out' }); });
+scene.on('surAppui', (i) => { if (enCours) sons.appui(i); });
+scene.on('surCharge', (quoi) => { sons.charge(quoi, sonB); M((d) => d.surprise()); });
+scene.on('surBulle', (k) => sons.bulle(k));
+scene.on('surExplosion', (quoi) => { sons.boom(quoi); if (quoi === 'eclat') anime($('#flash'), [{ opacity: 0.4 }, { opacity: 0 }], 300, { easing: 'ease-out' }); });
 
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
 const INCONNU = 'DEVINE QUI ?';   // invite à deviner dans les commentaires
@@ -65,40 +64,22 @@ function titre(txt) {
   const n = [...txt].length; $('#titre').style.fontSize = (txt === INCONNU ? 112 : Math.min(116, Math.floor(1850 / Math.max(1, n)))) + 'px';
 }
 
-// ---------- paliers : une case par façon de passer (commentaire, abonnement, chaque palier de cadeau)
-let cases = [];
+// ---------- panneau : la règle du jeu
 function majPaliers(p) {
-  const c = p.cadeaux || [];
-  cases = [{ cle: 'commentaire', ico: '💬', txt: '', taille: p.commentaire }];
-  if (p.abonnement > p.commentaire) cases.push({ cle: 'abonnement', ico: '➕', txt: '', taille: p.abonnement });
-  // paliers de cadeaux à l'écran seulement si afficher_cadeaux=oui (par défaut non : l'écran ne montre aucun prix)
-  if (reglages.afficherCadeaux) c.forEach((x, i) => cases.push({ cle: 'c' + i, ico: '🪙', txt: String(x.pieces), taille: x.taille }));
-  const box = $('#paliers'); box.innerHTML = '';
-  const w = Math.min(136, Math.floor((1040 - (cases.length - 1) * 10) / cases.length));
-  for (const k of cases) {
-    const d = document.createElement('div'); d.className = 'pal'; d.dataset.cle = k.cle; d.style.width = w + 'px';
-    d.innerHTML = '<div class="tl"></div><div class="px"><span></span><small></small></div>';
-    d.querySelector('.tl').textContent = `${k.taille}×${k.taille}`; d.querySelector('.px span').textContent = k.ico; d.querySelector('.px small').textContent = k.txt;
-    box.appendChild(d);
-  }
-  $('#ban-1 b').textContent = `${p.commentaire}×${p.commentaire}`;
   const avAbo = p.abonnement > p.commentaire;
   $('#ban-2').innerHTML = avAbo ? 'ABONNEMENT <em>=</em> <b></b>' : 'TU PEUX REPASSER&nbsp;!'; if (avAbo) $('#ban-2 b').textContent = `${p.abonnement}×${p.abonnement}`;
-  $('#paliers').hidden = cases.length < 2;
-  // emplacement webcam : à gauche en bas, à la place des cases ; le bandeau se range à droite
-  // mascotte=oui : Mochi (chien 3D animé) occupe ce cadre ; une source Caméra posée par-dessus la recouvre
+  // prix des cadeaux à l'écran seulement si afficher_cadeaux=oui (par défaut non)
+  $('#ban-cad').hidden = !reglages.afficherCadeaux; if (reglages.afficherCadeaux) $('#ban-cad').textContent = (p.cadeaux || []).map((x) => `🪙${x.pieces} = ${x.taille}×${x.taille}`).join('  ');
+  // cadre en bas à gauche : webcam du créateur, ou Mochi (chien 3D animé) ; une source Caméra posée par-dessus le recouvre
   const cadre = !!(reglages.webcam || reglages.mascotte);
   $('#scene').classList.toggle('webcam', cadre); $('#webcam').hidden = !cadre; $('#webcam').classList.toggle('mascotte', !!reglages.mascotte);
-  mochi = window.__mochi = scene.activerMascotte(!!reglages.mascotte);
-  if (cadre) $('#paliers').hidden = true;
-  const larg = $('#banniere').clientWidth - 50;
-  for (const l of document.querySelectorAll('#banniere .ligne')) { l.style.fontSize = ''; let f = cadre ? 78 : 92; l.style.fontSize = f + 'px'; while (l.scrollWidth > larg && f > 40) { f -= 4; l.style.fontSize = f + 'px'; } }
+  mochi = window.__mochi = scene.activerMascotte(!!reglages.mascotte); scene.cadreMochi = [38, 1518, 304, 338];
 }
-function caseDe(N, pourquoi) {
-  const p = reglages.paliers || KF.PALIERS_DEFAUT;
-  if (pourquoi === 'abonnement' && N === p.abonnement) return cases.find((c) => c.cle === 'abonnement');
-  if (pourquoi === 'commentaire' && N === p.commentaire) return cases[0];
-  return cases.find((c) => c.cle.startsWith('c') && c.cle !== 'commentaire' && c.taille === N) || cases.find((c) => c.taille === N) || cases[0];
+// GRANDE FUSION : compte à rebours (une raison de rester, sans rien demander)
+function majFusion(n) {
+  const e = $('#fusion'); e.hidden = n === null || n === undefined; if (e.hidden) return;
+  e.innerHTML = n <= 1 ? '✨ GRANDE FUSION : <b>JUSTE APRÈS</b>' : '✨ GRANDE FUSION DANS <b></b> SLIMES'; if (n > 1) e.querySelector('b').textContent = n;
+  if (n <= 3) pulse(e, 1.12);
 }
 const vignettes = new Map();
 async function avatarDe(u) {
@@ -108,7 +89,7 @@ async function avatarDe(u) {
 let totalAvant = 0;
 async function majFile({ prochains = [], total = 0 } = {}) {
   const liste = $('#file-liste'), noms = $('#file-noms'), cles = prochains.map((u) => u.id + u.taille).join('|');
-  $('#file-total b').textContent = total > 5 ? '×' + fmt(total) : '';
+  $('#file-total').textContent = total > 5 ? `${fmt(total)} EN ATTENTE` : 'PROCHAINS SLIMES';
   // quelqu'un rejoint la file : « +1 » qui s'envole au-dessus du compteur (un seul à la fois, pas de rafale)
   if (total > totalAvant && totalAvant > 0 && !document.querySelector('.plus-un')) {
     const p = document.createElement('div'); p.className = 'plus-un'; p.textContent = '+' + (total - totalAvant); $('#file').appendChild(p);
@@ -123,11 +104,11 @@ async function majFile({ prochains = [], total = 0 } = {}) {
     const u = prochains[i], d = document.createElement('div'), n = document.createElement('span');
     if (!u) { d.className = 'qp vide'; d.innerHTML = '<div class="ph"></div>'; liste.appendChild(d); noms.appendChild(n); continue; }
     d.className = 'qp' + (u.taille > ((reglages.paliers && reglages.paliers.commentaire) || 64) ? ' gros' : '');
-    d.innerHTML = '<div class="ph"></div><span class="t"></span>'; d.querySelector('.t').textContent = `${u.taille}×${u.taille}`; n.textContent = u.name;
+    d.innerHTML = '<div class="ph"></div>'; if (d.classList.contains('gros')) { const s = document.createElement('span'); s.className = 't'; s.textContent = 'GÉANT'; d.appendChild(s); } n.textContent = u.name;
     liste.appendChild(d); noms.appendChild(n);
     avatarDe(u).then((url) => { d.querySelector('.ph').style.backgroundImage = `url(${url})`; });
   }
-  if (avant !== cles.split('|')[0]) [...liste.children].forEach((d, i) => anime(d, [{ transform: 'translateX(206px)', opacity: i === 4 ? 0 : 1 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.2,.8,.2,1)' }));
+  if (avant !== cles.split('|')[0]) [...liste.children].forEach((d, i) => anime(d, [{ transform: 'translateX(200px)', opacity: i === 4 ? 0 : 1 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.2,.8,.2,1)' }));
 }
 let dernierNotif = -1e9;
 function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écran (sauf « a deviné ! », prioritaire)
@@ -140,21 +121,14 @@ function notif(m) {   // au plus une toutes les 1,8 s : pas de rafale à l'écra
   anime(n, [{ transform: 'translateY(-30px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   attendre(2600).then(() => anime(n, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-16px)' }], 300).finished.then(() => n.remove()));
 }
-// confettis du bandeau (CSS ; suivent l'horloge en mode vidéo)
-{
-  const box = $('#confettis'), coul = ['#ff5fa2', '#ffd84a', '#5ff2ff', '#8b7bff', '#5dff9b', '#ff8a3d'];
-  for (let i = 0; i < 28; i++) { const c = document.createElement('i'); c.style.left = (i * 37 + (i * 53) % 29) % 1060 + 'px'; c.style.background = coul[i % coul.length];
-    const d = 3 + (i * 7) % 5; c.style.animationDuration = d + 's'; c.style.animationDelay = -((i * 0.61) % d) + 's'; const z = 10 + (i * 5) % 10; c.style.width = c.style.height = z + 'px'; box.appendChild(c); }
-}
-
 // ---------- panneau du jeu : pages qui tournent (menu ↔ top détectives), le vote passe devant tout
 let topListe = [], voteEnCours = false, pageArd = 'menu';
 function montrerPage(nom) {
   if (pageArd === nom) return; pageArd = nom;
-  for (const id of ['menu', 'top', 'vote']) $('#ard-' + id).hidden = id !== nom;
+  for (const id of ['menu', 'top', 'mat', 'vote']) $('#ard-' + id).hidden = id !== nom;
   anime($('#ard-' + nom), [{ transform: 'scaleY(.6)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], 240, { easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
-(async () => { for (;;) { await attendre(9000); if (!voteEnCours && topListe.length) { montrerPage('top'); await attendre(6000); } if (!voteEnCours) montrerPage('menu'); } })();
+(async () => { for (;;) { await attendre(9000); if (!voteEnCours) { montrerPage('mat'); await attendre(7000); } if (!voteEnCours && topListe.length) { montrerPage('top'); await attendre(6000); } if (!voteEnCours) montrerPage('menu'); } })();
 function majTop(liste) {
   topListe = liste || []; const box = $('#top-liste'); box.innerHTML = '';
   topListe.forEach((u, i) => {
@@ -165,15 +139,15 @@ function majTop(liste) {
     box.appendChild(r);
   });
 }
-const ATELIERS = ['BONBON', 'MENTHE', 'NUIT FLUO'];
+const ATELIERS = THEMES.map((x) => x.nom);
 let finVote = 0;
 function majVote(m, fin) {
   const box = $('#vote-choix');
-  if (!box.children.length) for (let i = 0; i < 3; i++) {
+  const ch = m.choix || [0, 1, 2]; if (box.dataset.choix !== ch.join()) { box.dataset.choix = ch.join(); box.innerHTML = ''; ch.forEach((a, i) => {
     const c = document.createElement('div'); c.className = 'ch';
-    c.innerHTML = `<div class="im" style="background-image:url(/assets/fonds/atelier_${i}.jpg)"><b>${i + 1}</b></div><div class="nm">${ATELIERS[i]}</div><div class="nb">0</div><div class="bar"><i></i></div>`;
+    c.innerHTML = `<div class="im" style="background-image:url(/assets/fonds/atelier_${a}.jpg)"><b>${i + 1}</b></div><div class="nm">${ATELIERS[a]}</div><div class="nb">0</div><div class="bar"><i></i></div>`;
     box.appendChild(c);
-  }
+  }); }
   const tot = m.compte.reduce((a, b) => a + b, 0), max = Math.max(...m.compte);
   [...box.children].forEach((c, i) => {
     const n = m.compte[i], el = c.querySelector('.nb');
@@ -181,7 +155,7 @@ function majVote(m, fin) {
     c.querySelector('.bar i').style.width = (tot ? (n / tot) * 100 : 0) + '%';
     c.classList.toggle('tete', max > 0 && n === max);
   });
-  if (fin) { voteEnCours = false; const g = m.gagnant; $('#vote-aide').textContent = g === null || g === undefined ? 'personne n\'a voté' : `prochain atelier : ${ATELIERS[g]} !`;
+  if (fin) { voteEnCours = false; const g = m.gagnant; $('#vote-aide').textContent = g === null || g === undefined ? 'personne n\'a voté' : `prochain atelier : ${ATELIERS[ch[g]]} !`;
     attendre(3500).then(() => { if (!voteEnCours) montrerPage('menu'); }); return; }
   voteEnCours = true; finVote = now() + (m.resteMs || 0); montrerPage('vote');
 }
@@ -193,9 +167,10 @@ function majJauge(j) {
   const plein = j.feu || j.likes >= j.seuil;
   $('#jauge-plein').style.width = (plein ? 100 : Math.min(100, (j.likes / Math.max(1, j.seuil)) * 100)) + '%';
   $('#jauge').classList.toggle('plein', !!j.feu);
-  $('#jauge-txt').textContent = j.feu ? `💥 PLEIN ! LE PROCHAIN EN ${j.taille}×${j.taille}` : `💖 TAPE L'ÉCRAN · ${fmt(j.likes)} / ${fmt(j.seuil)}`;
-  if (j.taps > 0) bulles(j.taps);
+  $('#jauge-txt').textContent = j.feu ? `💥 MÉGA SLIME AU PROCHAIN !` : `💖 MÉGA SLIME · ${fmt(j.likes)} / ${fmt(j.seuil)}`;
+  if (j.taps > 0) { bulles(j.taps); scene.tapoter(Math.ceil(j.taps / 8)); sonDoigt(); }
 }
+let tDoigtSon = 0; const sonDoigt = () => { if (now() - tDoigtSon > 240) { tDoigtSon = now(); sons.doigt(); } };
 const BONBONS = ['🍬', '💖', '🍭', '⭐', '💜', '💧', '✨'];
 function bulles(n) {   // chaque paquet de taps fait monter quelques bonbons à droite du panneau (pas plus de 24 à l'écran)
   const box = $('#bulles'), k = Math.min(5, Math.ceil(n / 6));
@@ -206,33 +181,36 @@ function bulles(n) {   // chaque paquet de taps fait monter quelques bonbons à 
     anime(b, [{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${dx * 0.3}px,-60px) scale(1.15)`, opacity: 1, offset: 0.15 },
       { transform: `translate(${dx}px,-${h}px) rotate(${r}deg) scale(.9)`, opacity: 0 }], 1500 + Math.random() * 700, { easing: 'cubic-bezier(.2,.6,.4,1)', delay: i * 90 }).finished.then(() => b.remove());
   }
-  if (now() - (bulles.t || 0) > 220) { bulles.t = now(); sons.pop(); }
 }
 async function coupDeFeu(m) {
   const f = $('#feu'); if (!f.hidden) return;   // déjà affiché : pas de doublon
-  f.querySelector('.petit b').textContent = `${m.taille}×${m.taille}`; f.hidden = false;
+  f.querySelector('.gros').textContent = m.gros || '💥 MÉGA SLIME ! 💥'; f.querySelector('.petit').textContent = m.petit || 'grâce à vous tous : le prochain est géant'; f.hidden = false; $('#scene').classList.add('annonce');
   sons.feu(); scene.secousse = 0.5; M((d) => d.joie()); anime($('#flash'), [{ opacity: 0.6 }, { opacity: 0 }], 500, { easing: 'ease-out' });
   bulles(30);
   await anime(f, [{ transform: 'scale(.3) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1)', opacity: 1 }], 520, { easing: 'ease-out' }).finished;
-  await attendre(1700);
-  await anime(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.3)' }], 320).finished; f.hidden = true;
+  await attendre(m.gros ? 900 : 1500);
+  await anime(f, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.3)' }], 320).finished; f.hidden = true; $('#scene').classList.remove('annonce');
 }
 
 // ---------- un tour
+const ICO = { bonbon: '🍬', paillettes: '✨', nacre: '🦄', metal: '🪩', bulles: '🫧', galaxie: '🌌', neon: '💡', givre: '❄️' };
 const fileTours = [];
 async function jouer(m) {
   if (enCours) { if (enCours.id !== m.id && !fileTours.some((x) => x.id === m.id)) fileTours.push(m); return; }
   enCours = m; etat.courant = m; etat.phase = 'tour'; enAttente = false; $('#attente').hidden = true; M((d) => { d.dormir(false); d.regarder(1); });
   try {
-    const src = await P.source(m), N = m.taille;
-    scene.preparer(P.pixels(src, N), N);
-    const k = caseDe(N, m.pourquoi);
-    document.querySelectorAll('.pal').forEach((e) => e.classList.toggle('actif', k && e.dataset.cle === k.cle));
-    const t = $('#titre'); t.className = 'inconnu'; titre(INCONNU);
-    $('#taille').hidden = false; $('#taille-ico').textContent = m.pourquoi === 'cadeau' && !reglages.afficherCadeaux ? '✨' : k ? k.ico : '💬'; $('#taille-txt').textContent = `${N} × ${N}`; $('#turbo').hidden = !(m.turbo > 1); $('#rediff').hidden = m.pourquoi !== 'rediff'; $('#passage').hidden = !(m.passage > 1 && m.pourquoi !== 'rediff'); $('#passage').textContent = `🔁 ${m.passage}e PASSAGE`; $('#feu-badge').hidden = !m.feu;
-    $('#compteur').classList.remove('fini'); $('#compte').textContent = '1'; $('#unite').textContent = 'SLIME'; $('#barre-plein').style.width = '0%'; divsTxt(0);
+    const N = m.taille, fusion = m.pourquoi === 'fusion';
+    const src = fusion ? P.mosaique(await Promise.all(m.gens.map((g) => P.source(g))), m.cases) : P.carre(await P.source(m), 512);
+    scene.preparer(src, P.pixels(src, N), N, KF.grilles(N));
+    const t = $('#titre'); t.className = 'inconnu'; titre(fusion ? 'GRANDE FUSION' : INCONNU);
+    const b = []; if (m.matiere && !fusion) b.push(['mat', `${ICO[m.matiere] || ''} ${m.matiere === 'metal' ? 'MÉTAL' : m.matiere === 'neon' ? 'NÉON' : m.matiere.toUpperCase()}`]);
+    if (m.feu) b.push(['mega', '💥 MÉGA SLIME']); if (m.passage > 1 && m.pourquoi !== 'rediff') b.push(['pas', `🔁 ${m.passage}e PASSAGE`]); if (m.pourquoi === 'rediff') b.push(['pas', '🔁 ENCORE !']); if (fusion) b.push(['mega', `${m.gens.length} PHOTOS, UN SEUL SLIME`]);
+    const bx = $('#badges'); bx.innerHTML = ''; for (const [c, x] of b.slice(0, 3)) { const e = document.createElement('span'); e.className = c; e.textContent = x; bx.appendChild(e); }
+    $('#compteur').classList.remove('fini'); $('#compteur').hidden = false; $('#compte').textContent = '1'; $('#unite').textContent = 'SLIME'; $('#barre-plein').style.width = '0%';
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
-    await scene.tour({ taille: N, etapes: KF.etapes(N), vitesse: (reglages.vitesse || 1) * (m.turbo || 1), theme: m.theme || 0 });
+    if (fusion) coupDeFeu({ gros: '✨ GRANDE FUSION ✨', petit: 'cherche ta photo dans le slime' });
+    const v = (reglages.vitesse || 1) * (m.turbo || 1); sonB = TEMPS / v / 1000;
+    await scene.tour({ vitesse: v, theme: m.theme || 0, matiere: m.matiere || 'bonbon', finale: m.finale || 'eclat', graine: m.n || 0, cases: m.cases || 6, retard: sons.avantTemps() });
     etat.tours++;
   } catch (e) { etat.erreurs.push(String(e && e.stack || e)); envoyer({ type: 'erreur', texte: 'tour : ' + e }); }
   envoyer({ type: 'fini', id: m.id, photos: P.stats }); M((d) => d.regarder(0));
@@ -241,8 +219,15 @@ async function jouer(m) {
 }
 function attente() {
   if (enCours) return; enAttente = true; etat.phase = 'attente'; $('#attente').hidden = false; M((d) => { d.regarder(0); d.dormir(true); });
-  titre(''); $('#taille').hidden = true; $('#compte').textContent = '0'; $('#unite').textContent = 'SLIME'; $('#barre-plein').style.width = '0%'; divsTxt(0);
-  document.querySelectorAll('.pal').forEach((e) => e.classList.remove('actif'));
+  scene.theme(scene.iTheme); $('#titre').className = 'invite'; titre('COMMENTE !'); $('#badges').innerHTML = ''; $('#compteur').hidden = true; $('#barre-plein').style.width = '0%';
+}
+
+// photo cachée depuis la régie : remplacée tout de suite partout à l'écran
+async function cacherPhoto(id) {
+  P.oublier(id); vignettes.delete(id); $('#file-liste').dataset.cles = ''; const m = enCours; if (!m) return; const g = m.gens && m.gens.find((x) => x.id === id);
+  if (g) { g.avatar = null; g.name = 'anonyme'; } else if (m.id === id) { m.avatar = null; m.name = 'anonyme'; if ($('#titre').className === 'revele') titre('anonyme'); } else return;
+  const src = m.gens ? P.mosaique(await Promise.all(m.gens.map((x) => P.source(x))), m.cases) : P.carre(P.portraitDessine('anonyme'), 512);
+  if (enCours === m) scene.remplacer(src, P.pixels(src, m.taille));
 }
 
 // ---------- messages du serveur
@@ -256,11 +241,14 @@ function traiter(m) {
     if (m.musique) sons.regler(m.musique);
     pause = !!m.pause; $('#pause').hidden = !pause;
     if (m.file) majFile(m.file);
-    if (m.jauge) majJauge(m.jauge); if (m.top) majTop(m.top);
+    majFusion(m.fusionDans); if (m.jauge) majJauge(m.jauge); if (m.top) majTop(m.top);
     if (m.courant) jouer(m.courant);
   } else if (m.type === 'file') majFile(m);
   else if (m.type === 'tour') jouer(m);
   else if (m.type === 'attente') attente();
+  else if (m.type === 'doigt') { scene.tapoter(1); sonDoigt(); }
+  else if (m.type === 'fusion_dans') majFusion(m.n);
+  else if (m.type === 'masquer') cacherPhoto(m.id);
   else if (m.type === 'notif') notif(m);
   else if (m.type === 'jauge') majJauge(m);
   else if (m.type === 'feu') { coupDeFeu(m); if (jaugeVue) majJauge({ ...jaugeVue, feu: true, likes: 0, taps: 0 }); }
@@ -301,7 +289,7 @@ if (VIDEO) {
 } else {
   // Cadence : 60 images/s (LIVE Studio peut diffuser en 60 i/s), 30 si le PC ne suit pas (il doit aussi encoder le live).
   // Qualité automatique, par paliers : si l’image tombe sous 80 % de la cadence pendant 10 s, la scène s'allège
-  // d'un cran (2 → ombres plus légères, 1 → sans ombres) ; ?qualite=haute pour l'empêcher.
+  // d'un cran (relief du slime 1024 → 768 → 512) ; ?qualite=haute pour l'empêcher.
   // 60 images/s par défaut (« auto ») : si le PC ne tient pas 48 i/s pendant 10 s, on passe à 30 avant de toucher à la qualité.
   // images_par_seconde=30 ou 60 dans reglages.txt pour fixer ; ?ips=… dans l'adresse a le dernier mot.
   const q = new URLSearchParams(location.search), ipsUrl = +q.get('ips') || 0;
@@ -324,7 +312,7 @@ if (VIDEO) {
       if (ipsAuto && IPS > 30 && ips < IPS * 0.8) {
         if (++ralenti >= 2) { ralenti = 0; fixerIps(30); envoyer({ type: 'erreur', texte: `ordinateur un peu juste pour 60 images/s (${Math.round(ips)}) : passage à 30 images/s` }); }
       } else if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
-        if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne (ombres allégées)' : 'basse (sans ombres)'}` }); }
+        if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne' : 'basse'}` }); }
       } else ralenti = 0;
       envoyer({ type: 'perf', ips: Math.round(ips), cible: IPS, niveau: scene.niveau, gpu: etat.gpu });
     }

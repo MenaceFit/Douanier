@@ -66,6 +66,18 @@ export function source(user, ms = 5000) {
   return p;
 }
 
+// image carrée T×T (la gelée a besoin d'un canvas carré)
+export function carre(src, T = 512) {
+  const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'), w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, cote = Math.min(w, h);
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, (w - cote) / 2, (h - cote) / 2, cote, cote, 0, 0, T, T); return c;
+}
+// grande fusion : les photos des derniers passés côte à côte (3×3 ou 4×4)
+export function mosaique(srcs, n, T = 1024) {
+  const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'), p = T / n;
+  for (let i = 0; i < n * n; i++) g.drawImage(carre(srcs[i % srcs.length], Math.ceil(p)), (i % n) * p, Math.floor(i / n) * p, p, p); return c;
+}
+export function oublier(id) { cache.delete(id); }
+
 // couleurs N×N (rognage centré, carré)
 export function pixels(src, N) {
   const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true });

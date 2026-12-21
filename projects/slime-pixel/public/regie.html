@@ -58,6 +58,8 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
 #file li img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; background: #2a3158; flex: none; }
 #file li .ini { width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(135deg, #8b7bff, #ff5fa2); display: grid; place-items: center; font-weight: 900; flex: none; }
 #file li .x { margin-left: 8px; padding: 4px 10px; font-size: 13px; }
+#consignes { margin: 0; padding: 0; list-style: none; } #consignes li { padding: 10px 14px; margin-bottom: 8px; border-radius: 12px; background: #141a33; font-size: 19px; font-weight: 800; } #consignes li:first-child { background: #3a2f0c; color: var(--or); font-size: 25px; }
+#vu { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #2a3158; } #file li .c { margin-left: 8px; padding: 4px 10px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -68,6 +70,11 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
 </header>
 <main>
   <div class="col">
+  <section class="carte large" id="prompteur">
+    <h2>🎙 À dire maintenant</h2>
+    <ol id="consignes"></ol>
+    <div class="ligne"><img id="vu" alt=""><span id="vu-nom" style="flex:1"></span><button id="b-masquer" class="danger">🙈 Cacher cette photo</button></div>
+  </section>
   <section class="carte large">
     <h2>📊 En direct</h2>
     <div class="chiffres">
@@ -93,7 +100,7 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
       <span class="note" style="margin:0">file de 6 et plus : tours 20 à 40 % plus rapides</span></div>
     <div class="ligne"><label>Rediffusion</label><label class="interrupteur"><input id="rediffusion" type="checkbox"><span></span></label>
       <span class="note" style="margin:0">file vide 8 s : on rejoue un spectateur déjà passé</span></div>
-    <div class="ligne"><label>Qualité</label><select id="qualite"><option value="auto">Auto (baisse si ça rame)</option><option value="haute">Haute</option><option value="moyenne">Moyenne (ombres légères)</option><option value="basse">Basse (sans ombres)</option></select></div>
+    <div class="ligne"><label>Qualité</label><select id="qualite"><option value="auto">Auto (baisse si ça rame)</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse</option></select></div>
     <p class="note">Paliers (modifiables dans <code>reglages.txt</code>) :</p>
     <div class="paliers" id="paliers"></div>
     <h2 style="margin-top:18px">⏳ Prochains</h2>
@@ -144,6 +151,9 @@ function rendre(s) {
   $('#c-tours').textContent = s.tours; $('#c-file').textContent = s.file.total; $('#c-chats').textContent = s.chats;
   $('#c-courant').textContent = s.courant ? s.courant.taille + '²' : '—'; $('#c-courant').title = s.courant ? s.courant.name : '';
   $('#b-pause').textContent = s.pause ? '▶ Reprendre' : '⏸ Pause';
+  const lc = (s.consignes || []).join('|'); if ($('#consignes').dataset.cle !== lc) { $('#consignes').dataset.cle = lc; $('#consignes').innerHTML = ''; for (const c of s.consignes || []) { const li = document.createElement('li'); li.textContent = c; $('#consignes').appendChild(li); } }
+  const cv = s.courant && !s.courant.fusion ? s.courant : null, src = cv && cv.avatar || ''; $('#b-masquer').disabled = !cv; $('#b-masquer').dataset.id = cv ? cv.id : ''; $('#vu').style.visibility = src ? 'visible' : 'hidden'; if ($('#vu').getAttribute('src') !== src) $('#vu').src = src || 'data:,';
+  $('#vu-nom').textContent = cv ? 'À l\'écran : ' + cv.name : s.courant ? 'Grande fusion en cours' : 'Personne à l\'écran';
   if (Date.now() - edition > 1500) {
     $('#m-actif').checked = s.musique.actif; $('#m-vol').value = s.musique.volume; $('#m-vol-v').textContent = s.musique.volume;
     $('#vitesse').value = s.vitesse; $('#vitesse-v').textContent = s.vitesse + ' %'; $('#turbo').checked = !!s.turbo; $('#rediffusion').checked = !!s.rediffusion; $('#qualite').value = s.qualite || 'auto';
@@ -165,16 +175,17 @@ function rendre(s) {
   if ($('#file').dataset.cle !== fcle) {
     $('#file').dataset.cle = fcle; $('#file').innerHTML = '';
     for (const f of s.file.prochains) {
-      const li = document.createElement('li'); li.innerHTML = '<img alt=""><span class="n"></span><span class="t"></span><button class="x danger" title="Retirer de la file (photo ou pseudo déplacé)">✕</button>';
+      const li = document.createElement('li'); li.innerHTML = '<img alt=""><span class="n"></span><span class="t"></span><button class="x danger" title="Retirer de la file">✕</button><button class="c danger" title="Cacher la photo et le pseudo (retenu pour les prochains lives)">🙈</button>';
       const im = li.querySelector('img'), sans = (t) => { const d = document.createElement('span'); d.className = 'ini'; d.textContent = (f.name || '?').trim().charAt(0).toUpperCase(); d.title = t; im.replaceWith(d); };
       if (f.avatar) { im.src = f.avatar; im.onerror = () => sans('photo introuvable : portrait dessiné'); } else sans('pas de photo : portrait dessiné');
       li.querySelector('.n').textContent = f.name; li.querySelector('.t').textContent = f.taille + '×' + f.taille;
       li.querySelector('.x').onclick = () => poster('/api/action', { action: 'retirer', id: f.id }).then(() => { toast('Retiré : ' + f.name); maj(); }).catch((e) => toast(e.message));
+      li.querySelector('.c').onclick = () => cacher(f.id);
       $('#file').appendChild(li);
     }
   }
   if (!s.file.prochains.length) $('#file').innerHTML = '<li class="vide">Personne pour l\'instant</li>';
-  const pf = s.perf, frais = pf && Date.now() - pf.t < 15000, nomQ = ['basse (sans ombres)', 'moyenne (ombres légères)', 'haute'];
+  const pf = s.perf, frais = pf && Date.now() - pf.t < 15000, nomQ = ['basse', 'moyenne', 'haute'];
   $('#perf').className = 'etat-photos ' + (!frais ? '' : pf.ips >= pf.cible * 0.8 ? 'ok' : 'ko');
   $('#perf').textContent = !frais ? '🖥 Écran : pas de mesure (ouvre la page dans LIVE Studio)' : `🖥 Écran : ${pf.ips} images/s sur ${pf.cible} · qualité ${nomQ[pf.niveau] || '?'}` + (pf.ips < pf.cible * 0.8 ? ' — ça rame : ferme les autres programmes ou choisis Moyenne' : ' — fluide');
   const ab = s.paliers.abonnement > s.paliers.commentaire, pf2 = s.perf && Date.now() - s.perf.t < 15000;
@@ -196,6 +207,8 @@ function rendre(s) {
     : !tot ? '📸 Photos de profil : en attente du premier spectateur'
     : `📸 Photos de profil : ${ph.ok} reçues de TikTok · ${ph.echec} introuvables (portrait dessiné)` + (e ? ` · à l'écran : ${e.reelles} vraies, ${e.dessinees} dessinées` : '');
 }
+const cacher = (id) => poster('/api/action', { action: 'masquer', id }).then(() => { toast('Photo cachée'); maj(); }).catch((e) => toast(e.message));
+$('#b-masquer').onclick = () => cacher($('#b-masquer').dataset.id);
 const maj = () => api('/api/statut').then(rendre).catch(() => { $('#p-live').textContent = 'serveur arrêté'; $('#p-live').className = 'pastille ko'; });
 maj(); setInterval(maj, 2000);
 

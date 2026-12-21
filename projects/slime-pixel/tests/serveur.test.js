@@ -209,8 +209,28 @@ test('vote du décor, top détectives, « place ? » avec attente estimée, part
     assert.match((await e.attendre((o) => o.type === 'notif' && /Viewer4 : tu es n°/.test(o.texte))).texte, /n°3 · ~\d+ (s|min)/);
     assert.match(s.attenteTxt(1), /^~\d+ s$/); assert.match(s.attenteTxt(30), /^~\d+ min$/);
     e.envoyer({ type: 'fini', id: t1.id });
-    const t2 = await e.attendre((o) => o.type === 'tour'); assert.equal(t2.theme, 1, 'la cuisine votée (2 = marbre) est jouée');
+    const t2 = await e.attendre((o) => o.type === 'tour'); assert.equal(t2.theme, fin.choix[1], "l'atelier voté est joué"); assert.equal(new Set(fin.choix).size, 3); assert.ok(!fin.choix.includes(t1.theme));
     assert.equal(s.partage(U(7)), true); assert.equal(s.partage(U(8)), false, 'un merci au plus toutes les 5 s');
     assert.match((await e.attendre((o) => o.type === 'notif' && /partage/.test(o.texte))).texte, /Viewer7 partage le live/);
   } finally { e.ws.close(); await s.arreter(); }
+});
+
+test('matière choisie dans le chat, finales variées, photo cachée, grande fusion', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kpf-')); fs.writeFileSync(path.join(d, 'reglages.txt'), 'vote_decor=0\ngrande_fusion=9\n');
+  const s = creerServeur(base({ dossier: d, rejouerMs: 0 })); const port = await s.demarrer(); const e = ecran(port);
+  try {
+    await e.attendre((o) => o.type === 'etat'); e.envoyer({ type: 'pret' });
+    const finales = new Set();
+    for (let i = 1; i <= 9; i++) {
+      s.chat(U(i), i === 2 ? 'Galaxie stp' : 'moi'); if (i === 1) await e.attendre((o) => o.type === 'doigt');
+      const t = await e.attendre((o) => o.type === 'tour'); assert.equal(t.id, U(i).id); finales.add(t.finale);
+      if (i === 2) { assert.equal(t.matiere, 'galaxie'); assert.equal(t.choisie, true); }
+      if (i === 3) { assert.equal(s.masquer(), true); const m = await e.attendre((o) => o.type === 'masquer'); assert.equal(m.id, U(3).id); assert.equal(s.courant().avatar, null); assert.equal(s.courant().name, 'anonyme'); }
+      assert.ok(s.consignes().length >= 1); e.envoyer({ type: 'fini', id: t.id });
+    }
+    assert.equal(finales.size, 4);
+    const f = await e.attendre((o) => o.type === 'tour'); assert.equal(f.pourquoi, 'fusion'); assert.equal(f.gens.length, 9); assert.equal(f.cases, 3); assert.equal(f.gens.find((g) => g.id === U(3).id).avatar, null);
+    // la photo cachée le reste au prochain live (liste enregistrée)
+    assert.equal(s.toUser({ uniqueId: U(3).id, nickname: 'x' }).name, 'anonyme');
+  } finally { e.fermer && e.fermer(); await s.arreter(); }
 });

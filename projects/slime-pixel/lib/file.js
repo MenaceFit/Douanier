@@ -53,15 +53,14 @@
     apercu(n = 5) { return { prochains: this.entrees.slice(0, n).map(({ id, name, avatar, taille }) => ({ id, name, avatar, taille })), total: this.entrees.length }; }
   }
 
-  // nombre de « pixels » (cases) affichés pendant la division : grilles successives jusqu'à taille × taille
-  function etapes(taille, parAxe = 5) {
-    const d = [1]; for (let i = 1; i <= parAxe; i++) d.push(Math.max(d[d.length - 1] + 1, Math.round(taille ** (i / parAxe))));
-    d[d.length - 1] = taille;
-    const r = []; let x = 1, y = 1;
-    for (let i = 1; i < d.length; i++) { x = d[i]; r.push([x, y]); y = d[i]; r.push([x, y]); }   // une passe verticale, puis une horizontale
-    return r;
+  // grilles successives : chaque slime se divise en 2 × 2 (1 → 4 → 16 → 64 …), les facteurs impairs d'abord (96 = 3 × 32).
+  // Chaque grille tombe exactement sur la précédente : un slime se divise toujours en slimes entiers.
+  function grilles(taille) {
+    const f = []; let n = taille; for (let p = 3; n > 1 && p <= n; p += 2) while (n % p === 0) { f.push(p); n /= p; }
+    let q = taille / f.reduce((a, b) => a * b, 1); while (q > 1) { f.push(2); q /= 2; }
+    const r = [1]; for (const k of f) r.push(r[r.length - 1] * k); return r;
   }
 
-  const api = { FilePixel, PALIERS_DEFAUT, tailleCadeau, etapes };
+  const api = { FilePixel, PALIERS_DEFAUT, tailleCadeau, grilles };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.SlimeFile = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,7 @@
 // File d'attente, paliers et étapes de découpe.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { FilePixel, PALIERS_DEFAUT, tailleCadeau, etapes } = require('../lib/file');
+const { FilePixel, PALIERS_DEFAUT, tailleCadeau, grilles } = require('../lib/file');
 const U = (i) => ({ id: 'u' + i, name: 'Viewer' + i, avatar: null });
 
 test('ordre : la plus grande taille d\'abord, puis l\'ordre d\'arrivée', () => {
@@ -33,13 +33,12 @@ test('paliers de cadeaux (cumul compris)', () => {
   assert.equal(tailleCadeau(1), 80); assert.equal(tailleCadeau(9), 80); assert.equal(tailleCadeau(10), 96);
   assert.equal(tailleCadeau(29), 96); assert.equal(tailleCadeau(30), 128); assert.equal(tailleCadeau(99), 128); assert.equal(tailleCadeau(100), 160); assert.equal(tailleCadeau(199), 200);
 });
-test('étapes : grilles croissantes, alternance colonnes / lignes, fin à taille × taille', () => {
-  for (const N of [16, 64, 96, 128, 200]) {
-    const e = etapes(N); assert.deepEqual(e[e.length - 1], [N, N]);
-    let p = [1, 1];
-    for (const [x, y] of e) { assert.ok((x > p[0] && y === p[1]) || (y > p[1] && x === p[0]), `${N}: ${p} -> ${x},${y}`); p = [x, y]; }
+test('grilles : emboîtées exactement, de 1 à la taille demandée', () => {
+  for (const N of [16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200]) {
+    const g = grilles(N); assert.equal(g[0], 1); assert.equal(g[g.length - 1], N);
+    for (let i = 1; i < g.length; i++) { assert.ok(g[i] > g[i - 1]); assert.equal(g[i] % g[i - 1], 0, `${N}: ${g}`); }
   }
-  assert.deepEqual(etapes(96).map(([x, y]) => x * y), [2, 4, 12, 36, 90, 225, 585, 1521, 3744, 9216]);
+  assert.deepEqual(grilles(64).map((x) => x * x), [1, 4, 16, 64, 256, 1024, 4096]);
 });
 test('live calme : avec peu de monde en file, on repasse tout de suite en commentant', () => {
   let t = 0; const f = new FilePixel({ horloge: () => t, rejouerMs: 60000, libreSous: 3 });

@@ -31,3 +31,6 @@ Dépôt de lives TikTok interactifs. Langue de travail : **français**.
   photo de profil devient un gros slime qui tombe et se divise en slimes de plus en plus petits (1 → 64×64), puis
   éclate ; gelée calculée par la carte graphique (`gelee.js`, v2 du 21/12), 5 ateliers Blender, grande fusion. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi :
   `DEPANNAGE.md`. Port 8767. Tests : `npm test`.
+- **Sabre Pixel** (`projects/sabre-pixel/`, depuis le 21/12/2026) : remplace Kunai Pixel (même port 8766) : un sabre 3D découpe la photo de
+  profil en cubes (1 → 64×64), qui se changent en pierre précieuse avant la finale (le visage n'est jamais tranché) ; sabre qui évolue avec
+  le live, 5 décors Blender. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi : `DEPANNAGE.md`. Tests : `npm test`.

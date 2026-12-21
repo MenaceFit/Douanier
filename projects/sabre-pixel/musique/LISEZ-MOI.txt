@@ -1,0 +1,4 @@
+Mets ici tes propres morceaux (.mp3, .m4a, .aac, .ogg, .opus, .wav, .flac) : ils remplacent la musique du jeu,
+joues au hasard et en boucle. Plus simple : la page de regie http://localhost:8766/regie (glisser-deposer).
+Dossier vide = musique originale du jeu (libre de droits).
+Attention : une musique protegee peut faire couper le son du live par TikTok.

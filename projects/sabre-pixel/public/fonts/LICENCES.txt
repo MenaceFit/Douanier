@@ -1,0 +1,5 @@
+Polices embarquées (sous-ensemble « latin », téléchargé depuis Google Fonts) — toutes sous licence SIL Open Font License 1.1
+(utilisation, y compris commerciale et en direct, autorisée ; texte de la licence : https://openfontlicense.org/open-font-license-official-text/).
+
+- DelaGothicOne.woff2 : Dela Gothic One, © 2020 The Dela Gothic Project Authors   https://github.com/syakuzen/DelaGothic
+- Nunito.woff2        : Nunito (variable, graisses 800 et 900), © The Nunito Project Authors   https://fonts.google.com/specimen/Nunito

@@ -1,0 +1,94 @@
+@font-face { font-family: 'Dela'; src: url('/fonts/DelaGothicOne.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+/* Identité : encre noire, vermillon, or, papier crème ; coins coupés net (comme à la lame).
+   Mise en page 1080 × 1920 : file 108–348 · titre 372–500 · bloc 545–1455 · compteur 1404–1490 · Mochi et panneau 1506–1870 */
+#scene { --encre: #15101c; --rouge: #e8222c; --or: #ffc83d; --papier: #fff5e2; position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: 'Dela', 'Nunito', sans-serif; color: #fff; }
+#c3d { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,4,14,.5) 0, transparent 430px, transparent 1420px, rgba(10,4,14,.5) 100%); }
+#flash { position: absolute; inset: 0; background: #fff6e0; opacity: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+
+/* ---------- les cinq prochains */
+#file { position: absolute; top: 108px; left: 30px; width: 1020px; height: 240px; background: linear-gradient(100deg, var(--encre) 0 60%, #2b1420); clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
+#file::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--rouge); } #file::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--or); }
+#file-total { position: absolute; left: 40px; top: 13px; font-size: 25px; line-height: 34px; letter-spacing: 2px; color: var(--or); white-space: nowrap; }
+#file-liste { display: flex; padding: 54px 10px 0; }
+.qp { position: relative; width: 200px; height: 134px; flex: none; }
+.qp .ph { position: absolute; left: 50%; top: 0; width: 126px; height: 126px; margin-left: -63px; background: #57404a center/cover; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+.qp::before { content: ''; position: absolute; left: 50%; top: -5px; width: 136px; height: 136px; margin-left: -68px; background: var(--papier); clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); }
+.qp:first-child::before { background: var(--or); animation: suivant 0.9375s ease-in-out infinite; }
+@keyframes suivant { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.qp .t { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); background: var(--rouge); font-size: 20px; line-height: 28px; padding: 0 12px; z-index: 2; }
+.qp.vide::before { background: rgba(255,245,226,.22); } .qp.vide .ph { background: #241a28; }
+#file-noms { display: flex; padding: 0 10px; } #file-noms span { width: 200px; flex: none; padding: 0 10px; text-align: center; line-height: 44px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 27px; color: var(--papier); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plus-un { position: absolute; left: 400px; top: 4px; z-index: 3; font-size: 40px; color: #7dff9f; pointer-events: none; }
+
+/* ---------- titre et badges */
+#titre { position: absolute; top: 372px; left: 0; width: 1080px; text-align: center; font-size: 104px; line-height: 128px; white-space: nowrap; -webkit-text-stroke: 18px var(--encre); paint-order: stroke fill; text-shadow: 0 8px 0 var(--encre); }
+#titre-texte, #titre .l { display: inline-block; white-space: pre; position: relative; }
+/* coup de lame rouge derrière le titre */
+#trait { position: absolute; left: 60px; right: 60px; top: 40px; height: 62px; background: linear-gradient(90deg, transparent, var(--rouge) 12% 88%, transparent); clip-path: polygon(0 58%, 100% 0, 96% 46%, 100% 60%, 3% 100%); transform: rotate(-1.5deg); }
+#titre.revele { color: var(--or); }
+#titre.invite #titre-texte { color: var(--or); animation: respire 1.875s ease-in-out infinite; }
+@keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+#badges { position: absolute; top: 506px; left: 0; width: 1080px; display: flex; justify-content: center; gap: 12px; }
+#badges span { height: 48px; line-height: 48px; padding: 0 24px; background: var(--papier); color: var(--encre); font-size: 25px; white-space: nowrap; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+#badges .mega { background: var(--or); } #badges .pas { background: var(--rouge); color: #fff; }
+
+/* ---------- compteur : une lame qui se remplit à chaque découpe (la pointe à droite) */
+#compteur { position: absolute; top: 1404px; left: 50%; width: 640px; height: 86px; margin-left: -320px; overflow: hidden; background: var(--encre); clip-path: polygon(0 0, 93% 0, 97.5% 26%, 100% 62%, 92% 100%, 0 100%, 2.2% 50%); text-align: center; line-height: 84px; font-size: 48px; white-space: nowrap; }
+#compteur span { position: relative; font-variant-numeric: tabular-nums; -webkit-text-stroke: 9px var(--encre); paint-order: stroke fill; }
+#compteur::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--or); }
+#barre-plein { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(180deg, #8e97a8 0 30%, #dfe7f2 34% 70%, #fff 74%); }
+#compteur.fini #barre-plein { background: linear-gradient(180deg, #c97a08 0 30%, var(--or) 34% 70%, #fff3bd 74%); }
+
+/* ---------- bas : Mochi (ou la webcam) et le panneau */
+#webcam { position: absolute; left: 26px; top: 1506px; width: 328px; height: 362px; pointer-events: none; border: 7px solid var(--papier); outline: 5px solid var(--encre); box-shadow: inset 0 0 0 4px rgba(21,16,28,.4); }
+#webcam .nom { display: none; }
+#webcam.mascotte .nom { display: block; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%) rotate(-3deg); padding: 0 26px; height: 54px; line-height: 54px; font-size: 32px; letter-spacing: 2px; font-weight: 400; background: var(--rouge); white-space: nowrap; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+#banniere { position: absolute; top: 1506px; left: 26px; width: 1028px; height: 362px; background: linear-gradient(100deg, var(--encre) 0 55%, #2b1420); text-align: center; overflow: hidden; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
+#banniere::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--rouge); z-index: 1; }
+#scene.webcam #banniere { left: 374px; width: 680px; }
+#banniere .page { position: absolute; left: 0; right: 0; top: 4px; height: 214px; display: flex; flex-direction: column; justify-content: center; }
+#banniere .menu { font-size: 30px; letter-spacing: 2px; color: var(--or); line-height: 1.15; }
+#banniere .aide { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 25px; color: #ffe3c4; margin-top: 4px; }
+#banniere .ligne { font-size: 41px; line-height: 78px; white-space: nowrap; } #banniere .ligne em { font-style: normal; color: var(--rouge); } #banniere .ligne b { font-weight: 400; }
+#banniere .orange { font-size: 38px; line-height: 64px; color: var(--or); }
+#mats { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 12px; margin-top: 12px; }
+#mats span { font-size: 26px; line-height: 54px; height: 54px; padding: 0 18px; background: rgba(255,245,226,.16); white-space: nowrap; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+#fusion { position: absolute; left: 0; right: 0; top: 222px; font-size: 27px; line-height: 44px; white-space: nowrap; } #fusion b { font-weight: 400; color: var(--or); font-size: 34px; }
+#top-liste { display: flex; flex-direction: column; gap: 5px; margin: 6px 28px 0; }
+#top-liste .r { display: flex; align-items: center; gap: 14px; font-size: 30px; line-height: 1.2; } #top-liste .m { width: 46px; }
+#top-liste .av { width: 48px; height: 48px; background: #555 center/cover; border: 3px solid var(--papier); flex: none; }
+#top-liste .nm { flex: 1; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #top-liste .sc { color: var(--or); }
+#vote-choix { display: flex; gap: 16px; justify-content: center; margin-top: 8px; }
+#vote-choix .ch { position: relative; width: 192px; }
+#vote-choix .im { position: relative; height: 84px; border: 4px solid var(--papier); background: #555 center 13%/118% auto; }
+#vote-choix .im b { position: absolute; left: -10px; top: -14px; width: 48px; height: 48px; background: var(--rouge); font-size: 30px; line-height: 48px; font-weight: 400; }
+#vote-choix .ch.tete .im { border-color: var(--or); box-shadow: 0 0 0 4px rgba(255,200,61,.5); }
+#vote-choix .nm { font-size: 22px; margin-top: 2px; white-space: nowrap; }
+#vote-choix .nb { position: absolute; right: 8px; top: 38px; font-size: 34px; line-height: 1.2; -webkit-text-stroke: 7px var(--encre); paint-order: stroke fill; }
+#vote-choix .bar { height: 8px; background: rgba(255,255,255,.2); margin-top: 2px; overflow: hidden; } #vote-choix .bar i { display: block; height: 100%; width: 0; background: var(--or); transition: width .3s; }
+#jauge { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 60px; background: #3a2a38; overflow: hidden; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#jauge-plein { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #a5101c, var(--rouge) 60%, #ff8a3d); transition: width .3s ease-out; }
+#jauge-txt { position: relative; display: block; line-height: 60px; font-size: 27px; -webkit-text-stroke: 6px var(--encre); paint-order: stroke fill; letter-spacing: 1px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#jauge.plein #jauge-plein { background: linear-gradient(90deg, #ff9a1e, var(--or)); }
+#mention { position: absolute; top: 1884px; left: 0; width: 1080px; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 21px; color: rgba(255,255,255,.88); text-shadow: 0 2px 4px rgba(0,0,0,.9); }
+
+/* ---------- messages */
+#notifs { position: absolute; top: 1338px; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.notif { display: flex; align-items: center; gap: 14px; max-width: 980px; padding: 5px 30px 5px 20px; background: var(--papier); color: var(--encre); font-size: 25px; white-space: nowrap; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.notif .av { width: 46px; height: 46px; background: #999 center/cover; flex: none; } .notif span { overflow: hidden; text-overflow: ellipsis; }
+#attente { position: absolute; top: 1404px; left: 0; width: 1080px; text-align: center; }
+#attente .petit { display: inline-block; padding: 14px 44px; background: var(--papier); color: var(--encre); font-size: 34px; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+#pause { position: absolute; inset: 0; z-index: 6; padding-top: 800px; text-align: center; font-size: 110px; line-height: 1.1; background: rgba(21,16,28,.78); } #pause small { display: block; margin-top: 24px; font-size: 48px; color: var(--or); }
+#info-son { position: absolute; top: 6px; z-index: 9; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 22px; padding: 10px 22px; background: rgba(0,0,0,.75); }
+#bulles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#bulles i { position: absolute; font-style: normal; font-size: 54px; }
+/* les grandes annonces prennent la place du titre : jamais par-dessus le bloc */
+#scene.annonce #titre, #scene.annonce #badges { visibility: hidden; }
+#feu { position: absolute; top: 366px; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; z-index: 5; }
+#feu .gros { font-size: 82px; line-height: 1.3; white-space: nowrap; color: var(--or); -webkit-text-stroke: 18px var(--encre); paint-order: stroke fill; text-shadow: 0 8px 0 var(--encre); }
+#feu .petit { display: inline-block; font-size: 30px; line-height: 1.4; color: #fff; background: var(--rouge); padding: 6px 40px; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }

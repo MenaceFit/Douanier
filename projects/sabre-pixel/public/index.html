@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sabre Pixel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/DelaGothicOne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/live.css">
+<script src="/lib/file.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="scene">
+  <canvas id="c3d" width="1080" height="1920"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <!-- haut (sous la bande réservée à TikTok) : les cinq prochains -->
+  <div id="file">
+    <div id="file-total">PROCHAINS</div>
+    <div id="file-liste"></div>
+    <div id="file-noms"></div>
+  </div>
+
+  <div id="titre"><i id="trait"></i><span id="titre-texte">?</span></div>
+  <div id="badges"></div>
+  <!-- compteur en forme de lame : elle se remplit à chaque découpe -->
+  <div id="compteur"><div id="barre-plein"></div><span id="compte">1</span> <span id="unite">CUBE</span></div>
+
+  <!-- cadre de la webcam du créateur (la source Caméra de LIVE Studio se pose ici, par-dessus), ou Mochi -->
+  <div id="webcam" hidden><b class="nom">MOCHI</b></div>
+
+  <div id="banniere">
+    <div class="page" id="ard-menu">
+      <div class="ligne bleu" id="ban-1">COMMENTE <em>=</em> TA PHOTO</div>
+      <div class="ligne orange" id="ban-2">TU PEUX REPASSER&nbsp;!</div><div class="aide" id="ban-cad" hidden></div></div>
+    <div class="page" id="ard-mat" hidden><div class="menu">ÉCRIS TA MATIÈRE</div>
+      <div id="mats"><span>🌋 LAVE</span><span>💚 JADE</span><span>🧼 SAVON</span><span>🧊 GLACE</span><span>💡 NÉON</span><span>🍫 CHOCO</span></div></div>
+    <!-- classement des détectives (bonnes réponses à « DEVINE QUI ? ») -->
+    <div class="page" id="ard-top" hidden><div class="menu">TOP DÉTECTIVES</div><div id="top-liste"></div></div>
+    <div class="page" id="ard-vote" hidden><div class="menu">PROCHAIN DÉCOR ?</div><div id="vote-choix"></div><div class="aide" id="vote-aide">écris 1, 2 ou 3</div></div>
+    <div id="fusion" hidden></div>
+    <div id="jauge"><div id="jauge-plein"></div><span id="jauge-txt">❤️ MÉGA BLOC</span></div>
+  </div>
+  <div id="bulles"></div>
+  <div id="feu" hidden><div class="gros"></div><div class="petit"></div></div>
+  <div id="mention">Animation générée par ordinateur · chaque photo passe dans l'ordre de la file</div>
+
+  <div id="notifs"></div>
+  <div id="attente" hidden><div class="petit">ta photo de profil passe sous le sabre</div></div>
+  <div id="pause" hidden>PETITE PAUSE<small>on revient tout de suite</small></div>
+  <div id="info-son" hidden>Clique une fois dans la page pour activer le son</div>
+</div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

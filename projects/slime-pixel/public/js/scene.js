@@ -212,13 +212,16 @@ export class Scene {
   async bulles(B) {
     const g = this.g, G = this.gelee, n = this.cases; this.emettre('surCharge', 'bulles'); G.choc(0, 0, 3, 0.3); g.uPopG.value = n; g.uMode.value = [0, 2, 3, 6][Math.floor(Math.random() * 4)];
     g.uDe.value = g.uVers.value = n; g.uT.value = 9; g.uEcart.value = 0.05; await tween(B * 0.5, (e) => { g.uFus.value = 1 - e; }, E.outCubic);
-    let vu = 0; await tween(B * 2, (e, p) => { g.uPop.value = 0.001 + p * 1.18; const k = Math.floor(clamp(p * 1.18, 0, 1) * n * n);
-      while (vu < k) { vu++; if (n < 6 || vu % 2 === 0) this.emettre('surBulle', vu / (n * n)); const i = this.casePop(g.uMode.value, n, vu / (n * n)); for (let q = 0; q < 6; q++) this.goutte(i[0], 0.6, i[1], this.couleur(i[0], i[1]), 2.4, 0.13); this.secousse = Math.max(this.secousse, 0.12); } });
+    const ordre = this.ordrePop(g.uMode.value, n); let vu = 0;   // le « pop » part quand la bulle disparaît (0,16 après son tour dans le shader)
+    await tween(B * 2, (e, p) => { g.uPop.value = 0.001 + p * 1.18;
+      while (vu < ordre.length && ordre[vu].o + 0.15 <= g.uPop.value) { const c = ordre[vu++]; if (n < 6 || vu % 2 === 0) this.emettre('surBulle', vu / ordre.length); for (let q = 0; q < 6; q++) this.goutte(c.x, 0.6, c.z, this.couleur(c.x, c.z), 2.4, 0.13); this.secousse = Math.max(this.secousse, 0.12); } });
     this.emettre('surExplosion', 'bulles'); G.montrer(false); await attendre(B * 0.1);
   }
-  casePop(mode, n, k) {   // une case qui éclate à l'instant k (même ordre que le shader)
-    let m = null, dm = 9; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const cx = (x + 0.5) / n * 2 - 1, cy = (y + 0.5) / n * 2 - 1; const o = mode === 0 ? Math.hypot(cx, cy) / 1.42 : mode === 2 ? (cx + cy) * 0.25 + 0.5 : mode === 3 ? (((Math.atan2(cy, cx) / 6.2832 + 0.75) % 1) + 1) % 1 : (y * n + (y % 2 ? n - 1 - x : x)) / (n * n);
-      const d = Math.abs(o - k) + Math.random() * 0.02; if (d < dm) { dm = d; m = [cx * W / 2, cy * W / 2]; } } return m;
+  ordrePop(mode, n) {   // les cases dans l'ordre où elles éclatent (mêmes formules que ordre() dans le shader)
+    const l = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const cx = (x + 0.5) / n * 2 - 1, cy = (y + 0.5) / n * 2 - 1;
+      const o = mode === 0 ? Math.hypot(cx, cy) / 1.42 : mode === 2 ? (cx + cy) * 0.25 + 0.5 : mode === 3 ? (((Math.atan2(cy, cx) / 6.2832 + 0.75) % 1) + 1) % 1 : (y * n + (y % 2 ? n - 1 - x : x)) / (n * n);
+      l.push({ o, x: cx * W / 2, z: cy * W / 2 }); }
+    return l.sort((a, b) => a.o - b.o);
   }
   // D. COULÉE : la photo fond, les couleurs se mélangent, la gelée coule et s'amincit
   async coulee(B) {

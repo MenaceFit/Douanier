@@ -55,7 +55,7 @@ function preparer(partition) {
     await p.waitForFunction(() => window.__etat && window.__etat.pret && window.__pas, null, { timeout: 60000 });
     return { nav, ctx, p };
   };
-  const empreinte = (p) => p.evaluate(() => [Math.random(), window.__etat.tours, document.querySelector('#titre-texte').textContent, document.querySelector('#compte').textContent].join('|'));
+  const empreinte = (p) => p.evaluate(() => [window.__etat.tours, document.querySelector('#titre-texte').textContent, document.querySelector('#compte').textContent].join('|'));
   try {
     for (let i = 0; i < 100 && !/prêt/.test(log); i++) await sleep(100);
     // 1. partition + son

@@ -27,7 +27,8 @@ de l'utilisateur ne change pas). Tout est original (décors Blender, sabre proc�
   derrière elle : biseau, écart, bascule à ressort de la pièce entière. Côté pas encore coupé : pas de mur (sinon pointillés d'ombre).
 - Couleur : moyenne exacte de la photo par pièce (`texelFetch`), ravivée pour les gros morceaux (une moyenne est grise). `uHD` = photo nette.
 - Finales : `uMode` 0 iaï (6 droites `uLigne[]`), 1 tempête, 2 tranches, 3 impact ; `uEclat` = temps depuis le départ. `uOr/uOr2` = pierre.
-- **La finale part toujours du bloc changé en pierre**, jamais du visage : à garder (une lame qui tranche un visage = risque TikTok).
+- **La finale part toujours du bloc changé en pierre**, jamais du visage , et aucune lame ne passe au-dessus dès 32×32 (vague de lumière) ;
+  ni entaille ni étincelle sur la photo révélée : à garder (une lame qui tranche un visage = risque TikTok).
 
 ## Déroulé d'un tour (scene.js `tour()`), en temps de musique (B = 60/128 s ÷ vitesse)
 0–1 chute · 1 le bloc touche le billot · dégaine · coupes (1 temps au début, puis ½, puis ¼) · révélation · tenue de la photo · les cubes se

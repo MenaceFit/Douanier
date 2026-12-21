@@ -105,6 +105,7 @@ export class Scene {
   // le public tape l'écran ou commente : de petites entailles de lumière sur le bloc
   tapoter(n = 1) {
     if (!this.bloc.actif || this.phase === 'finale' || !this.photo) return; n = Math.min(4, n);
+    if (this.phase === 'revele') { for (let k = 0; k < 7 * n; k++) { const c = Math.random() < 0.5 ? -1 : 1, d = alea(-W / 2, W / 2); this.etincelle(c * W / 2, H, d, c, alea(-0.4, 0.4), 5); } return; }   // la photo est nette : pas d'entaille sur un visage, seulement des étincelles sur les côtés
     for (let i = 0; i < n; i++) { const x = alea(-2.8, 2.8), z = alea(-2.8, 2.8), a = alea(0.4, 1.1) * (Math.random() < 0.5 ? 1 : -1), l = alea(0.7, 1.2), dx = Math.cos(a) * l, dz = Math.sin(a) * l; this.trait(V(x - dx, H + 0.1, z - dz), V(x + dx, H + 0.1, z + dz), { l: 0.16, ms: 240 }); for (let k = 0; k < 5; k++) this.etincelle(x, H + 0.1, z, dx * 0.4, dz * 0.4, 3); const c = this.couleur(x, z); for (let k = 0; k < 3; k++) this.eclat(x, H, z, c, 1.6, 0.08); }
   }
 
@@ -160,8 +161,9 @@ export class Scene {
     for (let s = 0; s < nEt; s++) {
       const de = gr[s], vers = gr[s + 1], D = durees[s] * B / 1000, dur = D * 0.42, sa = (s + graine) % 2 ? 1 : -1, sb = (s + graine) % 3 ? 1 : -1, pas = W / vers, f = vers / de;
       const lignes = []; for (let k = 1; k < vers; k++) if (k % f) lignes.push(-W / 2 + k * pas);
-      Object.entries({ uDe: de, uVers: vers, uA: 0, uB: -9, uDur: dur, uSensA: sa, uSensB: sb, uCalme: 0 }).forEach(([k, v]) => { u[k].value = v; }); u.tAvant.value = this.bloc.niv[s]; u.tApres.value = this.bloc.niv[s + 1];
-      const lames = lignes.length <= 2 ? lignes : [lignes[Math.floor(lignes.length / 2)]], y = H + 0.06; let vuA = -1, vuB = -1; b += durees[s]; const m0 = u.uMotif.value, m1 = [0.9, 0.7, 0.45, 0.2, 0.06, 0, 0, 0][Math.min(s, 7)];
+      Object.entries({ uDe: de, uVers: vers, uA: 0, uB: -9, uDur: dur, uSensA: sa, uSensB: sb, uCalme: 0, uEcart: vers > 24 ? 0.03 : 0.055 }).forEach(([k, v]) => { u[k].value = v; }); u.tAvant.value = this.bloc.niv[s]; u.tApres.value = this.bloc.niv[s + 1];
+      // à partir de 32×32 le visage se devine : plus de lame au-dessus, seule une vague de lumière découpe
+      const lames = vers > 24 ? [] : lignes.length <= 2 ? lignes : [lignes[Math.floor(lignes.length / 2)]], y = H + 0.06; let vuA = -1, vuB = -1; b += durees[s]; const m0 = u.uMotif.value, m1 = [0.9, 0.7, 0.45, 0.2, 0.06, 0, 0, 0][Math.min(s, 7)];
       this.emettre('surCoupe', s, nEt, 0, lignes.length);
       let bFait = false;
       await tween(reste(b), (e, p) => {
@@ -181,7 +183,7 @@ export class Scene {
     u.uDe.value = u.uVers.value = N; u.tAvant.value = u.tApres.value = this.bloc.niv[nEt]; u.uMotif.value = 0; S.ranger();
     // 4. révélation : une onde soulève les cubes et la photo devient nette ; un reflet la balaie
     b = Math.ceil(b + 0.4); await jusqua(b); this.phase = 'revele'; this.emettre('surRevele'); this.zoom = -0.9; this.secousse = 0.25;
-    for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; this.etincelle(0, H + 0.2, 0, Math.cos(a), Math.sin(a), 11); }
+    for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; const m = W / 2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); this.etincelle(Math.cos(a) * m, H, Math.sin(a) * m, Math.cos(a), Math.sin(a), 9); }   // étincelles tout autour : jamais sur le visage
     b += 3; await tween(reste(b), (e, p) => { const t = p * 3 * B / 1000; u.uVague.value = t; u.uBalai.value = lerp(-9, 14, clamp((p - 0.3) / 0.55, 0, 1)); }); u.uHD.value = 1; u.uVague.value = 0; u.uBalai.value = -99;
     // 5. les cubes se retournent en vague : la photo devient un bloc d'or (c'est l'or que le sabre tranche, jamais un visage)
     this.phase = 'or'; this.emettre('surOr'); b += 1; await tween(reste(b), (e, p) => { u.uTour.value = p; }); u.uTour.value = 1; u.uBalai.value = -9;

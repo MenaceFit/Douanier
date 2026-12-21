@@ -64,10 +64,10 @@ function lettres() {   // révélation : les lettres du pseudo sautent l'une apr
 }
 const nomSabre = (n) => 'SABRE ' + ({ JADE: 'DE JADE', RUBIS: 'DE RUBIS', GLACE: 'DE GLACE', OR: 'D\'OR', 'AMÉTHYSTE': 'D\'AMÉTHYSTE' }[n] || n);
 // un texte ne dépasse jamais de l'écran : la taille baisse jusqu'à ce qu'il tienne (large = place disponible)
-function ajuster(e, dedans, taille, large) { e.style.fontSize = taille + 'px'; const l = dedans.offsetWidth; if (l > large) e.style.fontSize = Math.floor(taille * large / l) + 'px'; }
+function tenir(e, dedans, taille, large) { e.style.fontSize = taille + 'px'; const l = dedans.offsetWidth; if (l > large) e.style.fontSize = Math.floor(taille * large / l) + 'px'; }
 function titre(txt) {
   const el = $('#titre-texte'); el.textContent = txt;
-  ajuster($('#titre'), el, txt === INCONNU ? 88 : 100, 940);
+  tenir($('#titre'), el, txt === INCONNU ? 88 : 100, 940);
 }
 
 // ---------- panneau : la règle du jeu
@@ -193,7 +193,7 @@ function bulles(n) {   // chaque paquet de taps fait monter quelques cœurs à d
 }
 async function coupDeFeu(m) {
   const f = $('#feu'); if (!f.hidden) return;   // déjà affiché : pas de doublon
-  f.querySelector('.gros').textContent = m.gros || '💥 MÉGA BLOC ! 💥'; f.querySelector('.petit').textContent = m.petit || 'grâce à vous tous : le prochain est géant'; f.hidden = false; $('#scene').classList.add('annonce');
+  f.querySelector('.gros').textContent = m.gros || '💥 MÉGA BLOC ! 💥'; f.querySelector('.petit').textContent = m.petit || 'grâce à vous tous : le prochain est géant'; f.hidden = false; $('#scene').classList.add('annonce'); tenir(f.querySelector('.gros'), f.querySelector('.gros'), 82, 960);
   sons.feu(); scene.secousse = 0.5; M((d) => d.joie()); anime($('#flash'), [{ opacity: 0.6 }, { opacity: 0 }], 500, { easing: 'ease-out' });
   bulles(30);
   await anime(f, [{ transform: 'scale(.3) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1)', opacity: 1 }], 520, { easing: 'ease-out' }).finished;

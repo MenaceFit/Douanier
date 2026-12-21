@@ -131,7 +131,7 @@ export class Bloc {
         float coeur = (1.0 - haut) * smoothstep(0.0, 0.9, 1.0 - vY / uHaut); col *= 1.0 - 0.45 * coeur;
         if (vOr > 0.5) { float s = h2(vC); vec3 g1 = mix(uOr * 0.8, uOr2, s * s); col = g1; em += g1 * 0.2 + uOr2 * 1.8 * step(0.93, h2(vC + 3.0)) * exp(-pow((pl.x + pl.y * 0.6 - uBalai) / 1.6, 2.0)); }
         float ba = exp(-pow((pl.x + pl.y * 0.6 - uBalai) / 0.55, 2.0)) * haut; em += vec3(1.0) * ba * 0.32;
-        em += uLame * gLueur * 1.9 * clamp(tm * 0.75, 0.12, 1.0); em += vPiece * uNuit * 0.16; em += texture2D(tPhoto, uv0).rgb * vHDp * haut * (1.0 - vOr) * 0.14;
+        em += uLame * gLueur * 1.9 * clamp(tm * 0.75, 0.12, 1.0); em += vPiece * uNuit * 0.16 * (1.0 - vOr); em += texture2D(tPhoto, uv0).rgb * vHDp * haut * (1.0 - vOr) * 0.14;
         diffuseColor.rgb = col;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.42, vHDp * (1.0 - vOr)); if (vOr > 0.5) roughnessFactor = 0.26;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, vHDp); if (vOr > 0.5) metalnessFactor = 0.45;')

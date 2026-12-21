@@ -3,7 +3,8 @@
 Chaque spectateur qui commente voit **sa photo de profil** devenir **un gros bloc** posé sur le billot. Un **sabre 3D** le découpe
 (1 → 2 → 4 → 8 → … → 4 096 cubes), la photo apparaît nette, les cubes se changent en or, rubis, saphir, émeraude ou améthyste, puis une
 finale les fait voler : l'éclair du sabre, les tranches, l'impact ou la tempête. Cinq décors, huit matières, sept sabres, tout est calé
-sur la musique. **La photo n'est jamais tranchée par une finale** : le bloc est déjà changé en pierre précieuse à ce moment-là.
+sur la musique. **Le sabre ne passe jamais sur un visage
+reconnaissable** : dès que la photo se devine, c'est une vague de lumière qui découpe, et le bloc est changé en pierre précieuse avant la finale.
 
 > Il remplace le live au kunai et utilise **la même adresse** (port 8766) : ta source dans LIVE Studio n'a pas à changer.
 > Ne lance pas les deux en même temps.

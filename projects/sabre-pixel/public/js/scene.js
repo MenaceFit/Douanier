@@ -218,9 +218,9 @@ export class Scene {
     // 4. révélation : une onde soulève les cubes et la photo devient nette ; un reflet la balaie
     b = Math.ceil(b + 0.4); await jusqua(b); this.phase = 'revele'; this.emettre('surRevele'); this.zoom = -0.6; this.secousse = 0.2; this.air.cache = 1; this.viser({ d: 1.0 }, 5); this.choc(0.3); this.post.u.uAberr.value = 0;
     for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; const m = W / 2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); this.etincelle(Math.cos(a) * m, H, Math.sin(a) * m, Math.cos(a), Math.sin(a), 9); }   // étincelles tout autour : jamais sur le visage
-    b += 3; await tween(reste(b), (e, p) => { const t = p * 3 * B / 1000; u.uVague.value = t; u.uEcart.value = lerp(0.03, 0.010, clamp(p * 4, 0, 1)); u.uBalai.value = lerp(-9, 14, clamp((p - 0.3) / 0.55, 0, 1)); }); u.uHD.value = 1; u.uVague.value = 0; u.uBalai.value = -99;
+    b += 3; await tween(reste(b), (e, p) => { const t = p * 3 * B / 1000; u.uVague.value = t; u.uEcart.value = lerp(0.03, 0.003, clamp(p * 4, 0, 1)); u.uBalai.value = lerp(-9, 14, clamp((p - 0.3) / 0.55, 0, 1)); }); u.uHD.value = 1; u.uVague.value = 0; u.uBalai.value = -99;
     // 5. les cubes se retournent en vague : la photo devient un bloc d'or (c'est l'or que le sabre tranche, jamais un visage)
-    this.phase = 'or'; this.emettre('surOr'); this.viser({ az: graine % 2 ? 0.09 : -0.09, el: -0.08, d: 0.95 }, 3); b += 1; await tween(reste(b), (e, p) => { u.uTour.value = p; u.uEcart.value = lerp(0.010, 0.03, p); }); this.air.cache = 0; u.uTour.value = 1; u.uBalai.value = -9;
+    this.phase = 'or'; this.emettre('surOr'); this.viser({ az: graine % 2 ? 0.09 : -0.09, el: -0.08, d: 0.95 }, 3); b += 1; await tween(reste(b), (e, p) => { u.uTour.value = p; u.uEcart.value = lerp(0.003, 0.03, p); }); this.air.cache = 0; u.uTour.value = 1; u.uBalai.value = -9;
     // 6. finale
     this.phase = 'finale'; if (finale === 'forme') this.bloc.forme(cible(forme, lettre, N)); await this[finale](B, t0 + b * B); this.phase = 'suite'; this.tSuite = 0; this.temps = 1; this.sombreCible = 1; S.ranger(); S.fourreau.visible = false; this.viser({}, 3);   // les derniers cubes finissent de voler pendant que le tour suivant arrive
   }

@@ -83,7 +83,8 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
       <div class="chiffre"><b id="c-chats">0</b><span>commentaires</span></div>
       <div class="chiffre"><b id="c-courant">—</b><span>en cours</span></div>
     </div>
-    <div id="bilan" class="etat-photos ok">🎯 Objectif : en attente du live</div>
+    <div id="bilan" style="margin-top:16px;line-height:1.5">🎯 Objectif : en attente du live</div>
+    <div id="moments" style="margin-top:8px;line-height:1.5">🎬 Moments forts : aucun pour l'instant</div>
     <div class="boutons" style="margin-top:16px">
       <button id="b-pause" class="primaire">⏸ Pause</button>
       <button data-action="suivant">⏭ Tour suivant</button>
@@ -151,7 +152,8 @@ function rendre(s) {
   $('#p-ecran').textContent = s.ecrans ? `écran du live ouvert (${s.ecrans})` : 'écran du live fermé'; $('#p-ecran').className = 'pastille ' + (s.ecrans ? 'ok' : 'ko');
   $('#c-tours').textContent = s.tours; $('#c-file').textContent = s.file.total; $('#c-chats').textContent = s.chats;
   $('#c-courant').textContent = s.courant ? s.courant.taille + '²' : '—'; $('#c-courant').title = s.courant ? s.courant.name : '';
-  const bl = s.bilan || {}, f0 = (n) => Number(n).toLocaleString('fr'); $('#bilan').textContent = (bl.abonnes ? `🎯 ${f0(bl.abonnes)}${bl.objectif ? ' / ' + f0(bl.objectif) : ''} abonnés` : '🎯 Total d\'abonnés : pas encore reçu') + ` · +${bl.nouveaux || 0} pendant ce live (${bl.parHeure || 0} par heure)` + (bl.heures ? ` · à ce rythme, encore ${f0(bl.heures)} h de live` : '') + ` · pic ${f0(bl.pic || 0)} spectateurs · ${f0(bl.connus || 0)} joueurs connus`;
+  const bl = s.bilan || {}, f0 = (n) => Number(n).toLocaleString('fr'); $('#bilan').textContent = (bl.abonnes ? `🎯 ${f0(bl.abonnes)}${bl.objectif ? ' / ' + f0(bl.objectif) : ''} abonnés` : '🎯 Total d\'abonnés : pas encore reçu') + ` · +${bl.nouveaux || 0} pendant ce live (${bl.parHeure || 0} par heure)` + (bl.heures ? ` · à ce rythme, encore ${f0(bl.heures)} h de live` : '') + ` · pic ${f0(bl.pic || 0)} spectateur(s) · ${f0(bl.connus || 0)} joueur(s) déjà connu(s)`;
+  $('#moments').textContent = (bl.moments || []).length ? '🎬 À découper en vidéo courte (temps depuis la connexion) : ' + bl.moments.map((x) => x.t + ' ' + x.texte).join(' · ') : '🎬 Moments forts : aucun pour l\'instant';
   $('#b-pause').textContent = s.pause ? '▶ Reprendre' : '⏸ Pause';
   const lc = (s.consignes || []).join('|'); if ($('#consignes').dataset.cle !== lc) { $('#consignes').dataset.cle = lc; $('#consignes').innerHTML = ''; for (const c of s.consignes || []) { const li = document.createElement('li'); li.textContent = c; $('#consignes').appendChild(li); } }
   const cv = s.courant && !s.courant.fusion ? s.courant : null, src = cv && cv.avatar || ''; $('#b-masquer').disabled = !cv; $('#b-masquer').dataset.id = cv ? cv.id : ''; $('#vu').style.visibility = src ? 'visible' : 'hidden'; if ($('#vu').getAttribute('src') !== src) $('#vu').src = src || 'data:,';

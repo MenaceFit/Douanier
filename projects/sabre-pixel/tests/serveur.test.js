@@ -251,6 +251,6 @@ test('objectif : vrai total du compte, compteur seulement (rien si le total est 
   const fs = require('fs'), os = require('os'), path = require('path'), { creerServeur } = require('../server');
   const s = creerServeur({ port: 0, demo: false, live: false, log: () => {}, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'obj-')) }); await s.demarrer();
   s.nouvelAbonne(); assert.equal(s.bilan().abonnes, null); assert.equal(s.bilan().nouveaux, 1);
-  s.poserAbonnes('9899'); s.nouvelAbonne(); assert.equal(s.bilan().abonnes, 9900); s.nouvelAbonne(9950); assert.equal(s.bilan().abonnes, 9950); assert.equal(s.bilan().objectif, 10000);
+  s.poserAbonnes('9899'); s.nouvelAbonne(); assert.equal(s.bilan().abonnes, 9900); s.nouvelAbonne(9950); assert.equal(s.bilan().abonnes, 9950); assert.equal(s.bilan().objectif, 10000); s.moment('Méga bloc'); assert.match(s.bilan().moments[0].t, /^00:00:0\d$/);
   s.poserAbonnes(undefined); assert.equal(s.bilan().abonnes, 9950); await s.arreter();
 });

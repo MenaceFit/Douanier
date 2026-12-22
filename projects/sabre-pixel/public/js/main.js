@@ -329,7 +329,8 @@ if (VIDEO) {
     if (cumul > 5000) {
       const ips = nImg / (cumul / 1000); etat.ipsMoy = Math.round(ips); cumul = 0; nImg = 0;
       if (ipsAuto && IPS > 30 && ips < IPS * 0.8) {
-        if (++ralenti >= 2) { ralenti = 0; fixerIps(30); envoyer({ type: 'erreur', texte: `ordinateur un peu juste pour 60 images/s (${Math.round(ips)}) : passage à 30 images/s` }); }
+        if (++ralenti >= 2 && window.__qualiteAuto && scene.niveau === 2) { ralenti = 0; scene.qualite(1); envoyer({ type: 'erreur', texte: `ordinateur un peu juste (${Math.round(ips)} images/s) : effets allégés, la fluidité passe d'abord` }); }   // presque invisible, bien moins que 30 images/s
+        else if (ralenti >= 2) { ralenti = 0; fixerIps(30); envoyer({ type: 'erreur', texte: `ordinateur un peu juste pour 60 images/s (${Math.round(ips)}) : passage à 30 images/s` }); }
       } else if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
         if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne' : 'basse'}` }); }
       } else ralenti = 0;

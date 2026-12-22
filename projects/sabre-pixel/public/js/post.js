@@ -37,8 +37,8 @@ export class Post {
         if (uCoupe >= 0.0) {   // l'image d'avant, tranchée : deux moitiés qui s'écartent, bord incandescent
           vec2 n = uDroite.xy, tg = vec2(-n.y, n.x); float e = uCoupe * uCoupe * (3.0 - 2.0 * uCoupe), ouv = e * 1.15, gl = e * 0.35; vec2 p = (u - 0.5) * asp;
           for (int i = 0; i < 2; i++) { float sg = i == 0 ? 1.0 : -1.0; vec2 po = p - sg * (n * ouv + tg * gl); float cote = (dot(po, n) - uDroite.z) * sg; vec2 w = po / asp + 0.5;
-            if (cote > 0.0 && w.x > 0.0 && w.x < 1.0 && w.y > 0.0 && w.y < 1.0) { s = texture2D(tF, w).rgb * (0.86 - 0.3 * e); s = mix(s, vec3(1.0), 0.85 * exp(-cote * 160.0)) + srgb(uLame) * 0.9 * exp(-cote * 26.0) * (1.0 - e * 0.5); }
-            else if (cote <= 0.0) s *= 1.0 - 0.45 * exp(cote * 14.0) * (1.0 - e); }
+            if (cote > 0.0) { s = texture2D(tF, w).rgb * (0.86 - 0.3 * e); s = mix(s, vec3(1.0), 0.85 * exp(-cote * 160.0)) + srgb(uLame) * 0.9 * exp(-cote * 26.0) * (1.0 - e * 0.5); }
+            else s *= 1.0 - 0.45 * exp(cote * 14.0) * (1.0 - e); }
         }
         s += (fract(sin(dot(gl_FragCoord.xy + uTemps, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;   // évite les bandes dans les dégradés
         gl_FragColor = vec4(s, 1.0); }`, this.u);

@@ -118,6 +118,8 @@ Aucun réglage ne garantit zéro restriction : c'est TikTok qui décide.
   rythme : compare tes soirées et garde ce qui marche. Si le total ne s'affiche pas, TikTok ne l'a pas envoyé : le jeu marche quand même.
 - **Les ceintures** (blanche, jaune, orange, verte, bleue, marron, noire) montent avec le nombre de passages (2, 4, 7, 12, 20, 35) et sont
   retenues d'un live à l'autre. C'est la raison de revenir demain : dis-le à la voix.
+- **🎬 Moments forts** : la régie et le fichier `donnees/moments_forts.txt` notent l'heure de chaque méga bloc, métamorphose et grande fusion (temps
+  compté depuis la connexion du jeu au live). Ouvre la rediffusion dans TikTok, va à ce moment, coupe 6 à 10 s : ta vidéo courte est prête.
 - **Annonce la suite** : « grande fusion dans 3 photos, restez, vous êtes dedans ». Le compte à rebours est à l'écran.
 
 ## La mascotte Mochi

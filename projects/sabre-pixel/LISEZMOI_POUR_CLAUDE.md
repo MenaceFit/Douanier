@@ -99,6 +99,8 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
   120 jours, 20 000 au plus ; rien en démo). `CEINTURES` : 1, 2, 4, 7, 12, 20, 35. Uniquement les passages : jamais abonnement, partage ou cadeau.
 - `objectif_abonnes` (10000) : vrai total (`roomInfo.data.owner.follow_info.follower_count`, puis `followCount` / +1 par FOLLOW). Simple compteur
   dans la ligne qui alterne ; caché si le total est inconnu. Champs non vérifiés sur un vrai live. `bilan()` → régie 🎯.
+- `moment(texte)` : fusion, méga bloc, métamorphose, sabre qui évolue → régie 🎬 et `donnees/moments_forts.txt` (temps depuis la connexion au live).
+- `#file-regle` : la règle du jeu, visible en permanence. Vidéo de démo : `DEMO_ABONNES=0`, jamais un faux total d'abonnés dans une vidéo publiable.
 
 ## Règles
 - Démo refusée pendant un vrai live (pas de faux spectateurs). L'écran ne demande jamais de cadeau.
@@ -132,5 +134,5 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
   une image par seconde (≈ 1 min) pour contrôler avant le rendu complet. `SP_FORCE` / `SP_VOTE_MS` : fusion, vote et jauge rapprochés.
 
 ## Cadence (20/12)
-`images_par_seconde=auto` → 60 i/s, repli à 30 si < 48 i/s pendant 10 s, puis la qualité baisse. `?ips=` gagne.
+`images_par_seconde=auto` → 60 i/s ; trop lent : effets allégés (niveau 1) d'abord, puis repli à 30 si < 48 i/s pendant 10 s, puis la qualité baisse. `?ips=` gagne.
 Le GPU du PC de l'utilisateur n'est pas mesurable ici (swiftshader). Vidéo de démo à 60 i/s : `node scripts/video_demo.js 30` (60 i/s par défaut).

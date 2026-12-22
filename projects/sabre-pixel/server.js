@@ -246,7 +246,8 @@ function creerServeur(options = {}) {
     courant = { id: e.id, name: e.name, avatar: e.avatar, taille: e.taille, theme, matiere: matiereDe(e.id), choisie: voeux.has(e.id), finale: finaleSuivante(), n: nTours, pourquoi: e.pourquoi, turbo, passage: (passages.get(e.id) || 0) + 1, ceinture: ceinture(e.id), devines: [], feu, acier: forge.i, debut: Date.now() };
     log(`[TOUR ${nTours}] ${e.name} · ${e.taille}×${e.taille} (${e.pourquoi}) · reste ${file.total}`);
     voeux.delete(e.id); if (courant.ceinture.neuf) dire(`${e.name} passe CEINTURE ${courant.ceinture.nom} : félicite cette personne.`);
-    if (forge.neuf) { log(`[SABRE] ${forge.nom}`); dire(`Le sabre vient d'évoluer : ${forge.nom} ! Félicite tout le live.`); envoyerTous({ type: 'acier', ...forge }); }
+    if (feu) moment('Méga bloc'); else if (courant.finale === 'forme') moment('Métamorphose');
+    if (forge.neuf) { moment(`Le sabre évolue : ${forge.nom}`); log(`[SABRE] ${forge.nom}`); dire(`Le sabre vient d'évoluer : ${forge.nom} ! Félicite tout le live.`); envoyerTous({ type: 'acier', ...forge }); }
     envoyerTous({ type: 'tour', ...courant }); envoyerTous({ type: 'fusion_dans', n: fusionDans(), sabre: sabre() });
     if (REG.voteTous > 0 && nTours % REG.voteTous === 0) lancerVote();
     clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.id === e.id) { log('[TOUR] pas de fin reçue de la page : suivant'); terminerTour(); } }, o.finTourMaxMs);
@@ -267,7 +268,7 @@ function creerServeur(options = {}) {
   function lancerFusion() {
     nDepuisFusion = 0; nTours++; theme = (theme + 1) % THEMES; const n = historique.length >= 16 ? 4 : historique.length >= 9 ? 3 : 2, gens = historique.slice(-n * n);
     courant = { id: 'fusion#' + nTours, name: 'VOUS TOUS !', avatar: null, gens: gens.map(({ id, name, avatar }) => ({ id, name, avatar })), cases: n, taille: n === 3 ? 96 : 128, theme, matiere: 'laque', finale: 'forme', n: nTours, pourquoi: 'fusion', turbo: 1, acier: iAcier, debut: 0 };
-    log(`[GRANDE FUSION] ${gens.length} personnes`); envoyerTous({ type: 'tour', ...courant }); envoyerTous({ type: 'fusion_dans', n: fusionDans(), sabre: sabre() });
+    moment(`Grande fusion, ${gens.length} photos`); log(`[GRANDE FUSION] ${gens.length} personnes`); envoyerTous({ type: 'tour', ...courant }); envoyerTous({ type: 'fusion_dans', n: fusionDans(), sabre: sabre() });
     clearTimeout(finTour); finTour = setTimeout(() => { if (courant && courant.pourquoi === 'fusion') terminerTour(); }, o.finTourMaxMs);
   }
   // ---------- prompteur de la régie : quoi dire maintenant (la présence du créateur est ce qui protège le mieux le live)
@@ -298,12 +299,16 @@ function creerServeur(options = {}) {
     return { i, nom: CEINTURES[i][1], n, neuf: i > 0 && rang(av) < i, dans: CEINTURES[i + 1] ? CEINTURES[i + 1][0] - n : 0, suivante: CEINTURES[i + 1] ? CEINTURES[i + 1][1] : null };
   }
   // ---------- objectif d'abonnés : simple compteur (le vrai total du compte), sans rien demander ni rien donner en échange
-  const suivi = { abonnes: demo ? 9874 : null, nouveaux: 0, pic: 0, debut: Date.now() };
+  const suivi = { abonnes: demo ? +(process.env.DEMO_ABONNES ?? 9874) || null : null, nouveaux: 0, pic: 0, debut: Date.now() };
   const objectif = () => (REG.objectif > 0 && suivi.abonnes ? { abonnes: suivi.abonnes, but: REG.objectif } : null);
   const poserAbonnes = (v) => { v = +v; if (Number.isFinite(v) && v > 0) { suivi.abonnes = v; envoyerTous({ type: 'objectif', objectif: objectif() }); } };
   function nouvelAbonne(total) { suivi.nouveaux++; const av = suivi.abonnes; if (+total > 0) suivi.abonnes = +total; else if (av) suivi.abonnes++; if (!suivi.abonnes) return; const p = suivi.abonnes >= 1000 ? 100 : 50; envoyerTous({ type: 'objectif', objectif: objectif() });
     if (av && Math.floor(av / p) < Math.floor(suivi.abonnes / p)) { const n = Math.floor(suivi.abonnes / p) * p; dire(`On vient de passer ${n} abonnés : remercie tout le monde.`); envoyerTous({ type: 'notif', prio: true, texte: `🎉 ${n.toLocaleString('fr')} : merci à vous tous !` }); } }
-  const bilan = () => { const h = Math.max(1 / 6, (Date.now() - suivi.debut) / 36e5), parHeure = suivi.nouveaux / h, reste = suivi.abonnes && REG.objectif ? Math.max(0, REG.objectif - suivi.abonnes) : null; return { abonnes: suivi.abonnes, objectif: REG.objectif, nouveaux: suivi.nouveaux, pic: suivi.pic, parHeure: Math.round(parHeure * 10) / 10, heures: reste !== null && parHeure > 0 ? Math.ceil(reste / parHeure) : null, connus: carnet.size }; };
+  // ---------- moments forts : l'heure exacte dans le live (pour retrouver le passage dans la rediffusion et en faire une vidéo courte)
+  const F_MOMENTS = path.join(o.donnees, 'moments_forts.txt'), moments = [];
+  function moment(texte) { const s = Math.max(0, Math.floor((Date.now() - suivi.debut) / 1000)), t = [s / 3600, (s / 60) % 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'); moments.unshift({ t, texte }); if (moments.length > 30) moments.pop(); if (!demo) fs.appendFile(F_MOMENTS, `${t}  ${texte}\n`, () => {}); }
+  const nouveauCarnet = () => { suivi.debut = Date.now(); suivi.nouveaux = 0; suivi.pic = 0; moments.length = 0; if (!demo) fs.appendFile(F_MOMENTS, `\n=== connecté au live le ${new Date().toLocaleString('fr')} (les heures partent d'ici) ===\n`, () => {}); };
+  const bilan = () => { const h = Math.max(1 / 6, (Date.now() - suivi.debut) / 36e5), parHeure = suivi.nouveaux / h, reste = suivi.abonnes && REG.objectif ? Math.max(0, REG.objectif - suivi.abonnes) : null; return { abonnes: suivi.abonnes, objectif: REG.objectif, nouveaux: suivi.nouveaux, pic: suivi.pic, parHeure: Math.round(parHeure * 10) / 10, heures: reste !== null && parHeure > 0 ? Math.ceil(reste / parHeure) : null, connus: carnet.size, moments: moments.slice(0, 6) }; };
   const historique = [];   // derniers passés {id, name, avatar}
   let tRediff = null, nRediff = 0;
   function prevoirRediff() {
@@ -516,7 +521,7 @@ function creerServeur(options = {}) {
         const s = await conn.connect();
         log(`\n✅ CONNECTÉ au live de @${o.utilisateur} (room ${s.roomId}).\n   Écris un commentaire dans ton live : il doit apparaître ici sous la forme [CHAT] … puis [TOUR] ….\n`);
         { const w = s.roomInfo?.data?.owner || s.roomInfo?.owner || {}, f = w.follow_info || w.followInfo || {}; poserAbonnes(f.follower_count ?? f.followerCount); }
-        if (s.roomId !== lastRoom) { if (lastRoom) { file.vider(); cumulCadeaux.clear(); envoyerFile(); log('Nouveau live : file remise à zéro'); } lastRoom = s.roomId; }
+        if (s.roomId !== lastRoom) { if (lastRoom) { file.vider(); cumulCadeaux.clear(); envoyerFile(); log('Nouveau live : file remise à zéro'); } lastRoom = s.roomId; nouveauCarnet(); }
       } catch (e) { log(`⏳ Pas connecté au live de @${o.utilisateur} : ${aideConnexion(e)} — nouvel essai dans 20 s`); setTimeout(essayer, 20000); }
     }
     essayer();
@@ -560,7 +565,7 @@ function creerServeur(options = {}) {
     for (const c of wss.clients) try { c.terminate(); } catch {}
     return new Promise((ok) => { wss.close(); server.close(() => ok()); });
   }
-  return { demarrer, arreter, masquer, consignes, fusionDans, ceinture, ecrireCeintures, nouvelAbonne, poserAbonnes, bilan, chat, follow, cadeau, regie, bienvenue, devine, like, partage, lancerVote, finirVote, attenteTxt, jauge: msgJauge, top, courantPublic: () => courant, file, server, wss, reglages: () => REG, courant: () => courant, imgSrc, toUser, lireCadeau };
+  return { demarrer, arreter, masquer, consignes, fusionDans, ceinture, ecrireCeintures, nouvelAbonne, poserAbonnes, bilan, moment, chat, follow, cadeau, regie, bienvenue, devine, like, partage, lancerVote, finirVote, attenteTxt, jauge: msgJauge, top, courantPublic: () => courant, file, server, wss, reglages: () => REG, courant: () => courant, imgSrc, toUser, lireCadeau };
 }
 
 function lirePseudo() {

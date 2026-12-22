@@ -41,6 +41,7 @@ function preparer(partition) {
   const port = await portLibre();
   const env = { ...process.env, PORT: String(port), GRAINE: process.env.GRAINE || '7', FIN_TOUR_MS: '600000', DONNEES_DIR: path.join(TMP, 'donnees'),
     SP_FORCE: process.env.SP_FORCE || JSON.stringify({ voteTous: 3, fusionTous: 4, jaugeLikes: 130, pasAcier: 0.25 }), SP_VOTE_MS: process.env.SP_VOTE_MS || '9000' };   // démo courte : vote, méga bloc et grande fusion visibles
+  env.DEMO_ABONNES = env.DEMO_ABONNES ?? '0';   // jamais un faux nombre d'abonnés dans une vidéo qui peut être publiée
   const srv = spawn(process.execPath, ['server.js', '--demo'], { cwd: DIR, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; srv.stdout.on('data', (d) => { log += d; }); srv.stderr.on('data', (d) => { log += d; });
   const navs = [], erreurs = [], t0 = Date.now(), dt = () => Math.round((Date.now() - t0) / 1000) + ' s';

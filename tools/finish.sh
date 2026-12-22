@@ -16,7 +16,8 @@ GAIN=$(python3 -c "print(round(${LUFS} - $(g input_i), 2))")
 if python3 -c "import sys; sys.exit(0 if $(g input_tp) + ${GAIN} <= -1.6 else 1)"; then
   AF="volume=${GAIN}dB,aresample=48000"
 else
-  AF="loudnorm=I=${LUFS}:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000"
+  # crêtes trop hautes : gain puis limiteur suréchantillonné (loudnorm laissait passer -0,8 dBTP après l'AAC)
+  AF="volume=${GAIN}dB,aresample=192000,alimiter=limit=0.76:level=false:attack=3:release=80,aresample=48000"
 fi
 ffmpeg -hide_banner -v error -y -i "$IN" \
   -af "$AF" \

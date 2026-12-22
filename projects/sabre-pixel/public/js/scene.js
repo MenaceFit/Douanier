@@ -30,7 +30,7 @@ export const THEMES = [
 // la pierre dans laquelle la photo se change avant la finale (change à chaque tour)
 export const PIERRES = [['#ffab1a', '#ffe98a'], ['#f01436', '#ff8a9a'], ['#1668ff', '#8ad4ff'], ['#0fc46a', '#b4ffcf'], ['#9a3dff', '#e6b8ff']];
 // pierres qui ressortent sur chaque décor (la première sert à la grande fusion)
-const ACCORDS = [[1, 2, 3], [1, 4, 0], [2, 0, 4], [3, 2, 0], [4, 0, 1]];
+const ACCORDS = [[1, 2, 3], [1, 4, 0], [2, 4, 0], [3, 2, 0], [4, 0, 1]];
 const NE = 620, NI = 520, NT = 160;      // éclats, étincelles, traits de lumière au plus
 
 // studio photo : grande lumière douce en haut, deux bandes nettes (reflets qui glissent sur la lame et sur les cubes), sol sombre

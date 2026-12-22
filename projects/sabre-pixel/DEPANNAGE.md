@@ -100,6 +100,11 @@ tout doit être vert) :
 9. **Si une restriction tombe** : ouvre la notification, lis le motif, et fais appel depuis cette notification si tu penses que c'est une
    erreur. Ne relance pas un live identique juste après : change d'abord ce que le motif indique.
 10. **Le sabre est un objet de jeu** : lame dessinée, qui ne coupe que des cubes. Ne montre pas de vrai couteau ni de vrai sabre à la caméra.
+11. **Ce que disent les pages de TikTok** (lues le 22/12/2026) : un effet sans visage peut être vu comme « peu d'interaction » et le live pris pour un
+   enregistrement ; il est recommandé d'être présent et à l'écran pendant tout le live ; si tu t'éloignes, mets en pause ; pas de code QR ni
+   d'infos d'une autre plateforme ; tu es responsable de ce que tes outils affichent. Pages : tiktok.com/live/studio/help (Community Guidelines)
+   et tiktok.com/community-guidelines (Accounts and Features).
+12. **Pour un jeu 100 % animé, ta caméra est donc la meilleure protection** : même petite, dans le cadre de Mochi.
 Aucun réglage ne garantit zéro restriction : c'est TikTok qui décide.
 
 ## Gagner des abonnés avec ce live
@@ -108,6 +113,11 @@ Aucun réglage ne garantit zéro restriction : c'est TikTok qui décide.
 - **Même heure tous les jours**, 1 à 2 heures où tu parles, plutôt que 6 heures en silence.
 - **Des vidéos courtes tirées du live** : une découpe complète + la révélation (6 à 8 s), une grande fusion, un méga bloc. Poste-en 2 ou 3
   par jour, une juste avant le live : c'est elle qui amène du monde.
+- **L'objectif 10 000** s'affiche de temps en temps en bas de l'écran avec le vrai total de ton compte (`objectif_abonnes=10000`, 0 = caché). C'est un
+  compteur, il ne demande rien. La régie (🎯) montre les abonnés gagnés pendant le live, le rythme par heure et les heures de live restantes à ce
+  rythme : compare tes soirées et garde ce qui marche. Si le total ne s'affiche pas, TikTok ne l'a pas envoyé : le jeu marche quand même.
+- **Les ceintures** (blanche, jaune, orange, verte, bleue, marron, noire) montent avec le nombre de passages (2, 4, 7, 12, 20, 35) et sont
+  retenues d'un live à l'autre. C'est la raison de revenir demain : dis-le à la voix.
 - **Annonce la suite** : « grande fusion dans 3 photos, restez, vous êtes dedans ». Le compte à rebours est à l'écran.
 
 ## La mascotte Mochi
@@ -125,6 +135,7 @@ Aucun réglage ne garantit zéro restriction : c'est TikTok qui décide.
 - **LE SABRE ÉVOLUE** : acier, jade, rubis, or, glace, améthyste, arc-en-ciel. Il progresse avec le nombre de photos découpées pendant le
   live (8, 20, 40, 70, 110, 160), pour tout le monde, et ne redescend jamais. Le compte à rebours est à l'écran. Les cadeaux n'y changent rien.
 - **Chaque commentaire et chaque like fait une petite entaille de lumière sur le bloc** : la personne voit tout de suite l'effet.
+- **5 finales** : iaï, métamorphose (les cubes sculptent l'initiale du pseudo, un cœur, une couronne…), tranches, impact, tempête.
 - **GRANDE FUSION** : tous les 15 tours, les photos des derniers passés forment un seul bloc géant.
   Le compte à rebours est affiché : c'est la raison de rester (`grande_fusion=15` dans reglages.txt, 0 = jamais).
 - **MÉGA BLOC** : les likes de tout le monde remplissent la jauge ; pleine, le prochain bloc est géant (`jauge_likes=auto`).

@@ -35,7 +35,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 @keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 #badges { position: absolute; top: 506px; left: 0; width: 1080px; display: flex; justify-content: center; gap: 12px; }
 #badges span { height: 48px; line-height: 48px; padding: 0 24px; background: var(--papier); color: var(--encre); font-size: 25px; white-space: nowrap; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
-#badges .mega { background: var(--or); } #badges .pas { background: var(--rouge); color: #fff; }
+#badges .mega { background: var(--or); } #badges .ceint { color: #fff; } #badges .c1 { background: #ffd21f; color: var(--encre); } #badges .c2 { background: #f26a12; } #badges .c3 { background: #13803f; } #badges .c4 { background: #1c54d6; } #badges .c5 { background: #7a4321; } #badges .c6 { background: #15101a; color: var(--or); } #badges .pas { background: var(--rouge); color: #fff; }
 
 /* ---------- compteur : une lame qui se remplit à chaque découpe (la pointe à droite) */
 #compteur { position: absolute; top: 1404px; left: 50%; width: 640px; height: 86px; margin-left: -320px; overflow: hidden; background: var(--encre); clip-path: polygon(0 0, 93% 0, 97.5% 26%, 100% 62%, 92% 100%, 0 100%, 2.2% 50%); text-align: center; line-height: 84px; font-size: 48px; white-space: nowrap; }

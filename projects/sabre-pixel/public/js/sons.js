@@ -16,7 +16,7 @@ export class Sons {
     this.sortie = c.createGain(); this.sortie.gain.value = 0.9;
     this.entree.connect(comp); comp.connect(lim); lim.connect(this.sortie); this.sortie.connect(c.destination);
     this.busSfx = c.createGain(); this.busSfx.gain.value = dB(-3); this.busSfx.connect(this.entree);
-    this.busMus = c.createGain(); this.busMus.gain.value = 0; this.busMus.connect(this.entree);
+    this.busMus = c.createGain(); this.busMus.gain.value = 0; this.busDuck = c.createGain(); this.busMus.connect(this.busDuck); this.busDuck.connect(this.entree);
     const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     this.bruitBuf = b;
@@ -71,14 +71,19 @@ export class Sons {
     const t = this.t;
     if (quoi === 'tempete') { for (let i = 0; i < 16; i++) { const k = i / 16, q = B * 3.4 * (1 - (1 - k) ** 1.7); this.souffle(t + q, 0.13, 0.12 + 0.16 * Math.sin(k * 3.14), 500 + k * 900, 2600 + k * 2600); } this.osc('sawtooth', 73.4, t, B * 3, 0.05, 293.7, B); }
     else if (quoi === 'impact') { this.bruit(t, B * 0.7, { f: 500, f2: 4500, q: 3, pic: 0.24, a: B * 0.6 }); this.tinte(t + B * 0.1, 1960, 0.08, 0.6); }
+    else if (quoi === 'forme') { for (let i = 0; i < 40; i++) { const k = i / 40; this.bois(t + k * B * 2.5, this.note(2 + k * 13 + (i % 3)), 0.05 + 0.07 * k, 0.03); } this.souffle(t, B * 2.4, 0.2, 300, 3800); }
     else if (quoi === 'iai') this.osc('sine', 55, t, B * 2.4, 0.2, 52, 0.3);
   }
+  bascule() { const t = this.t; this.souffle(t, 0.2, 0.42, 600, 6500); this.tinte(t + 0.05, 2700, 0.08, 0.7); this.bruit(t + 0.06, 0.32, { type: 'lowpass', f: 1500, f2: 180, pic: 0.28, a: 0.02 }); }   // l'écran est tranché, le tour suivant arrive
+  forme() { const t = this.t; this.taiko(t, 64, 0.85, 0.6); [0, 3, 5, 8, 10, 13].forEach((n, i) => { const f = this.note(n + 2); this.osc('triangle', f, t + i * 0.05, 0.9, 0.17, null, 0.002); this.osc('sine', f * 2, t + i * 0.05, 0.5, 0.07, null, 0.002); }); this.tinte(t + 0.3, 3136, 0.08, 1.4); }   // la forme est complète
+  baisse(d = 1) { const g = this.busDuck.gain, t = this.t; g.setTargetAtTime(0.32, t, 0.04); g.setTargetAtTime(1, t + d, 0.25); }   // la musique s'efface un instant pour laisser parler l'impact
   trait(i = 0) { const t = this.t; this.souffle(t, 0.09, 0.38, 1200, 7000); this.tinte(t + 0.03, 2500 + i * 330, 0.09, 0.5); this.bruit(t + 0.02, 0.03, { type: 'highpass', f: 4200, pic: 0.25, a: 0.001 }); }   // coup d'éclair
   clic() { const t = this.t; this.bois(t, 1500, 0.5, 0.05); this.bois(t + 0.012, 420, 0.5, 0.09); this.tinte(t, 3300, 0.1, 0.9); this.bruit(t + 0.03, 0.4, { type: 'lowpass', f: 700, f2: 160, pic: 0.35, a: 0.02 }); }   // la garde touche le fourreau, le bloc s'ouvre
   tranche(i = 0, n = 8) { const t = this.t; this.souffle(t, 0.1, 0.34, 900, 5600); this.taiko(t + 0.02, 100 + i * 6, 0.42, 0.18); this.osc('triangle', this.note(i + 3), t + 0.03, 0.16, 0.17, null, 0.002); for (let k = 0; k < 6; k++) this.bois(t + 0.08 + k * 0.018, 800 + Math.random() * 900, 0.09, 0.03); }
   boom(quoi = 'iai') {
     const t = this.t; if (quoi === 'tranches') { this.taiko(t, 72, 0.6, 0.5); this.tinte(t, 2349, 0.08, 1); return; }
     if (quoi === 'tempete') { this.taiko(t, 66, 0.7, 0.6); for (let i = 0; i < 26; i++) this.bois(t + i * 0.045, this.note(Math.random() * 12), 0.07, 0.03); return; }
+    this.baisse(0.8); this.osc('sine', 74, t + 0.02, 1.1, 0.42, 33, 0.01);   // grave du ralenti
     this.taiko(t, quoi === 'impact' ? 58 : 66, 1, 0.75); this.bruit(t, 0.7, { type: 'lowpass', f: 5200, f2: 260, pic: 0.5, a: 0.002 }); if (quoi === 'impact') this.tinte(t, 1470, 0.14, 1.4);
     for (let i = 0; i < 34; i++) this.bois(t + 0.05 + Math.random() ** 1.4 * 0.95, 700 + Math.random() * 1900, 0.10 * (1 - i / 60), 0.03);   // pluie de cubes
   }
@@ -123,7 +128,7 @@ export class Sons {
 }
 
 // ---------- mode vidéo : les sons sont notés puis rejoués hors ligne, calés à l'image près
-const BRUITAGES = ['pose', 'degaine', 'coupe', 'tic', 'passe', 'revele', 'or', 'doigt', 'charge', 'trait', 'clic', 'tranche', 'boom', 'notif', 'feu', 'vote'];
+const BRUITAGES = ['pose', 'degaine', 'coupe', 'tic', 'passe', 'revele', 'or', 'doigt', 'charge', 'trait', 'clic', 'tranche', 'boom', 'notif', 'feu', 'vote', 'bascule', 'forme'];
 export class JournalSons {
   constructor() { this.journal = []; this.pret = true; this.debloquer = () => {}; }
   noter(nom, ...args) { this.journal.push({ t: now() / 1000, nom, args }); }

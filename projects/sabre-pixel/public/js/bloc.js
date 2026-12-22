@@ -22,14 +22,14 @@ float neuf(float L, float s, float axe){ if (L < 0.5 || L > uN - 0.5 || reste(L 
 `;
 const SOMMET = `
 attribute vec2 aCel; ${COMMUN}
-uniform sampler2D tAvant, tApres; uniform vec4 uLigne[7]; uniform float uGlisse, uEclat, uTemp, uMode, uHD, uVague, uTour, uGraine, uCubes, uChute, uSaut;
-flat varying vec4 vBord; flat varying vec3 vPiece, vFine; flat varying vec2 vC; varying vec2 vPl; varying float vHaut, vY, vHDp, vOr, vVu;
+uniform sampler2D tAvant, tApres; uniform vec4 uLigne[7]; uniform float uGlisse, uEclat, uTemp, uMode, uHD, uVague, uTour, uGraine, uCubes, uChute, uSaut, uForme, uTourne; uniform sampler2D tForme;
+flat varying vec4 vBord; flat varying vec3 vPiece, vFine; flat varying vec2 vC; varying vec2 vPl; varying float vHaut, vY, vHDp, vOr, vVu; varying vec3 vPf;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uGraine) * 43758.5453); }
 mat3 rot(vec3 a, float t){ float c = cos(t), s = sin(t); return mat3(c + a.x*a.x*(1.-c), a.y*a.x*(1.-c)+a.z*s, a.z*a.x*(1.-c)-a.y*s, a.x*a.y*(1.-c)-a.z*s, c + a.y*a.y*(1.-c), a.z*a.y*(1.-c)+a.x*s, a.x*a.z*(1.-c)+a.y*s, a.y*a.z*(1.-c)-a.x*s, c + a.z*a.z*(1.-c)); }
 float ressort(float t){ return t <= 0.0 ? 0.0 : 1.0 - exp(-7.5 * t) * cos(17.0 * t); }
 float rebond(float t){ return t <= 0.0 ? 0.0 : exp(-6.0 * t) * sin(min(t * 13.0, 12.566)); }
 void former(out vec3 P, out vec3 Nn) {
-  float sx = position.x, a = position.y, sz = position.z, c = W / uN; vec2 id = aCel, cc = (id + 0.5) / uN; vC = id;
+  float sx = position.x, a = position.y, sz = position.z, c = W / uN; vec2 id = aCel, cc = (id + 0.5) / uN; vC = id; vPf = vec3(0.0);
   float pa = pasDe(), pb = pasVers();
   vec2 A = (floor(id / pa + 0.001) + 0.5) * pa * c - W * 0.5, B = (floor(id / pb + 0.001) + 0.5) * pb * c - W * 0.5;    // centres du morceau avant / après
   float Lx = id.x + (sx > 0.0 ? 1.0 : 0.0), Lz = id.y + (sz > 0.0 ? 1.0 : 0.0);
@@ -64,7 +64,15 @@ void former(out vec3 P, out vec3 Nn) {
   vec3 cen = vec3(co.x, uHaut - hc * 0.5 + uSaut, co.z); vec3 dep = vec3(0.0); vVu = 1.0; float hr = h1(id), hs = h1(id + 7.3);
   if (uGlisse > 0.0) { for (int i = 0; i < 7; i++) { vec4 L = uLigne[i]; if (L.w == 0.0) continue; float s = sign(dot(co.xz, L.xy) - L.z); dep.xz += s * L.xy * 0.17 * uGlisse + s * vec2(-L.y, L.x) * 0.3 * L.w * uGlisse; } }
   float te = -1.0; vec3 v = vec3(0.0); float g = 26.0;
-  if (uEclat > 0.0) {
+  if (uForme > 0.0) {   // métamorphose : chaque cube s'envole en arc et prend sa place dans la forme, qui tourne face au spectateur
+    vec4 F0 = texelFetch(tForme, ivec2(id), 0); float kf = clamp((uForme - 0.32 * hr - 0.045 * dc) / 0.62, 0.0, 1.0); kf = kf * kf * (3.0 - 2.0 * kf);
+    float ct = cos(uTourne), st = sin(uTourne); mat3 T0 = mat3(ct, 0.0, -st, 0.0, 1.0, 0.0, st, 0.0, ct), V0 = mat3(1.0, 0.0, 0.0, 0.0, 0.414, -0.910, 0.0, 0.910, 0.414);
+    vec3 of = V0 * (T0 * F0.xyz), C0 = vec3(0.0, 2.4, 0.55), but = C0 + of, arc = vec3(-co.z, 0.0, co.x) * 0.45 * sin(kf * 3.1416) + vec3(0.0, (1.2 + 2.6 * hs) * sin(kf * 3.1416), 0.0);
+    vPf = vec3(F0.x, -F0.y, kf); vec3 l0 = (p - cen) * mix(1.0, min(1.0, F0.w / c * 0.97), kf); mat3 K0 = V0 * T0 * rot(normalize(vec3(-F0.y, F0.x, 0.001)), length(F0.xy) * 0.16 * step(0.0, F0.z)); vec3 lf = K0 * vec3(l0.x, -l0.z, l0.y), nf0 = K0 * vec3(n.x, -n.z, n.y); mat3 Kt = rot(normalize(vec3(hr - 0.5, 0.4, hs - 0.5)), (1.0 - kf) * 9.0 * step(0.001, kf));
+    vec3 c1 = mix(cen, but, kf) + arc; p = c1 + (kf > 0.0 ? Kt * mix(l0, lf, step(0.001, kf)) : l0); n = kf > 0.0 ? Kt * nf0 : n; cen = c1;
+    if (uEclat > 0.0 && uMode > 3.5) { te = uEclat - 0.05 * hr; v = normalize(of + vec3(0.0, 0.6, 0.0)) * (5.0 + 9.0 * hs) + vec3(0.0, 3.0, 0.0); g = 15.0; }
+  }
+  if (uEclat > 0.0 && uMode < 3.5) {
     vec2 dir = co.xz / (dc + 0.35);
     if (uMode < 0.5) { te = uEclat; v = vec3(dir.x * (3.0 + 7.0 * hr) + dep.x * 4.0, 7.0 + 9.0 * hs - dc * 0.6, dir.y * (3.0 + 7.0 * hr) + dep.z * 4.0); }                      // iaï : tout s'envole d'un coup
     else if (uMode > 2.5) { te = uEclat - dc * 0.055; v = vec3(dir.x * (2.0 + 8.0 * hr), 6.0 + 11.0 * hs, dir.y * (2.0 + 8.0 * hr)); }                                             // impact : onde de choc
@@ -89,7 +97,7 @@ export class Bloc {
   constructor(scene) {
     this.scene = scene;
     const U = this.u = { uN: { value: 64 }, uDe: { value: 1 }, uVers: { value: 1 }, uA: { value: 9 }, uB: { value: 9 }, uDur: { value: 0.2 }, uSensA: { value: 1 }, uSensB: { value: 1 }, uEcart: { value: 0.06 }, uFin: { value: 0 }, uCell: { value: 1 }, uHaut: { value: H }, uCalme: { value: 1 },
-      tAvant: { value: null }, tApres: { value: null }, tPhoto: { value: null }, uLigne: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uGlisse: { value: 0 }, uEclat: { value: 0 }, uTemp: { value: 0 }, uMode: { value: 0 }, uHD: { value: 0 }, uVague: { value: 0 }, uTour: { value: 0 }, uGraine: { value: 0 }, uCubes: { value: 0 }, uChute: { value: 0.1 }, uSaut: { value: 0 },
+      tAvant: { value: null }, tApres: { value: null }, tPhoto: { value: null }, uLigne: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uGlisse: { value: 0 }, uEclat: { value: 0 }, uTemp: { value: 0 }, uMode: { value: 0 }, uHD: { value: 0 }, uVague: { value: 0 }, uTour: { value: 0 }, uGraine: { value: 0 }, uCubes: { value: 0 }, uChute: { value: 0.1 }, uSaut: { value: 0 }, uForme: { value: 0 }, uTourne: { value: 0 }, tForme: { value: null },
       uLame: { value: new THREE.Color('#9fd8ff') }, uOr: { value: new THREE.Color('#ffb52e') }, uOr2: { value: new THREE.Color('#ffe27a') }, uMat: { value: 0 }, uMotif: { value: 1 }, uBalai: { value: -99 }, uNuit: { value: 0 } };
     const m = this.mat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 });
     m.onBeforeCompile = (s) => {
@@ -97,13 +105,14 @@ export class Bloc {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOMMET)
         .replace('#include <beginnormal_vertex>', 'vec3 P_, N_; former(P_, N_); vec3 objectNormal = N_;').replace('#include <begin_vertex>', 'vec3 transformed = P_;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        ${COMMUN} uniform sampler2D tPhoto; uniform vec3 uLame, uOr, uOr2; uniform float uMat, uMotif, uBalai, uNuit, uGraine;
-        flat varying vec4 vBord; flat varying vec3 vPiece, vFine; flat varying vec2 vC; varying vec2 vPl; varying float vHaut, vY, vHDp, vOr, vVu;
+        ${COMMUN} uniform sampler2D tPhoto; uniform vec3 uLame, uOr, uOr2; uniform float uHD, uTemp, uEclat, uForme; uniform float uMat, uMotif, uBalai, uNuit, uGraine;
+        flat varying vec4 vBord; flat varying vec3 vPiece, vFine; flat varying vec2 vC; varying vec2 vPl; varying float vHaut, vY, vHDp, vOr, vVu; varying vec3 vPf;
         float h2(vec2 p){ return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
         float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
         float fbm(vec2 p){ float a = 0.0, k = 0.5; for (int i = 0; i < 4; i++) { a += k * bruit(p); p = p * 2.03 + 11.7; k *= 0.5; } return a; }
         float veine(vec2 p){ vec2 q = p + 1.4 * vec2(fbm(p * 0.9), fbm(p * 0.9 + 5.2)); return 1.0 - smoothstep(0.0, 0.05, abs(fbm(q * 0.9) - 0.48)); }
-        float gLueur, gBord; vec3 gBiseau;`)
+        float gLueur, gBord, gFac; vec3 gBiseau, gTaille;
+        vec4 facette(vec2 p){ vec2 i = floor(p), f = fract(p), g0 = vec2(0.0); float d1 = 9.0, d2 = 9.0; vec2 id0 = i; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(h2(i + g), h2(i + g + 31.7)) * 0.86 + 0.07; float d = dot(g + o - f, g + o - f); if (d < d1) { d2 = d1; d1 = d; id0 = i + g; } else if (d < d2) d2 = d; } return vec4(id0, sqrt(d2) - sqrt(d1), d1); }`)
         .replace('#include <color_fragment>', `
         if (vVu < 0.5) discard;
         vec2 pl = clamp(vPl, vec2(-W * 0.5), vec2(W * 0.5)), uv0 = pl / W + 0.5; float c0 = W / uN; vec4 bd = vBord * c0 - W * 0.5;
@@ -111,7 +120,7 @@ export class Bloc {
         vec4 o = vec4(ouvre(vBord.x, s0x, 0.0), ouvre(vBord.y, s0z, 1.0), ouvre(vBord.z, s0x, 0.0), ouvre(vBord.w, s0z, 1.0));
         vec4 nf = vec4(neuf(vBord.x, s0x, 0.0), neuf(vBord.y, s0z, 1.0), neuf(vBord.z, s0x, 0.0), neuf(vBord.w, s0z, 1.0));
         float tm = (vBord.z - vBord.x) * c0, R = clamp(tm * 0.17, 0.02, 0.17); vec4 di = vec4(pl.x - bd.x, pl.y - bd.y, bd.z - pl.x, bd.w - pl.y);
-        vec4 pr = clamp(1.0 - di / R, 0.0, 1.0); pr *= pr * o; gBiseau = vec3(pr.z - pr.x, 0.0, pr.w - pr.y) * haut * (1.0 - vOr * 0.4);
+        vec4 pr = clamp(1.0 - di / R, 0.0, 1.0); pr *= pr * o; gBiseau = vec3(pr.z - pr.x, 0.0, pr.w - pr.y) * haut * (1.0 - vOr * 0.6) * (1.0 - vHDp * 0.45) * (1.0 - 0.8 * vPf.z); gTaille = vec3(0.0);
         gBord = max(max(pr.x, pr.y), max(pr.z, pr.w));
         vec4 lu = exp(-di / (R * 1.1 + 0.02)) * nf; gLueur = max(max(lu.x, lu.y), max(lu.z, lu.w)) * mix(0.75, 1.0, haut);
         vec3 col = mix(vPiece, texture2D(tPhoto, uv0).rgb, vHDp * haut);
@@ -129,13 +138,17 @@ export class Bloc {
         if (uMat > 4.5 && uMat < 5.5) { em += col * gBord * 1.1; col *= mix(1.0, 0.72, (1.0 - gBord) * (1.0 - vHDp)); }                                                                                                                                    // néon : arêtes allumées
         { float gl = clamp(1.0 - ((pl.x - bd.x) * 0.8 + (pl.y - bd.y)) / (tm * 0.95), 0.0, 1.0); em += vec3(1.0) * gl * gl * 0.10 * haut * (1.0 - vHDp) * (1.0 - vOr); }   // reflet doux en haut à gauche de chaque morceau
         float coeur = (1.0 - haut) * smoothstep(0.0, 0.9, 1.0 - vY / uHaut); col *= 1.0 - 0.45 * coeur;
-        if (vOr > 0.5) { float s = h2(vC); vec3 g1 = mix(uOr * 0.8, uOr2, s * s); col = g1; em += g1 * 0.2 + uOr2 * 1.8 * step(0.93, h2(vC + 3.0)) * exp(-pow((pl.x + pl.y * 0.6 - uBalai) / 1.6, 2.0)); }
-        float ba = exp(-pow((pl.x + pl.y * 0.6 - uBalai) / 0.55, 2.0)) * haut; em += vec3(1.0) * ba * 0.32;
-        em += uLame * gLueur * 1.9 * clamp(tm * 0.75, 0.12, 1.0); em += vPiece * uNuit * 0.16 * (1.0 - vOr); em += texture2D(tPhoto, uv0).rgb * vHDp * haut * (1.0 - vOr) * 0.14;
+        if (vOr > 0.5) {   // pierre taillée : grandes facettes, couche profonde qui glisse avec la caméra, arêtes claires, cubes qui scintillent
+          vec2 pg = mix(pl, vPf.xy, step(0.5, vPf.z)), q1 = pg * 0.62 + uGraine, pr0 = (cameraPosition.xz - vec2(0.0, 11.2)) * 0.10; vec4 f1 = facette(q1), f2 = facette(pg * 1.25 + pr0 + uGraine * 1.7); float s1 = h2(f1.xy + 2.0), s2 = h2(f2.xy + 9.0);
+          gTaille = vec3(h2(f1.xy) - 0.5, 0.0, h2(f1.xy + 5.0) - 0.5) * 0.95; float ar = exp(-f1.z * 16.0), k2 = s2 * s2;
+          col = mix(uOr * uOr * 0.18, uOr, s1 * s1); col = mix(col, uOr2, 0.6 * k2 * k2 * s1); em += uOr * (0.04 + 0.42 * k2 * s1) + uOr2 * (ar * 0.55 + 0.12 * exp(-f2.z * 22.0));
+          float sc = h2(vC + 3.0), cl = pow(max(0.0, sin(uTemp * (2.0 + 3.0 * sc) + sc * 90.0)), 24.0); em += uOr2 * step(0.90, sc) * cl * 2.6 + uOr2 * 2.2 * step(0.86, sc) * exp(-pow((pg.x + pg.y * 0.6 - uBalai) / 0.9, 2.0)); em += uOr * min(1.0, uForme) * 0.12; }
+        vec2 pb = mix(pl, vPf.xy, step(0.5, vPf.z)); float ba = exp(-pow((pb.x + pb.y * 0.6 - uBalai) / 0.42, 2.0)) * mix(haut, 1.0, vPf.z); em += vec3(1.0) * ba * (vOr > 0.5 ? 0.55 : 0.30);
+        em += mix(uLame, vec3(1.0), gLueur * gLueur * 0.6) * gLueur * 3.4 * clamp(tm * 0.75, 0.10, 1.0) * (1.0 - 0.7 * smoothstep(20.0, 40.0, uVers)); em += vPiece * uNuit * 0.16 * (1.0 - vOr); em += texture2D(tPhoto, uv0).rgb * vHDp * haut * (1.0 - vOr) * 0.14;
         diffuseColor.rgb = col;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.42, vHDp * (1.0 - vOr)); if (vOr > 0.5) roughnessFactor = 0.26;')
-        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, vHDp); if (vOr > 0.5) metalnessFactor = 0.45;')
-        .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gBiseau * 0.85 + (vOr > 0.5 ? vec3(h2(vC + 1.0) - 0.5, 0.0, h2(vC + 2.0) - 0.5) * 0.55 : vec3(0.0)), 0.0)).xyz);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.42, vHDp * (1.0 - vOr)); if (vOr > 0.5) roughnessFactor = 0.13;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, vHDp); if (vOr > 0.5) metalnessFactor = 0.3;')
+        .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gBiseau * 0.85 + (vOr > 0.5 ? gTaille + vec3(h2(vC + 1.0) - 0.5, 0.0, h2(vC + 2.0) - 0.5) * 0.10 : vec3(0.0)), 0.0)).xyz);')
         .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += em;');
     };
@@ -167,5 +180,6 @@ export class Bloc {
     const g = this.geometrie(N);
     if (!this.mesh) { this.mesh = new THREE.Mesh(g, this.mat); this.mat.shadowSide = THREE.FrontSide; this.mesh.customDepthMaterial = this.profondeur; this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.scene.add(this.mesh); } else this.mesh.geometry = g;
   }
+  forme(t) { if (this.u.tForme.value) this.u.tForme.value.dispose(); this.u.tForme.value = t; }
   montrer(o) { if (this.mesh) this.mesh.visible = o; } get actif() { return !!(this.mesh && this.mesh.visible); }
 }

@@ -3,6 +3,7 @@ import { now, attendre, anime, avancer, tic, VIDEO } from './horloge.js';
 import { Scene, THEMES, TEMPS, ACIERS } from './scene.js';
 import { Sons, JournalSons, rendreJournal } from './sons.js';
 import * as P from './portrait.js';
+import { FORMES } from './formes.js';
 
 const $ = (s) => document.querySelector(s);
 const etat = window.__etat = { pret: false, tours: 0, erreurs: [], gpu: '', phase: 'chargement', courant: null };
@@ -48,12 +49,14 @@ scene.on('surRevele', () => {
   anime(t, [{ transform: 'scale(.5) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], 420, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
   $('#compteur').classList.add('fini'); pulse($('#compteur'), 1.2);
 });
+scene.on('surBascule', () => { if (etat.tours) sons.bascule(); });
+scene.on('surForme', () => { sons.forme(); M((d) => d.joie()); });
 scene.on('surOr', () => sons.or(sonB));
 scene.on('surCharge', (quoi) => { sons.charge(quoi, sonB); M((d) => d.surprise()); });
 scene.on('surTrait', (i) => sons.trait(i));
 scene.on('surTranche', (i, n) => sons.tranche(i, n));
 scene.on('surClic', () => sons.clic());
-scene.on('surExplosion', (quoi) => { sons.boom(quoi); if (quoi === 'impact' || quoi === 'iai') anime($('#flash'), [{ opacity: 0.45 }, { opacity: 0 }], 300, { easing: 'ease-out' }); });
+scene.on('surExplosion', (quoi) => { sons.boom(quoi); if (quoi !== 'tranches' && quoi !== 'tempete') anime($('#flash'), [{ opacity: 0.22 }, { opacity: 0 }], 300, { easing: 'ease-out' }); });
 
 function pulse(el, k) { anime(el, [{ transform: `scale(${k})` }, { transform: 'scale(1)' }], 160, { easing: 'ease-out' }); }
 const INCONNU = 'DEVINE QUI ?';   // invite à deviner dans les commentaires
@@ -83,10 +86,13 @@ function majPaliers(p) {
 }
 // deux comptes à rebours qui alternent (des raisons de rester, sans rien demander) : GRANDE FUSION et évolution du sabre
 let fusionN = null, sabre = null, ligneVue = 0;
+let objectif = null; function majObjectif(x) { objectif = x || null; ligneBas(); }
 function majFusion(n, sb) { if (n !== undefined) fusionN = n; if (sb) sabre = sb; ligneBas(); }
 function ligneBas() {
   const e = $('#fusion'), l = []; if (fusionN !== null && fusionN !== undefined) l.push(['✨ GRANDE FUSION', fusionN]); if (sabre && sabre.prochain) l.push(['⚔️ ' + nomSabre(sabre.prochain), sabre.dans]);
-  e.hidden = !l.length; if (!l.length) return; const proche = l.findIndex((x) => x[1] <= 1), [t, n] = l[proche >= 0 ? proche : ligneVue % l.length], cle = t + n; if (e.dataset.cle === cle) return; e.dataset.cle = cle;
+  if (objectif) l.push(['🎯 OBJECTIF ' + fmt(objectif.but), fmt(objectif.abonnes), true]);
+  e.hidden = !l.length; if (!l.length) return; const proche = l.findIndex((x) => !x[2] && x[1] <= 1), [t, n, ob] = l[proche >= 0 && ligneVue % 2 === 0 ? proche : ligneVue % l.length], cle = t + n; if (e.dataset.cle === cle) return; e.dataset.cle = cle;
+  if (ob) { e.textContent = t + ' · '; const b = document.createElement('b'); b.textContent = n; e.appendChild(b); return; }
   e.textContent = n <= 1 ? t + ' : ' : t + ' DANS '; const b = document.createElement('b'); b.textContent = n <= 1 ? 'JUSTE APRÈS' : n; e.appendChild(b); if (n <= 3) pulse(e, 1.1);
 }
 (async () => { for (;;) { await attendre(5000); ligneVue++; ligneBas(); } })();
@@ -204,6 +210,8 @@ async function coupDeFeu(m) {
 // ---------- un tour
 const ICO = { laque: '🏮', savon: '🧼', jade: '💚', metal: '🪙', glace: '🧊', neon: '💡', lave: '🌋', chocolat: '🍫' };
 const fileTours = [];
+// forme sculptée par la finale « métamorphose » : l'initiale du pseudo une fois sur deux, sinon un symbole
+function formeDe(m, fusion) { const l = ([...String(m.name || '')].find((c) => /[\p{L}\p{N}]/u.test(c)) || '').toLocaleUpperCase('fr'), k = Math.floor((m.n || 0) / 5); return { lettre: l, forme: fusion ? 'coeur' : k % 2 === 0 && l ? 'initiale' : FORMES[1 + (k >> 1) % (FORMES.length - 1)] }; }
 async function jouer(m) {
   if (enCours) { if (enCours.id !== m.id && !fileTours.some((x) => x.id === m.id)) fileTours.push(m); return; }
   enCours = m; etat.courant = m; etat.phase = 'tour'; enAttente = false; $('#attente').hidden = true; M((d) => { d.dormir(false); d.regarder(1); });
@@ -213,13 +221,13 @@ async function jouer(m) {
     scene.preparer(src, P.pixels(src, N), N, KF.grilles(N));
     const t = $('#titre'); t.className = 'inconnu'; titre(fusion ? 'GRANDE FUSION' : INCONNU);
     const b = []; if (m.matiere && !fusion) b.push(['mat', `${ICO[m.matiere] || ''} ${m.matiere === 'metal' ? 'MÉTAL' : m.matiere === 'neon' ? 'NÉON' : m.matiere.toUpperCase()}`]);
-    if (m.feu) b.push(['mega', '💥 MÉGA BLOC']); if (m.passage > 1 && m.pourquoi !== 'rediff') b.push(['pas', `🔁 ${m.passage}e PASSAGE`]); if (m.pourquoi === 'rediff') b.push(['pas', '🔁 ENCORE !']); if (fusion) b.push(['mega', `${m.gens.length} PHOTOS, UN SEUL BLOC`]);
+    if (m.feu) b.push(['mega', '💥 MÉGA BLOC']); const ct = m.ceinture; if (ct && ct.i > 0 && m.pourquoi !== 'rediff') b.push(['ceint c' + ct.i, `🥋 ${ct.neuf ? 'NOUVELLE ' : ''}CEINTURE ${ct.nom}`]); else if (m.passage > 1 && m.pourquoi !== 'rediff') b.push(['pas', `🔁 ${m.passage}e PASSAGE`]); if (m.pourquoi === 'rediff') b.push(['pas', '🔁 ENCORE !']); if (fusion) b.push(['mega', `${m.gens.length} PHOTOS, UN SEUL BLOC`]);
     const bx = $('#badges'); bx.innerHTML = ''; for (const [c, x] of b.slice(0, 3)) { const e = document.createElement('span'); e.className = c; e.textContent = x; bx.appendChild(e); }
     $('#compteur').classList.remove('fini'); $('#compteur').hidden = false; $('#compte').textContent = '1'; $('#unite').textContent = 'CUBE'; $('#barre-plein').style.width = '0%';
     anime(t, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 260, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
     if (fusion) coupDeFeu({ gros: '✨ GRANDE FUSION ✨', petit: 'cherche ta photo dans le bloc' });
     const v = (reglages.vitesse || 1) * (m.turbo || 1); sonB = TEMPS / v / 1000;
-    await scene.tour({ vitesse: v, theme: m.theme || 0, matiere: m.matiere || 'laque', finale: m.finale || 'iai', graine: m.n || 0, acier: m.acier || 0, retard: sons.avantTemps() });
+    await scene.tour({ vitesse: v, theme: m.theme || 0, matiere: m.matiere || 'laque', finale: m.finale || 'iai', ...formeDe(m, fusion), gens: fusion, graine: m.n || 0, acier: m.acier || 0, retard: sons.avantTemps() });
     etat.tours++;
   } catch (e) { etat.erreurs.push(String(e && e.stack || e)); envoyer({ type: 'erreur', texte: 'tour : ' + e }); }
   envoyer({ type: 'fini', id: m.id, photos: P.stats }); M((d) => d.regarder(0));
@@ -256,6 +264,7 @@ function traiter(m) {
   else if (m.type === 'tour') jouer(m);
   else if (m.type === 'attente') attente();
   else if (m.type === 'doigt') { scene.tapoter(1); sonDoigt(); }
+  else if (m.type === 'objectif') majObjectif(m.objectif);
   else if (m.type === 'fusion_dans') majFusion(m.n, m.sabre);
   else if (m.type === 'masquer') cacherPhoto(m.id);
   else if (m.type === 'notif') notif(m);

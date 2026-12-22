@@ -229,9 +229,28 @@ test('matière choisie dans le chat, finales variées, photo cachée, grande fus
       if (i === 3) { assert.equal(s.masquer(), true); const m = await e.attendre((o) => o.type === 'masquer'); assert.equal(m.id, U(3).id); assert.equal(s.courant().avatar, null); assert.equal(s.courant().name, 'anonyme'); }
       assert.ok(s.consignes().length >= 1); e.envoyer({ type: 'fini', id: t.id });
     }
-    assert.equal(finales.size, 4);
+    assert.equal(finales.size, 5);
     const f = await e.attendre((o) => o.type === 'tour'); assert.equal(f.pourquoi, 'fusion'); assert.equal(f.gens.length, 9); assert.equal(f.cases, 3); assert.equal(f.gens.find((g) => g.id === U(3).id).avatar, null);
     // la photo cachée le reste au prochain live (liste enregistrée)
     assert.equal(s.toUser({ uniqueId: U(3).id, nickname: 'x' }).name, 'anonyme');
   } finally { e.fermer && e.fermer(); await s.arreter(); }
+});
+
+test('ceintures : la fidélité est retenue d\'un live à l\'autre, sans aucun nom ni identifiant en clair', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { creerServeur } = require('../server');
+  const donnees = fs.mkdtempSync(path.join(os.tmpdir(), 'ceint-')), op = { port: 0, demo: false, live: false, log: () => {}, donnees };
+  const a = creerServeur(op); await a.demarrer();
+  assert.equal(a.ceinture('lea').nom, 'BLANCHE'); a.ceinture('lea', true); assert.deepEqual([a.ceinture('lea').nom, a.ceinture('lea').neuf], ['JAUNE', true]); a.ceinture('lea', true);
+  a.follow({ id: 'tom', name: 'Tom', avatar: null }); assert.equal(a.ceinture('tom').n, 1);   // s'abonner ne fait pas monter
+  await a.arreter();
+  const brut = fs.readFileSync(path.join(donnees, 'ceintures.json'), 'utf8'); assert.ok(!/lea|tom/i.test(brut));
+  const b = creerServeur(op); await b.demarrer(); assert.equal(b.ceinture('lea').n, 3); assert.equal(b.ceinture('lea').neuf, false); await b.arreter();
+});
+
+test('objectif : vrai total du compte, compteur seulement (rien si le total est inconnu)', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { creerServeur } = require('../server');
+  const s = creerServeur({ port: 0, demo: false, live: false, log: () => {}, donnees: fs.mkdtempSync(path.join(os.tmpdir(), 'obj-')) }); await s.demarrer();
+  s.nouvelAbonne(); assert.equal(s.bilan().abonnes, null); assert.equal(s.bilan().nouveaux, 1);
+  s.poserAbonnes('9899'); s.nouvelAbonne(); assert.equal(s.bilan().abonnes, 9900); s.nouvelAbonne(9950); assert.equal(s.bilan().abonnes, 9950); assert.equal(s.bilan().objectif, 10000);
+  s.poserAbonnes(undefined); assert.equal(s.bilan().abonnes, 9950); await s.arreter();
 });

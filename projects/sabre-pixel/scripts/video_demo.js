@@ -26,13 +26,12 @@ function preparer(partition) {
     ? class { constructor() { faux = this; this.readyState = 1; setTimeout(() => this.onopen && this.onopen(), 0); } send() {} close() {} }
     : class extends Vrai { set onmessage(f) { this.addEventListener('message', (e) => attendus.push({ d: e.data, f })); } };
   window.WebSocket.OPEN = 1;
-  window.__image = async (i, dessine) => {
-    n = i;
+  window.__image = async (i, dessine, proche = true) => {
+    n = i; window.__proche = proche;
     if (partition) while (partition.length && partition[0].i <= n) { faux.onmessage({ data: partition.shift().d }); await 0; }
     else for (const m of attendus.splice(0)) { window.__partition.push({ i: n, d: m.d }); m.f({ data: m.d }); await 0; }
-    const s = window.__scene, r = s.r;
-    if (!r.__vrai) { r.__vrai = r.render.bind(r); r.render = (sc, cam) => { if (r.__dessine || (sc !== s.s && !(s.mascotte && sc === s.mascotte.s))) r.__vrai(sc, cam); }; }
-    r.__dessine = dessine;
+    const s = window.__scene; s.muet = !dessine;
+    if (!s.post.avantTrancher) s.post.avantTrancher = () => { if (window.__proche) s.post.scene(s.s, s.cam); };   // l'image tranchée est celle d'avant, même si elle n'a pas été dessinée
     await window.__pas(1000 / window.__ipsVideo);
   };
 }
@@ -60,7 +59,7 @@ function preparer(partition) {
     for (let i = 0; i < 100 && !/prêt/.test(log); i++) await sleep(100);
     // 1. partition + son
     const a = await ouvrir(null), t1 = Date.now();
-    for (let i = 0; i < N; i++) { await a.p.evaluate((k) => window.__image(k, false), i); const avance = i * 1000 / IPS - (Date.now() - t1); if (avance > 4) await sleep(avance); }
+    for (let i = 0; i < N; i++) { await a.p.evaluate((k) => window.__image(k, false, false), i); const avance = i * 1000 / IPS - (Date.now() - t1); if (avance > 4) await sleep(avance); }
     const partition = await a.p.evaluate(() => window.__partition), fin = await empreinte(a.p), et = await a.p.evaluate(() => window.__etat);
     fs.writeFileSync(path.join(TMP, 'son.wav'), Buffer.from(await a.p.evaluate((d) => window.__rendreSon(d), DUREE), 'base64'));
     await a.nav.close(); console.log(`  partition : ${partition.length} messages, ${et.tours} tours finis, son rendu (${dt()})`);
@@ -70,7 +69,7 @@ function preparer(partition) {
       const de = Math.round(N * k / NAV), a_ = Math.round(N * (k + 1) / NAV), { nav, ctx, p } = await ouvrir(partition), cdp = await ctx.newCDPSession(p);
       for (let i = 0; i < a_; i++) {
         const dessine = i >= de && i % UNE_SUR === 0;
-        await p.evaluate(([n, d]) => window.__image(n, d), [i, dessine]);
+        await p.evaluate(([n, d, q]) => window.__image(n, d, q), [i, dessine, i >= de - 120]);
         if (!dessine) continue;
         const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 93 });
         fs.writeFileSync(path.join(TMP, 'images', `${String(i / UNE_SUR).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64'));

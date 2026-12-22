@@ -50,6 +50,10 @@ export class Sabres {
     const P = (o) => new THREE.MeshPhysicalMaterial({ envMap: env, ...o });
     this.mLame = P({ color: '#fff', metalness: 0.75, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, envMapIntensity: 1.7 });
     this.mOr = P({ color: '#ffbf45', metalness: 1, roughness: 0.25, envMapIntensity: 1.6 }); this.mTresse = P({ color: '#b8141f', roughness: 0.6, sheen: 0.6, side: THREE.DoubleSide }); this.mPeau = P({ color: '#fff6e6', roughness: 0.55 }); this.mFourreau = P({ color: '#15131c', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
+    // le fil et la ligne de trempe sont faits de lumière : ils dépassent 1 et rayonnent (post.js) ; un éclat court le long de la lame
+    this.uLame = { uL: { value: new THREE.Color('#a9dcff') }, uF: { value: 1 }, uTe: { value: 0 }, uArc: { value: 0 } };
+    this.mLame.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.uLame); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uL; uniform float uF, uTe, uArc;').replace('#include <emissivemap_fragment>', `
+      { float v = vMapUv.y, x = vMapUv.x; vec3 l = mix(uL, 0.55 + 0.45 * cos(6.283 * (x * 1.2 - uTe * 0.6 + vec3(0.0, 0.33, 0.67))), uArc); float e = fract(uTe * 0.55); totalEmissiveRadiance += l * (pow(1.0 - v, 5.0) * 2.6 + 0.35 * exp(-pow((v - 0.3) / 0.09, 2.0)) + 1.5 * exp(-pow((x - e * 1.6 + 0.3) / 0.05, 2.0))) * uF; }`); };
     const gl = geoLame(), gg = geoGarde(), gp = new THREE.CapsuleGeometry(0.185, 1.95, 8, 24).rotateZ(Math.PI / 2).scale(1, 1.25, 1).translate(-1.16, 0, 0), t1 = tresse(1, 0.215), t2 = tresse(-1, 0.225), po = new THREE.CapsuleGeometry(0.215, 0.12, 8, 24).rotateZ(Math.PI / 2).scale(1, 1.25, 1).translate(-2.2, 0, 0), ha = new THREE.BoxGeometry(0.2, 0.5, 0.17).translate(0.12, 0, 0);
     for (let i = 0; i < n; i++) {
       const g = new THREE.Group(), add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m); };
@@ -58,7 +62,7 @@ export class Sabres {
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TR * 6), 3).setUsage(THREE.DynamicDrawUsage)); const uv = new Float32Array(TR * 4), ix = []; for (let k = 0; k < TR; k++) { uv.set([k / (TR - 1), 0, k / (TR - 1), 1], k * 4); if (k) { const o = k * 2; ix.push(o - 2, o - 1, o, o - 1, o + 1, o); } } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(ix);
       const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color('#a9dcff') }, f: { value: 1 } },
         vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'varying vec2 u; uniform vec3 c; uniform float f; void main(){ float a = pow(1.0 - u.x, 1.6) * (0.22 + 0.7 * pow(u.y, 4.0) + 1.1 * smoothstep(0.93, 1.0, u.y)); a *= 0.75 + 0.25 * sin(u.y * 60.0); gl_FragColor = vec4(mix(c, vec3(1.0), 0.45 * u.y * u.y * (1.0 - u.x)) * a * f, 1.0); }' });
+        fragmentShader: 'varying vec2 u; uniform vec3 c; uniform float f; void main(){ float a = pow(1.0 - u.x, 1.6) * (0.22 + 0.7 * pow(u.y, 4.0) + 1.1 * smoothstep(0.93, 1.0, u.y)); a *= 0.75 + 0.25 * sin(u.y * 60.0); gl_FragColor = vec4(mix(c, vec3(1.0), 0.45 * u.y * u.y * (1.0 - u.x)) * a * f * 1.7, 1.0); }' });
       const tr = new THREE.Mesh(geo, mt); tr.frustumCulled = false; tr.visible = false; tr.renderOrder = 6; scene.add(tr);
       this.groupes.push({ g, tr, pts: [], pose: null });
     }
@@ -73,7 +77,7 @@ export class Sabres {
   acier(i) {
     i = Math.max(0, Math.min(ACIERS.length - 1, i | 0)); if (i === this.iAcier) return; this.iAcier = i; const a = this.a = ACIERS[i];
     if (!this.tex.has(i)) this.tex.set(i, texLame(a)); this.mLame.map = this.tex.get(i); this.mLame.needsUpdate = true; this.mLame.emissive.set(a.lueur); this.mLame.emissiveIntensity = i ? 0.16 : 0.1;
-    this.mTresse.color.set(a.tresse); this.mOr.color.set(a.or); this.mFourreau.color.set(a.fourreau); this.groupes.forEach((x) => x.tr.material.uniforms.c.value.set(a.lueur));
+    this.uLame.uL.value.set(a.lueur); this.uLame.uArc.value = a.arc ? 1 : 0; this.uLame.uF.value = i ? 1.15 : 0.8; this.mTresse.color.set(a.tresse); this.mOr.color.set(a.or); this.mFourreau.color.set(a.fourreau); this.groupes.forEach((x) => x.tr.material.uniforms.c.value.set(a.lueur));
   }
   // place un objet : le point local (s, 0, 0) arrive en P ; dir = garde → pointe ; tranchant = direction que regarde le fil
   matrice(o, P, dir, tranchant, s, k = 1) {
@@ -85,7 +89,8 @@ export class Sabres {
   }
   ranger(i = -1) { this.groupes.forEach((b, j) => { if (i < 0 || i === j) { b.g.visible = false; b.trace = false; } }); }
   couperTraces() { this.groupes.forEach((b) => { b.pts.length = 0; }); }
-  maj() {   // traînées : bande entre le milieu de la lame et la pointe, sur les dernières images
+  maj(t = 0) { this.uLame.uTe.value = t;
+   // traînées : bande entre le milieu de la lame et la pointe, sur les dernières images
     for (const b of this.groupes) {
       if (b.g.visible && b.trace) { const m = b.g.matrix; b.pts.unshift([V(L * 0.3, courbe(L * 0.3), 0).applyMatrix4(m), V(L * 0.985, courbe(L), 0).applyMatrix4(m)]); if (b.pts.length > 14) b.pts.pop(); } else if (b.pts.length) { b.pts.pop(); b.pts.pop(); }
       const n = b.pts.length; b.tr.visible = n > 2; if (n <= 2) continue;

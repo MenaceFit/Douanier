@@ -10,10 +10,14 @@ de l'utilisateur ne change pas). Tout est original (décors Blender, sabre proc�
 |---|---|
 | `server.js` | HTTP + WebSocket, file, TikTok (`tiktok-live-connector`), démo, proxy `/img` des photos (hôtes TikTok seulement), clé `cle_page.txt` pour le lien Cloudflare |
 | `lib/file.js` | UMD `SabreFile` : `FilePixel` (tri taille desc puis arrivée), `tailleCadeau`, `grilles(N)` (grilles emboîtées 1→N) |
-| `blender/construire_decors.py` | Blender (bpy 5.3.1) : 5 décors en Cycles → `public/assets/fonds/decor_{0..4}.jpg` (dojo, sakura, néon, braise, glace ; ordre = `THEMES` de scene.js et `NOMS_THEMES` de server.js). `--apercu`, `--seul 0..4`. ≈ 2 min par décor sur CPU |
+| `blender/construire_decors.py` | Blender (bpy 5.3.1) : 5 décors en Cycles → `public/assets/fonds/decor_{0..4}.jpg` (dojo, sakura, néon, braise, glace ; ordre = `THEMES` de scene.js et `NOMS_THEMES` de server.js). `--apercu`, `--seul 0..4`. Image élargie de `MARGE` 1,25 (1350×2400) + `relief_{i}.bin` (profondeur 181×321, uint16 / 1000) ; `--relief` = relief seul. ≈ 5 min par décor sur CPU |
 | `public/js/bloc.js` | le bloc : un seul maillage instancié de N×N colonnes, tout le mouvement est dans le vertex shader (`former()`), même code pour les ombres |
 | `public/js/sabre.js` | katana procédural (4 exemplaires, fourreau, traînées), `ACIERS` = 7 sabres |
-| `public/js/scene.js` | caméra fixe, studio de reflets, partition d'un tour, éclats, 4 finales, `PIERRES` |
+| `public/js/scene.js` | caméra vivante (`viser`, `majCamera`), studio de reflets, partition d'un tour, éclats, 5 finales, ralentis (`exploser`), `PIERRES` |
+| `public/js/post.js` | HDR → lueur (seuil 1) → onde de choc, flou, aberration, vignette, tone mapping ; `trancher()` = bascule entre deux tours |
+| `public/js/decor.js` | image du décor plaquée sur la grille de relief (vraie parallaxe), eau, lave, lampes qui rayonnent |
+| `public/js/ambiance.js` | pétales, flocons, braises, néons, poussière d'or (GPU) ; `bouffee()` = brumes et souffle du sabre |
+| `public/js/formes.js` | gabarits de la finale métamorphose (initiale, cœur, Mochi, étoile, couronne, diamant) → texture N×N |
 | `public/js/main.js` | messages WS, interface, sons ; mode vidéo `__pas(dt)` / `__rendreSon(s)` |
 | `public/js/sons.js` | bruitages Web Audio accordés sur la musique (ré, mi bémol, sol, la, si bémol) ; `JournalSons` / `rendreJournal` pour la vidéo |
 | `public/js/mascotte.js` | Mochi, avec bandeau |
@@ -26,13 +30,13 @@ de l'utilisateur ne change pas). Tout est original (décors Blender, sabre proc�
 - Chaque colonne connaît sa pièce avant (`uDe`) et après (`uVers`) la coupe ; la lame avance (`uA`/`uB`, une passe par axe) et le côté s'ouvre
   derrière elle : biseau, écart, bascule à ressort de la pièce entière. Côté pas encore coupé : pas de mur (sinon pointillés d'ombre).
 - Couleur : moyenne exacte de la photo par pièce (`texelFetch`), ravivée pour les gros morceaux (une moyenne est grise). `uHD` = photo nette.
-- Finales : `uMode` 0 iaï (6 droites `uLigne[]`), 1 tempête, 2 tranches, 3 impact ; `uEclat` = temps depuis le départ. `uOr/uOr2` = pierre.
+- Finales : `uMode` 0 iaï (6 droites `uLigne[]`), 1 tempête, 2 tranches, 3 impact, 4 métamorphose (`uForme` 0→1, `uTourne`, `tForme`) ; `uEclat` = temps depuis le départ. `uOr/uOr2` = pierre.
 - **La finale part toujours du bloc changé en pierre**, jamais du visage , et aucune lame ne passe au-dessus dès 32×32 (vague de lumière) ;
   ni entaille ni étincelle sur la photo révélée : à garder (une lame qui tranche un visage = risque TikTok).
 
 ## Déroulé d'un tour (scene.js `tour()`), en temps de musique (B = 60/128 s ÷ vitesse)
 0–1 chute · 1 le bloc touche le billot · dégaine · coupes (1 temps au début, puis ½, puis ¼) · révélation · tenue de la photo · les cubes se
-retournent · finale (`iai`, `tranches`, `impact`, `tempete`). ≈ 8 s en 64×64. `retard` = `sons.avantTemps()` cale le départ sur la musique du jeu.
+retournent · finale (`iai`, `forme`, `tranches`, `impact`, `tempete` ; la fusion finit en cœur), explosion au ralenti. ≈ 8 s en 64×64. `retard` = `sons.avantTemps()` cale le départ sur la musique du jeu.
 Rappels : `surPose, surDegaine, surCoupe(s,n,axe,lignes), surTic, surCompte(n,total), surFinPasse, surRevele, surOr, surCharge(finale),
 surTrait(i), surClic, surTranche(i,n), surExplosion(finale)`. `remplacer()` change la photo en plein tour (photo cachée).
 
@@ -90,14 +94,22 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
 (tromperie sur la présence du créateur).
 `ecrireReglage` : regex sans `\s` (mangeait les CRLF de Windows et collait deux lignes).
 
+## Fidélité et objectif (v2, 22/12)
+- `ceinture(id, compter)` : nombre de passages retenu d'un live à l'autre dans `donnees/ceintures.json` (empreinte sha256 tronquée, nombre, date ;
+  120 jours, 20 000 au plus ; rien en démo). `CEINTURES` : 1, 2, 4, 7, 12, 20, 35. Uniquement les passages : jamais abonnement, partage ou cadeau.
+- `objectif_abonnes` (10000) : vrai total (`roomInfo.data.owner.follow_info.follower_count`, puis `followCount` / +1 par FOLLOW). Simple compteur
+  dans la ligne qui alterne ; caché si le total est inconnu. Champs non vérifiés sur un vrai live. `bilan()` → régie 🎯.
+
 ## Règles
 - Démo refusée pendant un vrai live (pas de faux spectateurs). L'écran ne demande jamais de cadeau.
 - Le palier abonnement (96×96) est une récompense contre un abonnement : risque de restriction, à signaler.
 - Tests : `npm test`. Vidéo : `node scripts/video_demo.js 30` puis `tools/finish.sh` et `tools/qc_check.py`.
 
 ## Style
-- Fonds : ne pas bouger la caméra Three (le fond est rendu depuis ce point de vue) ; tout mouvement = transform CSS de
-  `#c3d` (toujours > 1 pour ne jamais montrer un bord). Mochi compense ce zoom dans son viewport.
+- Caméra : départ = point de vue Blender ; elle peut tourner (az ≈ ±0,25 rad), s'approcher (d ≥ 0,86) et rouler (≈ ±0,1). Au-delà, le bord du
+  décor apparaît. Face à la photo révélée : `viser({ d: 1 })`, et `air.cache = 1` (aucune particule devant un visage).
+- Rien ne brille s'il ne dépasse pas 1 dans le shader. Qualité 2 = MSAA 4 + 6 niveaux de lueur, 1 = MSAA 2 + 4 niveaux, 0 = dessin direct.
+- Éclairs : `#flash` ≤ 0,22 et jamais en rafale (photosensibilité).
 - Direction de la lumière identique dans Blender (`lumieres`) et dans scene.js : les garder d'accord.
 - Rétention (server.js) : `devine(texte, nom)` (3 premiers avant le message `revele` de la page → notif `prio`),
   `passages` (→ `tour.passage`, badge « 2e PASSAGE »), « X entre au dojo · n°N » (≤ 1 / 2 s, file < 40),

@@ -28,6 +28,10 @@ taille_mega_bloc=128
 # Vote du décor : tous les N tours, le chat choisit le prochain décor en écrivant 1, 2 ou 3 (0 = jamais) :
 vote_decor=6
 
+# Objectif d'abonnés affiché de temps en temps en bas de l'écran, avec le vrai total de ton compte (0 = jamais affiché).
+# C'est un simple compteur : rien n'est demandé ni donné en échange d'un abonnement.
+objectif_abonnes=10000
+
 # GRANDE FUSION : tous les N tours, les photos des 4, 9 ou 16 derniers passés forment un seul bloc géant (0 = jamais) :
 grande_fusion=15
 

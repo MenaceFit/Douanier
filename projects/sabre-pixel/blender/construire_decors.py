@@ -1,7 +1,8 @@
 # Sabre Pixel — cinq décors 3D (Blender 5.3, module bpy, sans interface, sans téléchargement, modèles originaux).
 # Produit public/assets/fonds/decor_{0..4}.jpg : dojo · sakura · néon · braise · glace
 # La caméra est EXACTEMENT celle de Three.js (scene.js : position (0, 24.6, 11.2), cible (0, 0, 0), champ vertical 34°,
-# 1080×1920) : le fond rendu ici s'affiche derrière la scène temps réel et tout tombe pile (billot dessus = y 0).
+# 1080×1920), avec un champ élargi de MARGE = 1,25 (image 1350×2400) : la caméra de la page peut bouger sans montrer le bord.
+# relief_{0..4}.bin : distance caméra → décor sur une grille 181×321 (uint16, / 1000), pour un vrai effet de profondeur.
 # Repère : Three (x, y, z) -> Blender (x, -z, y).
 # Usage :  python blender/construire_decors.py [--apercu] [--seul 0|1|2|3|4]
 # Installation : pip install bpy==5.3.1
@@ -15,6 +16,7 @@ APERCU = '--apercu' in sys.argv
 SEUL = sys.argv[sys.argv.index('--seul') + 1] if '--seul' in sys.argv else None
 
 def T(x, y, z): return Vector((x, -z, y))          # point Three -> Blender
+MARGE = 1.25; GX, GY = 181, 321                      # surcadrage et grille de relief (mêmes valeurs dans decor.js)
 SOL = -0.62                                          # dessus du plan de travail (Three y)
 
 # ---------------------------------------------------------------- outils
@@ -136,7 +138,7 @@ def table(m):
 
 # ---------------------------------------------------------------- scène, caméra, lumière (alignées sur scene.js)
 def camera():
-    cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.angle_y = math.radians(34); cd.clip_start = 0.1; cd.clip_end = 200
+    cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.angle_y = 2 * math.atan(math.tan(math.radians(17)) * MARGE); cd.clip_start = 0.1; cd.clip_end = 200
     c = bpy.data.objects.new('cam', cd); bpy.context.collection.objects.link(c)
     c.location = T(0, 24.6, 11.2); d = T(0, 0, 0) - c.location; c.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.camera = c; return c
@@ -159,7 +161,16 @@ def neon(nom, couleur, rayon, epais, force=12):
     em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*hexc(couleur), 1); em.inputs['Strength'].default_value = force
     nt.links.new(em.outputs['Emission'], nt.nodes['Material Output'].inputs['Surface']); o.data.materials.append(m); return o
 
-def rendu(chemin, l=1080, h=1920, samples=96, transparent=False, fichier='JPEG'):
+def relief(chemin):
+    import array
+    dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; o = T(0, 24.6, 11.2); q = bpy.context.scene.camera.rotation_euler.to_quaternion(); ty = math.tan(math.radians(17)) * MARGE; tx = ty * 9 / 16; a = array.array('H')
+    for j in range(GY):
+        for i in range(GX):
+            d = q @ Vector(((i / (GX - 1) * 2 - 1) * tx, (1 - j / (GY - 1) * 2) * ty, -1)); ok, p, *_ = sc.ray_cast(dg, o, d.normalized(), distance=150)
+            a.append(min(65535, int((p - o).length / d.length * 1000)) if ok else 60000)      # profondeur le long de l'axe de la caméra
+    open(chemin, 'wb').write(a.tobytes()); print('  ->', chemin)
+
+def rendu(chemin, l=1350, h=2400, samples=96, transparent=False, fichier='JPEG'):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
     sc.cycles.samples = 16 if APERCU else samples; sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 8; sc.cycles.transmission_bounces = 8
@@ -309,7 +320,8 @@ def decor(i):
         n = mat('neige', (0.95, 0.97, 1.0), 0.6, sss=0.6); random.seed(8)
         for x, z, r in ((-4.4, -6.2, 0.8), (-3.4, -6.4, 0.6), (4.5, -6.1, 0.8), (3.5, -6.4, 0.55), (-1.6, -6.4, 0.5), (1.0, -6.6, 0.6), (-4.5, 7.2, 0.8), (-3.4, 7.6, 0.6), (4.5, 7.3, 0.8), (3.4, 7.7, 0.6), (1.3, 7.4, 0.5)): P(roche(r, n, int(abs(x * 7 + z)) + 1, 0.4), x, z)
         for _ in range(200): r = 0.03 + random.random() ** 3 * 0.17; o = sphere('flocon', r, n, 1, 1, 0.6, 12); o.location = T(random.uniform(-5.4, 5.4), S + r * 0.3, random.choice((-1, 1)) * random.uniform(4.7, 9.2))
-    rendu(os.path.join(PUB, 'fonds', f'decor_{i}.jpg'), samples=64)
+    relief(os.path.join(PUB, 'fonds', f'relief_{i}.bin'))
+    if '--relief' not in sys.argv: rendu(os.path.join(PUB, 'fonds', f'decor_{i}.jpg'), samples=64)
 
 if __name__ == '__main__':
     for k in '01234':

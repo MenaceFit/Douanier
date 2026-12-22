@@ -134,7 +134,7 @@ if "%LIEN_CHOIX%"=="1" (
 echo    3. Clic droit sur la source, Proprietes : Resolution personnalisee 1080 x 1920
 echo       puis clic droit : Ajuster a l'ecran (PAS "Remplir l'ecran" : image floue)
 echo    4. Demarre ton live : la page s'y connecte toute seule.
-echo    5. Son : active le son de la source Lien (sabre, découpes, musique).
+echo    5. Son : active le son de la source Lien (sabre, coupes, musique).
 echo    6. Cadre en bas a gauche : Mochi, la mascotte, y vit. Ta source Camera peut se poser dessus.
 echo       Mochi ne compte pas comme toi : montre-toi ou parle, TikTok restreint sinon.
 echo.

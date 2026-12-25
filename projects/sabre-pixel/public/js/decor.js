@@ -7,7 +7,7 @@ const LUM = [1.1, 0, 2.0, 2.3, 0], EAU = [0, 1, 0, 0, 0.5], LAVE = [0, 0, 0, 1, 
 
 export class Decor {
   constructor(scene, cam) {
-    this.cam0 = cam.matrixWorld.clone(); this.geos = []; this.tex = [];
+    this.cam0 = cam.matrixWorld.clone(); this.geos = []; this.tex = []; this.pas = 1;
     this.u = { t: { value: null }, uK: { value: 1 }, uLum: { value: 0 }, uEau: { value: 0 }, uLave: { value: 0 }, uTemps: { value: 0 } };
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: this.u, depthWrite: true,
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
@@ -28,9 +28,16 @@ export class Decor {
     const [tex, rel] = await Promise.all([im, re]); this.tex[i] = tex; this.geos[i] = this.grille(rel); if (this.i === i) this.choisir(i);
   }
   grille(rel) {
-    const p = new Float32Array(GX * GY * 3), uv = new Float32Array(GX * GY * 2), ix = new Uint32Array((GX - 1) * (GY - 1) * 6), v = new THREE.Vector3(), ty = Math.tan(17 * Math.PI / 180) * MARGE, tx = ty * 9 / 16; let k = 0;
-    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const o = j * GX + i, a = i / (GX - 1), b = j / (GY - 1), d = rel ? rel[o] / 1000 : 27; v.set((a * 2 - 1) * tx * d, (1 - b * 2) * ty * d, -d).applyMatrix4(this.cam0); p.set([v.x, v.y, v.z], o * 3); uv.set([a, 1 - b], o * 2); if (i && j) { ix.set([o - GX - 1, o - 1, o, o - GX - 1, o, o - GX], k); k += 6; } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
+    const p = new Float32Array(GX * GY * 3), uv = new Float32Array(GX * GY * 2), v = new THREE.Vector3(), ty = Math.tan(17 * Math.PI / 180) * MARGE, tx = ty * 9 / 16;
+    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const o = j * GX + i, a = i / (GX - 1), b = j / (GY - 1), d = rel ? rel[o] / 1000 : 27; v.set((a * 2 - 1) * tx * d, (1 - b * 2) * ty * d, -d).applyMatrix4(this.cam0); p.set([v.x, v.y, v.z], o * 3); uv.set([a, 1 - b], o * 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); this.maille(g); return g;
+  }
+  // grille allégée : un point sur n (les bords sont toujours gardés)
+  finesse(n) { if (n === this.pas) return; this.pas = n; this.geos.forEach((g) => { if (g) this.maille(g); }); }
+  maille(g) {
+    const n = this.pas, suite = (m) => { const l = []; for (let i = 0; i < m - 1; i += n) l.push(i); l.push(m - 1); return l; }, X = suite(GX), Y = suite(GY), ix = [];
+    for (let j = 1; j < Y.length; j++) for (let i = 1; i < X.length; i++) { const a = Y[j - 1] * GX + X[i - 1], b = Y[j] * GX + X[i - 1], c = Y[j] * GX + X[i], d = Y[j - 1] * GX + X[i]; ix.push(a, b, c, a, c, d); }
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1));
   }
   choisir(i) { this.i = i; this.u.uLum.value = LUM[i]; this.u.uEau.value = EAU[i]; this.u.uLave.value = LAVE[i]; const ok = this.tex[i] && this.geos[i]; this.mesh.visible = !!ok; if (ok) { this.u.t.value = this.tex[i]; this.mesh.geometry = this.geos[i]; } }
 }

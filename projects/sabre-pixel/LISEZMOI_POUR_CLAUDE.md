@@ -62,8 +62,13 @@ charge `/img?…` tel quel (`adresseImage`) ; `P.stats` {reelles, dessinees} rem
 
 ## Cadence et qualité
 Une seule horloge : `tween` s'inscrit dans `tics`, la boucle de la page appelle `tic()` puis dessine, à 30 i/s
-(`?ips=60`). Filet `setInterval` si la page est cachée. `scene.qualite(2|1|0)` (ombres nettes / allégées / sans ombres) ; auto : 2 fenêtres de 5 s sous 80 % → un cran de moins. La page
-envoie `perf {ips, cible, niveau}` toutes les 5 s (régie 🖥). `qualite=auto|haute|moyenne|basse` dans reglages.txt.
+(`?ips=60`). Filet `setInterval` si la page est cachée. **Profils (25/12, `public/js/profils.js`)** : 0 haute, 1 moyenne, 2 basse, 3 éco ;
+`scene.qualite(n)`. Mesuré : le bloc = 55 à 80 % d'une image, les anciens niveaux ne l'allégeaient pas, et l'auto ignorait les images de
+plus de 500 ms (elle ne se déclenchait donc jamais sur un PC très lent). Depuis : bruits et facettes précalculés (`tBruit`, `tFac`),
+`bloc.mailler(n)` = n×n colonnes pendant la découpe en n×n, échelle de rendu `e`, 3 matières, `maxCubes`, ombre peinte sans carte d'ombre, Mochi
+dans sa propre image. `scene.mesurer()` chronomètre au chargement → `depart(ms)` → `ECHELLE` ; ensuite 2 fenêtres de 2 s sous 85 % → un
+échelon de moins, jamais de remontée. Source LIVE Studio à 30 i/s : reconnue (`plafond`), la qualité ne baisse pas. La page envoie `perf {ips,
+cible, profil, gpu, ms, logiciel}` toutes les 2 s (régie 🖥). `?qualite=eco` et `?ips=` gagnent. Vidéo : `DEMO_PROFIL=1`.
 
 ## Repasser / rediffusion
 `FilePixel({ libreSous })` : délai `rejouerMs` ignoré si moins de `libreSous` en file. Rediffusion (serveur) : file vide
@@ -110,7 +115,7 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
 ## Style
 - Caméra : départ = point de vue Blender ; elle peut tourner (az ≈ ±0,25 rad), s'approcher (d ≥ 0,86) et rouler (≈ ±0,1). Au-delà, le bord du
   décor apparaît. Face à la photo révélée : `viser({ d: 1 })`, et `air.cache = 1` (aucune particule devant un visage).
-- Rien ne brille s'il ne dépasse pas 1 dans le shader. Qualité 2 = MSAA 4 + 6 niveaux de lueur, 1 = MSAA 2 + 4 niveaux, 0 = dessin direct.
+- Rien ne brille s'il ne dépasse pas 1 dans le shader. Niveaux de lueur et lissage par profil : `profils.js`.
 - Éclairs : `#flash` ≤ 0,22 et jamais en rafale (photosensibilité).
 - Direction de la lumière identique dans Blender (`lumieres`) et dans scene.js : les garder d'accord.
 - Rétention (server.js) : `devine(texte, nom)` (3 premiers avant le message `revele` de la page → notif `prio`),
@@ -134,5 +139,5 @@ Réactions dans main.js (`M(...)`) : joie / surprise / coucou (+N file) / dormir
   une image par seconde (≈ 1 min) pour contrôler avant le rendu complet. `SP_FORCE` / `SP_VOTE_MS` : fusion, vote et jauge rapprochés.
 
 ## Cadence (20/12)
-`images_par_seconde=auto` → 60 i/s ; trop lent : effets allégés (niveau 1) d'abord, puis repli à 30 si < 48 i/s pendant 10 s, puis la qualité baisse. `?ips=` gagne.
+`images_par_seconde=auto` → 60 i/s ; trop lent : voir « Cadence et qualité » (`ECHELLE`). `?ips=` gagne.
 Le GPU du PC de l'utilisateur n'est pas mesurable ici (swiftshader). Vidéo de démo à 60 i/s : `node scripts/video_demo.js 30` (60 i/s par défaut).

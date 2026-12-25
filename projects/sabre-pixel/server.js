@@ -44,7 +44,7 @@ function lireReglages(fichier) {
   return {
     paliers: { commentaire: taille(r.taille_commentaire, 64), abonnement: taille(r.taille_abonnement, 64), petitCadeau: cadeaux[0].taille, cadeaux },
     rejouerMs: num(r.rejouer_minutes, 3, 0, 600) * 60000, vitesse: num(r.vitesse, 100, 50, 200) / 100, turbo: oui(r.turbo ?? 'oui'), libreSous: num(r.repasser_si_moins_de, 3, 0, 50), rediff: oui(r.rediffusion ?? 'non'), afficherCadeaux: oui(r.afficher_cadeaux ?? 'non'), webcam: oui(r.webcam ?? 'oui'), mascotte: oui(r.mascotte ?? 'oui'),
-    qualite: /^(auto|haute|moyenne|basse)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
+    qualite: /^(auto|haute|moyenne|basse|eco)$/i.test(String(r.qualite || '').trim()) ? String(r.qualite).trim().toLowerCase() : 'auto',
     ips: /^\s*(30|60)\s*$/.test(String(r.images_par_seconde)) ? +String(r.images_par_seconde).trim() : 0,
     jaugeLikes: /^\s*auto\s*$/i.test(String(r.jauge_likes)) ? 0 : num(r.jauge_likes, 0, 0, 1e6), tailleFeu: taille(r.taille_mega_bloc, 128), objectif: Math.round(num(r.objectif_abonnes, 10000, 0, 1e8)), voteTous: Math.round(num(r.vote_decor, 6, 0, 100)), fusionTous: Math.round(num(r.grande_fusion, 15, 0, 200)),
     musique: oui(r.musique), volumeMusique: num(r.volume_musique, 60, 0, 100), journalTiktok: oui(r.journal_tiktok),
@@ -177,7 +177,7 @@ function creerServeur(options = {}) {
       let c; try { c = JSON.parse(String(await lireCorps(req, 4096))); } catch { return json(res, 400, { erreur: 'json' }); }
       const permis = { musique: (v) => (v ? 'oui' : 'non'), volume_musique: (v) => Math.max(0, Math.min(100, Math.round(+v || 0))), vitesse: (v) => Math.max(50, Math.min(200, Math.round(+v || 100))), turbo: (v) => (v ? 'oui' : 'non'), rediffusion: (v) => (v ? 'oui' : 'non'), afficher_cadeaux: (v) => (v ? 'oui' : 'non'), webcam: (v) => (v ? 'oui' : 'non'), mascotte: (v) => (v ? 'oui' : 'non'),
         taille_abonnement: (v) => ([16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 200].includes(+v) ? +v : 64),
-        qualite: (v) => (/^(auto|haute|moyenne|basse)$/.test(String(v)) ? String(v) : 'auto') };
+        qualite: (v) => (/^(auto|haute|moyenne|basse|eco)$/.test(String(v)) ? String(v) : 'auto') };
       if (!(c.cle in permis)) return json(res, 400, { erreur: 'réglage inconnu' });
       ecrireReglage(c.cle, permis[c.cle](c.valeur)); if (/^(musique|volume_musique)$/.test(c.cle)) envoyerMusique(); return json(res, 200, { ok: true });
     }
@@ -225,7 +225,7 @@ function creerServeur(options = {}) {
       else if (m.type === 'regie' && !fromInternet(req)) regie(m.action);
       else if (m.type === 'erreur') log('[PAGE] ' + String(m.texte).slice(0, 200));
       else if (m.type === 'revele' && courant && m.id === courant.id) courant.revele = true;
-      else if (m.type === 'perf') perfEcran = { ips: +m.ips || 0, cible: +m.cible || 30, niveau: +m.niveau, t: Date.now() };
+      else if (m.type === 'perf') perfEcran = { ips: +m.ips || 0, cible: +m.cible || 30, profil: String(m.profil || '').slice(0, 12), gpu: String(m.gpu || '').slice(0, 160), ms: +m.ms || 0, logiciel: !!m.logiciel, t: Date.now() };
       else if (m.type === 'ecran') log(`Écran connecté : ${m.l}×${m.h}${m.l < 1000 ? ' — règle la source sur 1080 × 1920 dans LIVE Studio' : ' · image nette'}`);
     });
   });

@@ -9,6 +9,7 @@ import { Bloc, W, H } from './bloc.js';
 import { Sabres, ACIERS, L } from './sabre.js';
 import { Mascotte } from './mascotte.js';
 import { Post } from './post.js';
+import { PROFILS } from './profils.js';
 import { Decor } from './decor.js';
 import { Ambiance } from './ambiance.js';
 import { cible, FORMES } from './formes.js';
@@ -44,7 +45,7 @@ function studio() {
 export class Scene {
   constructor(canvas) {
     this.canvas = canvas;
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.r.setPixelRatio(1); this.r.setSize(1080, 1920, false); this.r.outputColorSpace = THREE.SRGBColorSpace; this.r.toneMapping = THREE.NeutralToneMapping; this.r.toneMappingExposure = 1.0;
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.s = new THREE.Scene();
@@ -55,7 +56,7 @@ export class Scene {
     const c = this.cle = new THREE.DirectionalLight('#fff3e6', 3); c.position.set(-0.42, 0.80, 0.43).multiplyScalar(30); c.castShadow = true; c.shadow.mapSize.set(2048, 2048); c.shadow.bias = -0.0006; c.shadow.normalBias = 0.02; c.shadow.radius = 3; Object.assign(c.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 8, far: 50 }); this.s.add(c);
     // ombres portées sur l'image du décor : dessus du billot (y 0) et sol (y −0,62)
     this.ombres = [[8.3, 0.002], [40, -0.62]].map(([t, y]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(t, t).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false })); m.position.y = y; m.receiveShadow = true; m.renderOrder = y < 0 ? -2 : -1; this.s.add(m); return m; });
-    this.secousse = 0; this.zoom = 0; this.rappels = {}; this.niveau = 2; this.phase = 'vide'; this.sombre = 1; this.sombreCible = 1;
+    this.secousse = 0; this.zoom = 0; this.rappels = {}; this.profil = 0; this.nImage = 0; this.phase = 'vide'; this.sombre = 1; this.sombreCible = 1;
     this.bloc = new Bloc(this.s); this.u = this.bloc.u; this.sabres = new Sabres(this.s, this.env, 4);
     this.post = new Post(this.r); this.decor = new Decor(this.s, this.cam); this.air = new Ambiance(this.s); this.temps = 1; this.tAir = 0;
     // caméra : az = tourne autour (rad), el = hauteur (rad, + = plus haut), d = distance (1 = départ), ro = roulis ; vueC = but, vue = maintenant
@@ -86,8 +87,22 @@ export class Scene {
   ecran(x, y, z) { const v = V(x, y, z).project(this.cam); return [v.x / 2 + 0.5, v.y / 2 + 0.5]; }
   choc(force = 1, y = 1) { const [a, b] = this.ecran(0, y, 0); this.post.choc(a, b, force); this.post.u.uAberr.value = Math.max(this.post.u.uAberr.value, force); }
   acier(i) { this.sabres.acier(i); this.u.uLame.value.set(this.sabres.a.lueur); this.traits.material.uniforms.c.value.set(this.sabres.a.lueur); this.lueur = new THREE.Color(this.sabres.a.lueur); this.post.u.uLame.value.copy(this.lueur); this.iAcier = i; }
-  // qualité : 2 = complète, 1 = ombres allégées, 0 = sans ombres portées
-  qualite(n) { n = clamp(n, 0, 2); if (n === this.niveau) return; this.niveau = n; this.post.regler(n); this.cle.castShadow = n > 0; const t = n === 2 ? 2048 : 1024; if (this.cle.shadow.mapSize.x !== t) { this.cle.shadow.mapSize.set(t, t); if (this.cle.shadow.map) { this.cle.shadow.map.dispose(); this.cle.shadow.map = null; } } }
+  // profil d'affichage (profils.js) : 0 = haute … 3 = éco
+  qualite(n) {
+    n = clamp(n, 0, PROFILS.length - 1); if (n === this.profil) return; this.profil = n; const p = PROFILS[n], c = this.cle; this.post.regler(p); this.bloc.regler(p); this.decor.finesse(p.decor);
+    c.castShadow = p.ombre > 0; if (p.ombre && c.shadow.mapSize.x !== p.ombre) { c.shadow.mapSize.set(p.ombre, p.ombre); if (c.shadow.map) { c.shadow.map.dispose(); c.shadow.map = null; } }
+    this.ombres.forEach((m) => { m.visible = p.ombre > 0; });
+  }
+  get maxCubes() { return PROFILS[this.profil].max; }
+  // Chronomètre au démarrage : une image difficile (pierre taillée plein écran) au profil moyen, en attendant vraiment la carte graphique.
+  // Prépare aussi textures et programmes, pour que rien ne se charge au milieu d'une découpe.
+  mesurer() {
+    const gl = this.r.getContext(), px = new Uint8Array(4), av = this.profil, N = 64, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#b07050'; g.fillRect(0, 0, N, N);
+    this.decor.tex.forEach((t) => { if (t) this.r.initTexture(t); }); this.qualite(1); this.preparer(c, g.getImageData(0, 0, N, N).data, N, [1, 2, 4, 8, 16, 32, 64]); this.poser(); this.acier(0); const u = this.u; u.uDe.value = u.uVers.value = N; u.uTour.value = 1; u.uBalai.value = 0;
+    const une = () => { this.post.scene(this.s, this.cam); this.post.finir(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }, l = [];
+    une(); const t0 = performance.now(); for (let i = 0; i < 9 && (i < 2 || performance.now() - t0 < 1500); i++) { const a = performance.now(); une(); l.push(performance.now() - a); }
+    this.bloc.montrer(false); this.qualite(av); l.sort((a, b) => a - b); return l[l.length >> 1];
+  }
 
   // ---------- éclats (petits cubes), étincelles (traits additifs), traits de lumière (lames d'énergie)
   particules() {
@@ -126,7 +141,7 @@ export class Scene {
   // le public tape l'écran ou commente : de petites entailles de lumière sur le bloc
   tapoter(n = 1) {
     if (!this.bloc.actif || this.phase === 'finale' || !this.photo) return; n = Math.min(4, n);
-    if (this.phase === 'revele') { for (let k = 0; k < 7 * n; k++) { const c = Math.random() < 0.5 ? -1 : 1, d = alea(-W / 2, W / 2); this.etincelle(c * W / 2, H, d, c, alea(-0.4, 0.4), 5); } return; }   // la photo est nette : pas d'entaille sur un visage, seulement des étincelles sur les côtés
+    if (this.phase === 'revele' || (this.phase !== 'or' && this.u.uVers.value >= 24)) { for (let k = 0; k < 7 * n; k++) { const c = Math.random() < 0.5 ? -1 : 1, d = alea(-W / 2, W / 2); this.etincelle(c * W / 2, H, d, c, alea(-0.4, 0.4), 5); } return; }   // le visage se devine déjà (24×24) ou la photo est nette : pas d'entaille sur un visage, seulement des étincelles sur les côtés
     for (let i = 0; i < n; i++) { const x = alea(-2.8, 2.8), z = alea(-2.8, 2.8), a = alea(0.4, 1.1) * (Math.random() < 0.5 ? 1 : -1), l = alea(0.7, 1.2), dx = Math.cos(a) * l, dz = Math.sin(a) * l; this.trait(V(x - dx, H + 0.1, z - dz), V(x + dx, H + 0.1, z + dz), { l: 0.16, ms: 240 }); for (let k = 0; k < 5; k++) this.etincelle(x, H + 0.1, z, dx * 0.4, dz * 0.4, 3); const c = this.couleur(x, z); for (let k = 0; k < 3; k++) this.eclat(x, H, z, c, 1.6, 0.08); }
   }
 
@@ -142,7 +157,7 @@ export class Scene {
   }
   // photo cachée depuis la régie : on la remplace tout de suite, sans arrêter le tour
   remplacer(source, couleurs) {
-    const u = this.u, B = this.bloc, gr = B.grilles.slice(), v = [u.uDe.value, u.uVers.value]; this.preparer(source, couleurs, this.photo.N, gr);
+    const u = this.u, B = this.bloc, gr = B.grilles.slice(), v = [u.uDe.value, u.uVers.value], n0 = u.uN.value; this.preparer(source, couleurs, this.photo.N, gr); B.mailler(n0);
     const n = (x) => B.niv[Math.max(0, gr.indexOf(x))]; u.tAvant.value = n(v[0]); u.tApres.value = n(v[1]);
   }
   poser() {   // valeurs de repos avant un tour
@@ -181,6 +196,7 @@ export class Scene {
     const t0 = now(), jusqua = (b) => attendre(t0 + b * B - now()), reste = (b) => Math.max(1, t0 + b * B - now());
     if (this.phase !== 'vide' || this.dejaVu) this.post.trancher(B * 1.15, graine % 2 ? 0.42 : -0.42); this.dejaVu = true; this.emettre('surBascule');
     this.theme(theme); this.acier(acier); this.poser(); this.air.cache = 0; this.viser({ el: -0.10, d: 0.97, az: graine % 2 ? 0.10 : -0.10 }, 9); this.bloc.matiere(matiere); this.phase = 'chute'; { const [a, c] = PIERRES[ACCORDS[this.iTheme][gens ? 0 : graine % 3]]; u.uOr.value.set(a); u.uOr2.value.set(c); }
+    this.bloc.mailler(1);
     // 1. le bloc tombe sur le billot
     await tween(reste(1), (e) => { u.uSaut.value = 11 * (1 - e * e); this.zoom = 0.8 * (1 - e); });
     u.uSaut.value = 0; this.secousse = 0.75; this.phase = 'gros'; this.emettre('surPose'); this.poussiere(20, 3.9, 6, 0.34); this.choc(0.35, 0); this.air.u.uSouffle.value = 0.5; this.viser({ el: -0.05, d: 0.99, az: graine % 2 ? 0.05 : -0.05 }, 3); this.emettre('surCompte', 1, N * N);
@@ -195,7 +211,7 @@ export class Scene {
     for (let s = 0; s < nEt; s++) {
       const de = gr[s], vers = gr[s + 1], D = durees[s] * B / 1000, dur = D * 0.42, sa = (s + graine) % 2 ? 1 : -1, sb = (s + graine) % 3 ? 1 : -1, pas = W / vers, f = vers / de;
       const lignes = []; for (let k = 1; k < vers; k++) if (k % f) lignes.push(-W / 2 + k * pas);
-      Object.entries({ uDe: de, uVers: vers, uA: 0, uB: -9, uDur: dur, uSensA: sa, uSensB: sb, uCalme: 0, uEcart: vers > 24 ? 0.03 : 0.055 }).forEach(([k, v]) => { u[k].value = v; }); u.tAvant.value = this.bloc.niv[s]; u.tApres.value = this.bloc.niv[s + 1];
+      this.bloc.mailler(vers); Object.entries({ uDe: de, uVers: vers, uA: 0, uB: -9, uDur: dur, uSensA: sa, uSensB: sb, uCalme: 0, uEcart: vers > 24 ? 0.03 : 0.055 }).forEach(([k, v]) => { u[k].value = v; }); u.tAvant.value = this.bloc.niv[s]; u.tApres.value = this.bloc.niv[s + 1];
       // à partir de 32×32 le visage se devine : plus de lame au-dessus, seule une vague de lumière découpe
       const lames = vers > 24 ? [] : lignes.length <= 2 ? lignes : [lignes[Math.floor(lignes.length / 2)]], y = H + 0.06; let vuA = -1, vuB = -1; b += durees[s]; const m0 = u.uMotif.value, m1 = [0.9, 0.7, 0.45, 0.2, 0.06, 0, 0, 0][Math.min(s, 7)];
       this.emettre('surCoupe', s, nEt, 0, lignes.length); if (s) { const g = Math.max(0, 1 - s / 4.5), c = (s + graine) % 2 ? 1 : -1; this.viser({ az: c * (0.12 * g + 0.012), el: -0.11 * g, d: 0.95 + 0.05 * (1 - g), ro: -c * 0.022 * g }, 7); }
@@ -214,7 +230,7 @@ export class Scene {
       });
       this.fronts = []; this.emettre('surCompte', vers * vers, N * N); this.emettre('surFinPasse', s, nEt); this.secousse = Math.max(this.secousse, 0.34 - 0.02 * s); this.zoom = 0.5; if (s < 3) this.poussiere(8, 3.9, 4, 0.2);
     }
-    u.uDe.value = u.uVers.value = N; u.tAvant.value = u.tApres.value = this.bloc.niv[nEt]; u.uMotif.value = 0; S.ranger();
+    this.bloc.mailler(N); u.uDe.value = u.uVers.value = N; u.tAvant.value = u.tApres.value = this.bloc.niv[nEt]; u.uMotif.value = 0; S.ranger();
     // 4. révélation : une onde soulève les cubes et la photo devient nette ; un reflet la balaie
     b = Math.ceil(b + 0.4); await jusqua(b); this.phase = 'revele'; this.emettre('surRevele'); this.zoom = -0.6; this.secousse = 0.2; this.air.cache = 1; this.viser({ d: 1.0 }, 5); this.choc(0.3); this.post.u.uAberr.value = 0;
     for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; const m = W / 2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); this.etincelle(Math.cos(a) * m, H, Math.sin(a) * m, Math.cos(a), Math.sin(a), 9); }   // étincelles tout autour : jamais sur le visage
@@ -282,7 +298,7 @@ export class Scene {
     const u = this.u, S = this.sabres;
     if (this.phase !== 'attente') {
       const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); ['#d81f2c', '#f2efe6', '#181420', '#ffb52e'].forEach((k, i) => { x.fillStyle = k; x.fillRect((i % 2) * 64, (i >> 1) * 64, 64, 64); });
-      this.preparer(c, (() => { const d = document.createElement('canvas'); d.width = d.height = 32; d.getContext('2d').drawImage(c, 0, 0, 32, 32); return d.getContext('2d').getImageData(0, 0, 32, 32).data; })(), 32, [1, 2, 4, 32]); this.poser(); if (!this.lueur) this.acier(0); this.bloc.matiere('laque'); this.viser({}, 2); this.air.cache = 0; u.uOr.value.set('#ffab1a'); this.phase = 'attente'; this.tAtt = t;
+      this.preparer(c, (() => { const d = document.createElement('canvas'); d.width = d.height = 32; d.getContext('2d').drawImage(c, 0, 0, 32, 32); return d.getContext('2d').getImageData(0, 0, 32, 32).data; })(), 32, [1, 2, 4, 32]); this.poser(); this.bloc.mailler(4); if (!this.lueur) this.acier(0); this.bloc.matiere('laque'); this.viser({}, 2); this.air.cache = 0; u.uOr.value.set('#ffab1a'); this.phase = 'attente'; this.tAtt = t;
       const v = [this.bloc.niv[1], this.bloc.niv[2]]; Object.entries({ uDe: 2, uVers: 4, uDur: 0.3, uCalme: 0, uSensA: 1, uSensB: 1 }).forEach(([k, z]) => { u[k].value = z; }); u.tAvant.value = v[0]; u.tApres.value = v[1];
     }
     const c = ((t - this.tAtt) / 1000) % 6, tt = c < 3 ? c - 0.8 : Math.max(-1, 2.2 - (c - 3) * 1.6); u.uA.value = tt; u.uB.value = tt - 0.45; u.uMotif.value = 1;
@@ -295,13 +311,20 @@ export class Scene {
     if (this.phase === 'suite') { this.tSuite += dt; this.u.uEclat.value += dt * 1.5; if (this.tSuite > 1.4) { this.phase = 'vide'; this.bloc.montrer(false); } }
     if (this.sabres.a.arc) { this.lueur.setHSL((t / 2600) % 1, 1, 0.62); this.u.uLame.value.copy(this.lueur); this.traits.material.uniforms.c.value.copy(this.lueur); this.sabres.groupes.forEach((x) => x.tr.material.uniforms.c.value.copy(this.lueur)); }
     this.u.uTemp.value = t / 1000; this.majParticules(dl); this.sabres.maj(t / 1000);
-    this.air.eclat = (this.post.niveau ? 1 : 0.3) * (this.iTheme === 1 || this.iTheme === 4 ? 0.5 : 1); this.sombre += (this.sombreCible - this.sombre) * Math.min(1, dt * 9); const th = THEMES[this.iTheme], k = 0.35 + 0.65 * this.sombre; this.decor.u.uK.value = this.sombre * (this.iTheme === 1 ? 0.84 : 1); this.decor.u.uTemps.value = t / 1000; this.cle.intensity = th.force * k; this.amb.intensity = th.amb * k; this.air.maj(dl, this.tAir, k);
+    this.air.eclat = (PROFILS[this.profil].lueur ? 1 : 0.3) * (this.iTheme === 1 || this.iTheme === 4 ? 0.5 : 1); this.sombre += (this.sombreCible - this.sombre) * Math.min(1, dt * 9); const th = THEMES[this.iTheme], k = 0.35 + 0.65 * this.sombre; this.decor.u.uK.value = this.sombre * (this.iTheme === 1 ? 0.84 : 1); this.decor.u.uTemps.value = t / 1000; this.cle.intensity = th.force * k; this.amb.intensity = th.amb * k; this.air.maj(dl, this.tAir, k);
     this.secousse = Math.max(0, this.secousse - dt * 1.9); this.zoom += (0 - this.zoom) * Math.min(1, dt * 6); this.majCamera(dt, t); this.post.maj(dt, t);
     if (this.muet) return;   // mode vidéo : image pas demandée
-    if (this.post.niveau) { this.post.scene(this.s, this.cam); this.post.finir(null); } else { this.r.setRenderTarget(null); this.r.render(this.s, this.cam); }
+    this.nImage++; const o = this.r.shadowMap; o.autoUpdate = this.profil === 0; if (this.profil === 1 && this.nImage % 2) o.needsUpdate = true;   // moyenne : ombres une image sur deux
+    this.contact(); this.post.scene(this.s, this.cam); this.post.finir(null);
     if (this.mascotte && this.mascotte.visible && this.cadreMochi) {   // Mochi dans son cadre
-      const [X, Y, l, h] = this.cadreMochi, o = this.r.shadowMap.autoUpdate; this.r.shadowMap.autoUpdate = false; this.mascotte.rendre(this.r, t, X, 1920 - Y - h, l, h); this.r.shadowMap.autoUpdate = o;
+      const [X, Y, l, h] = this.cadreMochi; if (!this.imMochi) this.imMochi = this.post.cible(l, h, { depthBuffer: true, samples: 4 });
+      if (this.profil < 1 || this.nImage % 2 === 0 || !this.mochiFait) { this.mochiFait = true; this.mascotte.rendre(this.r, t, this.imMochi); } this.post.coller(this.imMochi.texture, X, 1920 - Y - h, l, h);
     }
+  }
+  // sans ombres calculées : une ombre peinte sous le bloc, qui s'efface quand il vole ou explose
+  contact() {
+    if (!this.mContact) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(9px)'; g.fillStyle = '#000'; g.fillRect(22, 22, 84, 84); const m = this.mContact = new THREE.Mesh(new THREE.PlaneGeometry(W * 128 / 84, W * 128 / 84).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.position.set(0.28, 0.004, -0.22); m.renderOrder = -1; this.s.add(m); }
+    const u = this.u, k = this.cle.castShadow || !this.bloc.actif ? 0 : clamp(1 - u.uSaut.value / 5, 0, 1) * clamp(1 - u.uEclat.value * 4, 0, 1) * clamp(1 - u.uForme.value * 1.6, 0, 1); this.mContact.visible = k > 0.01; this.mContact.material.opacity = k * 0.8 * THEMES[this.iTheme].ombre / 0.5;
   }
   activerMascotte(oui) { if (oui && !this.mascotte) this.mascotte = new Mascotte(this.env); if (this.mascotte) this.mascotte.visible = !!oui; return this.mascotte; }
 }

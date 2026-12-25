@@ -2,14 +2,15 @@
 //  - lueur : tout ce qui dépasse 1 (lame, coupes, étincelles, néons, lave) rayonne autour de lui ;
 //  - onde de choc, flou de vitesse, légère séparation des couleurs sur les impacts ;
 //  - bascule : l'image du tour précédent est tranchée en diagonale et ses deux moitiés glissent hors de l'écran.
-// Qualité 2 : tout ; 1 : lueur allégée, sans lissage renforcé ; 0 : rien (dessin direct, le plus léger).
+// Taille, lissage et lueur : voir profils.js. Sans lueur (éco), une seule passe reste : couleurs, vignette et transition tranchée.
 import * as THREE from 'three';
+import { PROFILS } from './profils.js';
 
 const L = 1080, HT = 1920;
 const PLEIN = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 export class Post {
   constructor(r) {
-    this.r = r; this.niveau = 2; this.s = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.r = r; this.s = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.s.add(this.quad);
     const M = (frag, uniforms, plus = {}) => new THREE.ShaderMaterial({ vertexShader: PLEIN, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...plus });
     this.mSeuil = M(`varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c = vec3(0.0); float w = 0.0;
@@ -42,27 +43,34 @@ export class Post {
         }
         s += (fract(sin(dot(gl_FragCoord.xy + uTemps, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;   // évite les bandes dans les dégradés
         gl_FragColor = vec4(s, 1.0); }`, this.u);
-    this.onde = null; this.bascule = null; this.regler(2);
+    // Mochi : petite image à part (la seule à avoir besoin d'un lissage), recollée dans son cadre
+    this.mCopie = M(`varying vec2 u; uniform sampler2D t; vec3 neutre(vec3 c){ float x = min(c.r, min(c.g, c.b)), o = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c; float d = 0.24, n = 1.0 - d * d / (p + d - 0.76); c *= n / p; float g = 1.0 - 1.0 / (0.15 * (p - n) + 1.0); return mix(c, vec3(n), g); }
+      void main(){ vec3 c = clamp(neutre(texture2D(t, u).rgb * 1.12), 0.0, 1.0); gl_FragColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)), 1.0); }`, { t: { value: null } });
+    this.noir = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.noir.needsUpdate = true;
+    this.onde = null; this.bascule = null; this.regler(PROFILS[0]);
   }
   cible(l, h, plus = {}) { return new THREE.WebGLRenderTarget(l, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...plus }); }
-  regler(n) {   // change la qualité : les images intermédiaires sont recréées
-    this.niveau = n; for (const x of [this.base, this.fige, ...(this.mips || [])]) if (x) x.dispose(); this.base = this.fige = null; this.mips = []; this.bascule = null; this.u.uCoupe.value = -1; if (!n) return;
-    this.base = this.cible(L, HT, { depthBuffer: true, samples: n === 2 ? 4 : 2 }); this.fige = this.cible(L, HT, { type: THREE.UnsignedByteType });
-    for (let i = 0, l = L / 2, h = HT / 2; i < (n === 2 ? 6 : 4); i++, l = Math.ceil(l / 2), h = Math.ceil(h / 2)) this.mips.push(this.cible(l, h));
+  regler(p) {   // change de profil : les images intermédiaires sont recréées
+    for (const x of [this.base, this.fige, ...(this.mips || [])]) if (x) x.dispose(); this.mips = []; this.bascule = null; this.u.uCoupe.value = -1;
+    const l0 = this.l = Math.round(L * p.e), h0 = this.h = Math.round(HT * p.e); this.r.setSize(l0, h0, false);   // l'image finale est agrandie à 1080 × 1920 par la page (CSS)
+    this.base = this.cible(l0, h0, { depthBuffer: true, samples: p.msaa }); this.fige = this.cible(l0, h0, { type: THREE.UnsignedByteType });
+    for (let i = 0, l = Math.round(l0 / p.div), h = Math.round(h0 / p.div); i < p.lueur; i++, l = Math.ceil(l / 2), h = Math.ceil(h / 2)) this.mips.push(this.cible(l, h));
+    this.mSeuil.uniforms.px.value.set(p.div / 2 / l0, p.div / 2 / h0); this.u.kL.value = p.lueur ? 0.9 : 0; this.u.tL.value = this.noir;
   }
+  coller(tex, x, y, l, h) { const k = this.l / L, r = this.r; this.mCopie.uniforms.t.value = tex; const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(null); r.setViewport(x * k, y * k, l * k, h * k); this.quad.material = this.mCopie; r.render(this.s, this.cam); r.setViewport(0, 0, this.l, this.h); r.autoClear = ac; }
   passe(m, dest) { this.quad.material = m; this.r.setRenderTarget(dest); this.r.render(this.s, this.cam); }
   // onde de choc : centre en fraction de l'écran
   choc(x, y, force = 1, ms = 620) { this.onde = { x, y, force, ms, t: 0 }; }
   scene(s, cam) { this.r.setRenderTarget(this.base); this.r.render(s, cam); }
   finir(dest = null) {
     const r = this.r, M = this.mips, ac = r.autoClear; r.autoClear = false;
-    this.mSeuil.uniforms.t.value = this.base.texture; this.passe(this.mSeuil, M[0]);
+    if (M.length) { this.mSeuil.uniforms.t.value = this.base.texture; this.passe(this.mSeuil, M[0]); }
     for (let i = 1; i < M.length; i++) { this.mBas.uniforms.t.value = M[i - 1].texture; this.mBas.uniforms.px.value.set(1 / M[i - 1].width, 1 / M[i - 1].height); this.passe(this.mBas, M[i]); }
     for (let i = M.length - 1; i > 0; i--) { this.mHaut.uniforms.t.value = M[i].texture; this.mHaut.uniforms.px.value.set(0.75 / M[i].width, 0.75 / M[i].height); this.mHaut.uniforms.k.value = 0.85; this.passe(this.mHaut, M[i - 1]); }
-    this.u.t.value = this.base.texture; this.u.tL.value = M[0].texture; this.u.tF.value = dest === this.fige ? null : this.fige.texture; this.passe(this.mFin, dest); r.autoClear = ac; r.setRenderTarget(null);
+    this.u.t.value = this.base.texture; if (M.length) this.u.tL.value = M[0].texture; this.u.tF.value = dest === this.fige ? null : this.fige.texture; this.passe(this.mFin, dest); r.autoClear = ac; r.setRenderTarget(null);
   }
   // photographie l'image actuelle puis la tranche : à appeler juste avant de changer de tour
-  trancher(ms = 520, angle = -0.42) { if (!this.niveau) return false; if (this.avantTrancher) this.avantTrancher(); const c = this.u.uCoupe.value; this.u.uCoupe.value = -1; this.finir(this.fige); this.u.uCoupe.value = c; this.u.uDroite.value.set(Math.sin(angle), Math.cos(angle), 0.02); this.bascule = { t: 0, ms }; this.u.uCoupe.value = 0; return true; }
+  trancher(ms = 520, angle = -0.42) { if (this.avantTrancher) this.avantTrancher(); const c = this.u.uCoupe.value; this.u.uCoupe.value = -1; this.finir(this.fige); this.u.uCoupe.value = c; this.u.uDroite.value.set(Math.sin(angle), Math.cos(angle), 0.02); this.bascule = { t: 0, ms }; this.u.uCoupe.value = 0; return true; }
   maj(dt, t) {
     this.u.uTemps.value = (t / 16) % 97; const o = this.onde;
     if (o) { o.t += dt * 1000; const k = o.t / o.ms; if (k >= 1) { this.onde = null; this.u.uOnde.value.w = 0; } else this.u.uOnde.value.set(o.x, o.y, k ** 0.75 * 0.85, o.force * (1 - k) ** 1.3); }

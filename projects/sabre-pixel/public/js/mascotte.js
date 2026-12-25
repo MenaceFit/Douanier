@@ -148,15 +148,8 @@ export class Mascotte {
     this.cloche.position.x = Math.sin(t / 140) * (joie ? 0.06 : 0.015);
   }
 
-  // dessin dans le cadre : x, y, l, h en pixels du canevas (origine en bas à gauche pour WebGL)
-  rendre(r, t, x, y, l, h) {
-    if (!this.visible) return;
-    this.maj(t);
-    const expo = r.toneMappingExposure, ombres = r.shadowMap.enabled, tm = r.toneMapping;
-    r.toneMappingExposure = 1.12; r.shadowMap.enabled = false; r.toneMapping = THREE.NeutralToneMapping;   // couleurs franches
-    r.setScissorTest(true); r.setViewport(x, y, l, h); r.setScissor(x, y, l, h);
-    r.render(this.s, this.cam);
-    r.setScissorTest(false); const s = r.getSize(new THREE.Vector2()); r.setViewport(0, 0, s.x, s.y);
-    r.toneMappingExposure = expo; r.shadowMap.enabled = ombres; r.toneMapping = tm;
+  // dessin dans sa petite image (post.js la recolle dans le cadre)
+  rendre(r, t, cible) {
+    if (!this.visible) return; this.maj(t); const o = r.shadowMap.enabled; r.shadowMap.enabled = false; r.setRenderTarget(cible); r.render(this.s, this.cam); r.setRenderTarget(null); r.shadowMap.enabled = o;
   }
 }

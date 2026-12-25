@@ -4,6 +4,7 @@ import { Scene, THEMES, TEMPS, ACIERS } from './scene.js';
 import { Sons, JournalSons, rendreJournal } from './sons.js';
 import * as P from './portrait.js';
 import { FORMES } from './formes.js';
+import { PROFILS, ECHELLE, depart, logiciel, numero } from './profils.js';
 
 const $ = (s) => document.querySelector(s);
 const etat = window.__etat = { pret: false, tours: 0, erreurs: [], gpu: '', phase: 'chargement', courant: null };
@@ -200,7 +201,7 @@ function bulles(n) {   // chaque paquet de taps fait monter quelques cœurs à d
 async function coupDeFeu(m) {
   const f = $('#feu'); if (!f.hidden) return;   // déjà affiché : pas de doublon
   f.querySelector('.gros').textContent = m.gros || '💥 MÉGA BLOC ! 💥'; f.querySelector('.petit').textContent = m.petit || 'grâce à vous tous : le prochain est géant'; f.hidden = false; $('#scene').classList.add('annonce'); tenir(f.querySelector('.gros'), f.querySelector('.gros'), 82, 960);
-  sons.feu(); scene.secousse = 0.5; M((d) => d.joie()); anime($('#flash'), [{ opacity: 0.6 }, { opacity: 0 }], 500, { easing: 'ease-out' });
+  sons.feu(); scene.secousse = 0.5; M((d) => d.joie()); anime($('#flash'), [{ opacity: 0.22 }, { opacity: 0 }], 500, { easing: 'ease-out' });
   bulles(30);
   await anime(f, [{ transform: 'scale(.3) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1)', opacity: 1 }], 520, { easing: 'ease-out' }).finished;
   await attendre(m.gros ? 1300 : 1500);
@@ -216,7 +217,7 @@ async function jouer(m) {
   if (enCours) { if (enCours.id !== m.id && !fileTours.some((x) => x.id === m.id)) fileTours.push(m); return; }
   enCours = m; etat.courant = m; etat.phase = 'tour'; enAttente = false; $('#attente').hidden = true; M((d) => { d.dormir(false); d.regarder(1); });
   try {
-    const N = m.taille, fusion = m.pourquoi === 'fusion';
+    const N = Math.min(m.taille, scene.maxCubes), fusion = m.pourquoi === 'fusion';
     const src = fusion ? P.mosaique(await Promise.all(m.gens.map((g) => P.source(g))), m.cases) : P.carre(await P.source(m), 512);
     scene.preparer(src, P.pixels(src, N), N, KF.grilles(N));
     const t = $('#titre'); t.className = 'inconnu'; titre(fusion ? 'GRANDE FUSION' : INCONNU);
@@ -244,16 +245,14 @@ async function cacherPhoto(id) {
   P.oublier(id); vignettes.delete(id); $('#file-liste').dataset.cles = ''; const m = enCours; if (!m) return; const g = m.gens && m.gens.find((x) => x.id === id);
   if (g) { g.avatar = null; g.name = 'anonyme'; } else if (m.id === id) { m.avatar = null; m.name = 'anonyme'; if ($('#titre').className === 'revele') titre('anonyme'); } else return;
   const src = m.gens ? P.mosaique(await Promise.all(m.gens.map((x) => P.source(x))), m.cases) : P.carre(P.portraitDessine('anonyme'), 512);
-  if (enCours === m) scene.remplacer(src, P.pixels(src, m.taille));
+  if (enCours === m) scene.remplacer(src, P.pixels(src, scene.photo.N));
 }
 
 // ---------- messages du serveur
 function traiter(m) {
   if (m.type === 'etat') {
     reglages = { ...reglages, vitesse: m.vitesse || 1, paliers: m.paliers || KF.PALIERS_DEFAUT, afficherCadeaux: !!m.afficherCadeaux, webcam: !!m.webcam, mascotte: !!m.mascotte }; majPaliers(reglages.paliers);
-    // qualité choisie dans la régie / reglages.txt : auto (descend toute seule si ça rame), haute, moyenne, basse
-    if (m.qualite && m.qualite !== reglages.qualiteVue && !VIDEO) { reglages.qualiteVue = m.qualite; const nv = { haute: 2, moyenne: 1, basse: 0 }[m.qualite];
-      window.__qualiteAuto = m.qualite === 'auto' && !/qualite=haute/.test(location.search); scene.qualite(nv ?? 2); }
+    if (m.qualite && m.qualite !== reglages.qualiteVue && window.__reglerQualite) { reglages.qualiteVue = m.qualite; window.__reglerQualite(m.qualite); }   // régie / reglages.txt : auto, haute, moyenne, basse, eco
     if (window.__reglerIps) window.__reglerIps(m.ips || 0);
     if (m.musique) sons.regler(m.musique);
     pause = !!m.pause; $('#pause').hidden = !pause;
@@ -306,39 +305,43 @@ if (VIDEO) {
     return btoa(s);
   };
 } else {
-  // Cadence : 60 images/s (LIVE Studio peut diffuser en 60 i/s), 30 si le PC ne suit pas (il doit aussi encoder le live).
-  // Qualité automatique, par paliers : si l’image tombe sous 80 % de la cadence pendant 10 s, la scène s'allège
-  // d'un cran (ombres allégées, puis sans ombres) ; ?qualite=haute pour l'empêcher.
-  // 60 images/s par défaut (« auto ») : si le PC ne tient pas 48 i/s pendant 10 s, on passe à 30 avant de toucher à la qualité.
-  // images_par_seconde=30 ou 60 dans reglages.txt pour fixer ; ?ips=… dans l'adresse a le dernier mot.
-  const q = new URLSearchParams(location.search), ipsUrl = +q.get('ips') || 0;
-  let IPS = ipsUrl ? Math.max(15, Math.min(120, ipsUrl)) : 60, pasMs = 1000 / IPS, ipsAuto = !ipsUrl;
-  const fixerIps = (n) => { IPS = n; pasMs = 1000 / n; };
-  window.__reglerIps = (n) => { if (ipsUrl) return; if (n === 30 || n === 60) { ipsAuto = false; fixerIps(n); } else if (!ipsAuto) { ipsAuto = true; fixerIps(60); } };
-  window.__qualiteAuto = !/qualite=haute/.test(location.search);
-  let tPrec = performance.now(), tImg = 0, cumul = 0, nImg = 0, ralenti = 0, dernier = performance.now();
+  // Cadence et qualité automatiques (profils.js). Au chargement, on chronomètre une image difficile et on part tout de suite sur le bon
+  // échelon : le live ne commence plus par ramer. Ensuite, 4 s sous 85 % de la cadence → un échelon plus léger ; on ne remonte jamais tout seul
+  // (un va-et-vient se verrait). ?qualite=… et ?ips=… dans l'adresse gagnent sur reglages.txt et sur la régie.
+  const q = new URLSearchParams(location.search), ipsUrl = +q.get('ips') || 0, qUrl = PROFILS[numero(q.get('qualite'))] ? q.get('qualite') : '';
+  let IPS = 60, pasMs = 1000 / 60, ipsFixe = ipsUrl ? Math.max(15, Math.min(120, ipsUrl)) : 0, choix = qUrl || 'auto', echelon = 1, plafond = 0;
+  const mol = logiciel(etat.gpu);
+  const appliquer = () => { const [p, i] = ECHELLE[echelon]; scene.qualite(choix === 'auto' ? p : numero(choix)); IPS = ipsFixe || Math.min(i, plafond || i); pasMs = 1000 / IPS; attendreMesure = performance.now() + 2500; cumul = nImg = ralenti = 0; };
+  window.__reglerIps = (n) => { if (ipsUrl) return; n = n === 30 || n === 60 ? n : 0; if (n !== ipsFixe) { ipsFixe = n; appliquer(); } };
+  window.__reglerQualite = (n) => { if (qUrl) return; choix = PROFILS[numero(n)] ? n : 'auto'; echelon = mol ? ECHELLE.length - 1 : depart(etat.msTest || 5); appliquer(); };
+  let tPrec = performance.now(), tImg = 0, cumul = 0, nImg = 0, ralenti = 0, dernier = performance.now(), attendreMesure = 0;
+  window.__calibrer = () => { try { etat.msTest = Math.round(scene.mesurer() * 10) / 10; } catch (e) { etat.erreurs.push(String(e)); etat.msTest = 5; } echelon = mol ? ECHELLE.length - 1 : depart(etat.msTest); appliquer(); };
+  const alleger = (ips) => {
+    const dit = (t) => envoyer({ type: 'erreur', texte: `ordinateur un peu juste (${Math.round(ips)} images/s) : ${t}` });
+    // la source de LIVE Studio tourne elle-même à 30 images/s et la carte graphique a de la marge : on suit sa cadence, sans toucher à l'image
+    if (!ipsFixe && IPS === 60 && etat.msTest < 12 && ips > 27 && ips < 32 && !plafond) { plafond = 30; appliquer(); return; }
+    if (choix !== 'auto') { if (!ipsFixe && IPS > 30) { plafond = 30; appliquer(); dit('passage à 30 images/s'); } return; }
+    if (echelon >= ECHELLE.length - 1) return;
+    const avant = [scene.profil, IPS]; do echelon++; while (echelon < ECHELLE.length - 1 && ECHELLE[echelon][0] === avant[0] && Math.min(ECHELLE[echelon][1], plafond || 60, ipsFixe || 60) === avant[1]);
+    appliquer(); dit(`qualité ${PROFILS[scene.profil].nom}, ${IPS} images/s`);
+  };
   const dessiner = (t) => { tic(); image(now()); dernier = t; };
   const boucle = (t) => {
     requestAnimationFrame(boucle);
     if (t - tImg < pasMs - 1.5) return;               // pas encore l'heure de la prochaine image
-    tImg = t;
+    tImg = t - tImg > 3 * pasMs ? t : tImg + pasMs * Math.max(1, Math.floor((t - tImg + 1.5) / pasMs));   // horloge régulière : images espacées également (écrans 75, 120, 144 Hz)
     const dt = t - tPrec; tPrec = t; dessiner(t);
     etat.fps = dt > 0 ? Math.round(1000 / dt) : 0;
-    if (document.hidden || dt > 500) return;
+    if (document.hidden || dt > 2000 || t < attendreMesure) return;
     cumul += dt; nImg++;
-    if (cumul > 5000) {
+    if (cumul > 2000) {
       const ips = nImg / (cumul / 1000); etat.ipsMoy = Math.round(ips); cumul = 0; nImg = 0;
-      if (ipsAuto && IPS > 30 && ips < IPS * 0.8) {
-        if (++ralenti >= 2 && window.__qualiteAuto && scene.niveau === 2) { ralenti = 0; scene.qualite(1); envoyer({ type: 'erreur', texte: `ordinateur un peu juste (${Math.round(ips)} images/s) : effets allégés, la fluidité passe d'abord` }); }   // presque invisible, bien moins que 30 images/s
-        else if (ralenti >= 2) { ralenti = 0; fixerIps(30); envoyer({ type: 'erreur', texte: `ordinateur un peu juste pour 60 images/s (${Math.round(ips)}) : passage à 30 images/s` }); }
-      } else if (window.__qualiteAuto && ips < IPS * 0.8 && scene.niveau > 0) {
-        if (++ralenti >= 2) { ralenti = 0; scene.qualite(scene.niveau - 1); envoyer({ type: 'erreur', texte: `ordinateur lent (${Math.round(ips)} images/s) : qualité ${scene.niveau === 1 ? 'moyenne' : 'basse'}` }); }
-      } else ralenti = 0;
-      envoyer({ type: 'perf', ips: Math.round(ips), cible: IPS, niveau: scene.niveau, gpu: etat.gpu });
+      if (ips < IPS * 0.85) { if (++ralenti >= 2) alleger(ips); } else ralenti = 0;
+      envoyer({ type: 'perf', ips: Math.round(ips), cible: IPS, profil: PROFILS[scene.profil].nom, gpu: etat.gpu, ms: etat.msTest, logiciel: mol });
     }
   };
   requestAnimationFrame(boucle);
   // page cachée (rAF arrêté) : le tour continue quand même, sinon la file se bloque
   setInterval(() => { const t = performance.now(); if (t - dernier > 700) dessiner(t); }, 250);
 }
-document.fonts.ready.then(() => { connecter(); });
+Promise.all([document.fonts.ready, scene.chargement]).then(() => { if (window.__calibrer) window.__calibrer(); else scene.qualite(window.__profil || 0); connecter(); });

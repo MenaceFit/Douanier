@@ -69,11 +69,14 @@ son du live par TikTok. Tu peux aussi déposer les fichiers à la main dans le d
 - **Dessin à la place de la photo** : regarde la ligne 📸 de la régie. Le compte n'a pas de photo, ou TikTok ne l'a
   pas donnée : un portrait dessiné à partir du pseudo la remplace (la fenêtre serveur écrit `[PHOTO] photo
   introuvable`). La photo est téléchargée dès que la personne commente, donc elle est prête quand son tour arrive.
-- **Ça rame / ça lague** : regarde la ligne 🖥 de la régie :
-  « … fluide » = tout va bien. Si ça rame, la qualité baisse toute seule d'un cran
-  (ombres plus légères, puis sans ombres). Tu peux la fixer dans la régie (**Qualité** : Auto, Haute, Moyenne, Basse) ou
-  dans `reglages.txt` (`qualite=`). Aide aussi : fermer les autres programmes (navigateur, jeux), brancher le PC
-  portable sur secteur, et dans LIVE Studio garder la source en 1080 × 1920.
+- **Ça rame / ça lague** : le jeu mesure ton PC au chargement et choisit tout seul la qualité (Haute, Moyenne, Basse, Éco), puis
+  s'allège en 4 secondes s'il le faut. Regarde la ligne 🖥 de la régie, dans cet ordre :
+  1. « **SANS ta carte graphique** » : c'est la cause. Windows → Paramètres → Système → Affichage → Graphismes → ajoute TikTok LIVE
+     Studio → Options → **Hautes performances**, puis relance LIVE Studio. Mets aussi à jour le pilote de ta carte graphique.
+  2. « **2 écrans du live ouverts** » : ferme l'écran du live dans ton navigateur, garde seulement LIVE Studio (la régie, elle, ne pèse rien).
+  3. « **ça rame** » : ferme les jeux et les autres programmes, branche le portable sur secteur, mets LIVE Studio à 30 images/s.
+  Pour forcer : régie → **Qualité** → Éco, ou `qualite=eco` dans `reglages.txt`. Les textes et la file restent nets dans tous les cas.
+  En qualité plus légère, les blocs géants des cadeaux ont moins de cubes : 128 × 128 au plus en Moyenne, 96 en Basse, 64 en Éco.
 - **Image floue sur TikTok** : source en 1080 × 1920 et « Ajuster à l'écran » ; dans les paramètres de LIVE Studio,
   choisis la résolution 1080p et le débit le plus haut que ta connexion permet.
 - **La régie ne s'ouvre pas** : le serveur doit tourner ; tape http://localhost:8766/regie dans ton navigateur.
@@ -153,6 +156,6 @@ Aucun réglage ne garantit zéro restriction : c'est TikTok qui décide.
 
 ## Fluidité (60 images par seconde)
 - Le jeu tourne maintenant en **60 images/s** (`images_par_seconde=auto` dans reglages.txt). Si ton PC ne suit pas,
-  il repasse tout seul à 30, puis allège l'image si besoin. La régie affiche ce qui se passe.
+  il allège l'image, puis passe à 30 images/s bien régulières. La régie affiche ce qui se passe.
 - Pour que les spectateurs voient la différence, règle **LIVE Studio sur 60 i/s** (Paramètres → Vidéo → fréquence
   d'images). Si le live saccade ou si la connexion est faible, remets 30 i/s dans LIVE Studio et `images_par_seconde=30`.

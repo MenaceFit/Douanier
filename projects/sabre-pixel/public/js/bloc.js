@@ -83,7 +83,7 @@ void former(out vec3 P, out vec3 Nn) {
     vec3 ax = normalize(vec3(hr - 0.5, hs - 0.5, h1(id + 3.1) - 0.5)); mat3 K = rot(ax, te * (6.0 + 10.0 * hs)); vec3 l = p - cen; float k = 1.0;
     if (uMode > 0.5 && uMode < 1.5) { float an = te * te * 7.5 + te * 1.2, ra = mix(dc, 0.0, smoothstep(0.35, 1.05, te)) * (1.0 + 0.35 * sin(te * 3.0)); vec2 u = co.xz / (dc + 0.001); vec2 w = vec2(u.x * cos(an) - u.y * sin(an), u.x * sin(an) + u.y * cos(an)) * ra; dep = vec3(w.x - co.x, 9.0 * te * te * (0.5 + 0.5 * hs), w.y - co.z); k = 1.0 - smoothstep(0.8, 1.15, te); }
     else { dep += v * te - vec3(0.0, 0.5 * g * te * te, 0.0); k = 1.0 + 0.5 * uCubes * min(1.0, te * 3.0); if (cen.y + dep.y < 0.12 && uMode < 0.5) { } }
-    p = cen + K * l * k; n = K * n; vVu = k > 0.01 ? 1.0 : 0.0;
+    p = cen + K * l * k; n = K * n; vVu = k > 0.01 ? 1.0 : 0.0;   // cube disparu : réduit à un point (pas de « discard », qui empêche la carte graphique d'éviter les pixels cachés)
   }
   p += dep; P = p; Nn = n;
   // --- couleur et bords du morceau (pour le biseau dessiné par pixel)
@@ -93,14 +93,28 @@ void former(out vec3 P, out vec3 Nn) {
   float px = ta > 0.0 ? pb : pa, pz = tb > 0.0 ? pb : pa; vec2 g0 = floor(id / vec2(px, pz) + 0.001) * vec2(px, pz); vBord = vec4(g0, g0 + vec2(px, pz));
 }`;
 
+// Bruits et facettes calculés UNE fois au chargement (avant : jusqu'à 200 sinus par pixel et par image, le plus gros coût de la scène).
+// tBruit : r = nuage à 4 octaves, g = bruit simple, période 8. tFac : cellules 8×8 → r, g, a = hasards de la facette, b = distance à l'arête.
+function textures() {
+  const h = (x, y, m) => { x = ((x % m) + m) % m; y = ((y % m) + m) % m; const v = Math.sin(x * 269.5 + y * 183.3 + m * 1.7) * 43758.5453; return v - Math.floor(v); };
+  const br = (x, y, m) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(i, j, m) * (1 - f) + h(i + 1, j, m) * f) * (1 - g) + (h(i, j + 1, m) * (1 - f) + h(i + 1, j + 1, m) * f) * g; };
+  const T = 256, a = new Uint8Array(T * T * 4), V = 512, b = new Uint8Array(V * V * 4);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const u = x / T * 8, v = y / T * 8, o = (y * T + x) * 4; let s = 0, k = 0.5; for (let i = 0; i < 4; i++) { const m = 8 << i; s += k * br(u * (1 << i), v * (1 << i), m); k *= 0.5; } a[o] = s * 255; a[o + 1] = br(u, v, 8) * 255; a[o + 3] = 255; }
+  for (let y = 0; y < V; y++) for (let x = 0; x < V; x++) { const u = x / V * 8, v = y / V * 8, i = Math.floor(u), j = Math.floor(v), o = (y * V + x) * 4; let d1 = 9, d2 = 9, ci = 0, cj = 0;
+    for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const X = i + p + h(i + p, j + q, 8) * 0.86 + 0.07 - u, Y = j + q + h(i + p + 3, j + q + 5, 8) * 0.86 + 0.07 - v, d = X * X + Y * Y; if (d < d1) { d2 = d1; d1 = d; ci = i + p; cj = j + q; } else if (d < d2) d2 = d; }
+    b[o] = h(ci + 1, cj + 2, 8) * 255; b[o + 1] = h(ci + 4, cj + 1, 8) * 255; b[o + 2] = Math.min(1, Math.sqrt(d2) - Math.sqrt(d1)) * 255; b[o + 3] = h(ci + 6, cj + 3, 8) * 255; }
+  return [[a, T], [b, V]].map(([d, n]) => { const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t; });
+}
+
 export class Bloc {
   constructor(scene) {
-    this.scene = scene;
+    this.scene = scene; const [tBruit, tFac] = textures(); this.pans = 3;
     const U = this.u = { uN: { value: 64 }, uDe: { value: 1 }, uVers: { value: 1 }, uA: { value: 9 }, uB: { value: 9 }, uDur: { value: 0.2 }, uSensA: { value: 1 }, uSensB: { value: 1 }, uEcart: { value: 0.06 }, uFin: { value: 0 }, uCell: { value: 1 }, uHaut: { value: H }, uCalme: { value: 1 },
       tAvant: { value: null }, tApres: { value: null }, tPhoto: { value: null }, uLigne: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uGlisse: { value: 0 }, uEclat: { value: 0 }, uTemp: { value: 0 }, uMode: { value: 0 }, uHD: { value: 0 }, uVague: { value: 0 }, uTour: { value: 0 }, uGraine: { value: 0 }, uCubes: { value: 0 }, uChute: { value: 0.1 }, uSaut: { value: 0 }, uForme: { value: 0 }, uTourne: { value: 0 }, tForme: { value: null },
-      uLame: { value: new THREE.Color('#9fd8ff') }, uOr: { value: new THREE.Color('#ffb52e') }, uOr2: { value: new THREE.Color('#ffe27a') }, uMat: { value: 0 }, uMotif: { value: 1 }, uBalai: { value: -99 }, uNuit: { value: 0 } };
-    const m = this.mat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 });
-    m.onBeforeCompile = (s) => {
+      uLame: { value: new THREE.Color('#9fd8ff') }, uOr: { value: new THREE.Color('#ffb52e') }, uOr2: { value: new THREE.Color('#ffe27a') }, uMat: { value: 0 }, uMotif: { value: 1 }, uBalai: { value: -99 }, uNuit: { value: 0 }, tBruit: { value: tBruit }, tFac: { value: tFac } };
+    // trois matières au même dessin : vernie (deux couches de reflets), légère (une seule, un peu plus lisse pour garder l'éclat), simple (un faux reflet)
+    this.vernie = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 }); this.legere = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 }); this.simple = new THREE.MeshLambertMaterial({ color: '#ffffff' }); this.simple.defines = { SIMPLE: '' }; this.mat = this.vernie;
+    this.vernie.onBeforeCompile = this.legere.onBeforeCompile = this.simple.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOMMET)
         .replace('#include <beginnormal_vertex>', 'vec3 P_, N_; former(P_, N_); vec3 objectNormal = N_;').replace('#include <begin_vertex>', 'vec3 transformed = P_;');
@@ -108,22 +122,21 @@ export class Bloc {
         ${COMMUN} uniform sampler2D tPhoto; uniform vec3 uLame, uOr, uOr2; uniform float uHD, uTemp, uEclat, uForme; uniform float uMat, uMotif, uBalai, uNuit, uGraine;
         flat varying vec4 vBord; flat varying vec3 vPiece, vFine; flat varying vec2 vC; varying vec2 vPl; varying float vHaut, vY, vHDp, vOr, vVu; varying vec3 vPf;
         float h2(vec2 p){ return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
-        float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
-        float fbm(vec2 p){ float a = 0.0, k = 0.5; for (int i = 0; i < 4; i++) { a += k * bruit(p); p = p * 2.03 + 11.7; k *= 0.5; } return a; }
+        uniform sampler2D tBruit, tFac; float bruit(vec2 p){ return texture2D(tBruit, p * 0.125).g; } float fbm(vec2 p){ return texture2D(tBruit, p * 0.125).r; }
         float veine(vec2 p){ vec2 q = p + 1.4 * vec2(fbm(p * 0.9), fbm(p * 0.9 + 5.2)); return 1.0 - smoothstep(0.0, 0.05, abs(fbm(q * 0.9) - 0.48)); }
         float gLueur, gBord, gFac; vec3 gBiseau, gTaille;
-        vec4 facette(vec2 p){ vec2 i = floor(p), f = fract(p), g0 = vec2(0.0); float d1 = 9.0, d2 = 9.0; vec2 id0 = i; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(h2(i + g), h2(i + g + 31.7)) * 0.86 + 0.07; float d = dot(g + o - f, g + o - f); if (d < d1) { d2 = d1; d1 = d; id0 = i + g; } else if (d < d2) d2 = d; } return vec4(id0, sqrt(d2) - sqrt(d1), d1); }`)
+        vec4 facette(vec2 p){ return texture2D(tFac, p * 0.125); }`)
         .replace('#include <color_fragment>', `
-        if (vVu < 0.5) discard;
         vec2 pl = clamp(vPl, vec2(-W * 0.5), vec2(W * 0.5)), uv0 = pl / W + 0.5; float c0 = W / uN; vec4 bd = vBord * c0 - W * 0.5;
         float s0x = uv0.y, s0z = uv0.x, haut = step(0.35, vHaut);
-        vec4 o = vec4(ouvre(vBord.x, s0x, 0.0), ouvre(vBord.y, s0z, 1.0), ouvre(vBord.z, s0x, 0.0), ouvre(vBord.w, s0z, 1.0));
-        vec4 nf = vec4(neuf(vBord.x, s0x, 0.0), neuf(vBord.y, s0z, 1.0), neuf(vBord.z, s0x, 0.0), neuf(vBord.w, s0z, 1.0));
+        vec4 o = vec4(1.0), nf = vec4(0.0);
+        if (uDe != uVers) { o = vec4(ouvre(vBord.x, s0x, 0.0), ouvre(vBord.y, s0z, 1.0), ouvre(vBord.z, s0x, 0.0), ouvre(vBord.w, s0z, 1.0));
+        nf = vec4(neuf(vBord.x, s0x, 0.0), neuf(vBord.y, s0z, 1.0), neuf(vBord.z, s0x, 0.0), neuf(vBord.w, s0z, 1.0)); }
         float tm = (vBord.z - vBord.x) * c0, R = clamp(tm * 0.17, 0.02, 0.17); vec4 di = vec4(pl.x - bd.x, pl.y - bd.y, bd.z - pl.x, bd.w - pl.y);
         vec4 pr = clamp(1.0 - di / R, 0.0, 1.0); pr *= pr * o; gBiseau = vec3(pr.z - pr.x, 0.0, pr.w - pr.y) * haut * (1.0 - vOr * 0.6) * (1.0 - vHDp * 0.45) * (1.0 - 0.8 * vPf.z); gTaille = vec3(0.0);
         gBord = max(max(pr.x, pr.y), max(pr.z, pr.w));
         vec4 lu = exp(-di / (R * 1.1 + 0.02)) * nf; gLueur = max(max(lu.x, lu.y), max(lu.z, lu.w)) * mix(0.75, 1.0, haut);
-        vec3 col = mix(vPiece, texture2D(tPhoto, uv0).rgb, vHDp * haut);
+        vec3 ph = texture2D(tPhoto, uv0).rgb, col = mix(vPiece, ph, vHDp * haut);
         float mt = uMotif * (1.0 - vHDp), fo = 0.0; vec3 em = vec3(0.0); vec2 q0 = pl * 0.8 + uGraine;
         if (mt > 0.01) {
           if (uMat < 0.5) { float w = veine(q0 * 0.9) * mt; col = mix(col, uOr * 1.1, w * 0.9); em += uOr * w * 0.12; }            // laque : veines d'or
@@ -139,18 +152,21 @@ export class Bloc {
         { float gl = clamp(1.0 - ((pl.x - bd.x) * 0.8 + (pl.y - bd.y)) / (tm * 0.95), 0.0, 1.0); em += vec3(1.0) * gl * gl * 0.10 * haut * (1.0 - vHDp) * (1.0 - vOr); }   // reflet doux en haut à gauche de chaque morceau
         float coeur = (1.0 - haut) * smoothstep(0.0, 0.9, 1.0 - vY / uHaut); col *= 1.0 - 0.45 * coeur;
         if (vOr > 0.5) {   // pierre taillée : grandes facettes, couche profonde qui glisse avec la caméra, arêtes claires, cubes qui scintillent
-          vec2 pg = mix(pl, vPf.xy, step(0.5, vPf.z)), q1 = pg * 0.62 + uGraine, pr0 = (cameraPosition.xz - vec2(0.0, 11.2)) * 0.10; vec4 f1 = facette(q1), f2 = facette(pg * 1.25 + pr0 + uGraine * 1.7); float s1 = h2(f1.xy + 2.0), s2 = h2(f2.xy + 9.0);
-          gTaille = vec3(h2(f1.xy) - 0.5, 0.0, h2(f1.xy + 5.0) - 0.5) * 0.95; float ar = exp(-f1.z * 16.0), k2 = s2 * s2;
+          vec2 pg = mix(pl, vPf.xy, step(0.5, vPf.z)), q1 = pg * 0.62 + uGraine, pr0 = (cameraPosition.xz - vec2(0.0, 11.2)) * 0.10; vec4 f1 = facette(q1), f2 = facette(pg * 1.25 + pr0 + uGraine * 1.7); float s1 = f1.a, s2 = f2.a;
+          gTaille = vec3(f1.r - 0.5, 0.0, f1.g - 0.5) * 0.95; float ar = exp(-f1.z * 16.0), k2 = s2 * s2;
           col = mix(uOr * uOr * 0.18, uOr, s1 * s1); col = mix(col, uOr2, 0.6 * k2 * k2 * s1); em += uOr * (0.04 + 0.42 * k2 * s1) + uOr2 * (ar * 0.55 + 0.12 * exp(-f2.z * 22.0));
           float sc = h2(vC + 3.0), cl = pow(max(0.0, sin(uTemp * (2.0 + 3.0 * sc) + sc * 90.0)), 24.0); em += uOr2 * step(0.90, sc) * cl * 2.6 + uOr2 * 2.2 * step(0.86, sc) * exp(-pow((pg.x + pg.y * 0.6 - uBalai) / 0.9, 2.0)); em += uOr * min(1.0, uForme) * 0.12; }
         vec2 pb = mix(pl, vPf.xy, step(0.5, vPf.z)); float ba = exp(-pow((pb.x + pb.y * 0.6 - uBalai) / 0.42, 2.0)) * mix(haut, 1.0, vPf.z); em += vec3(1.0) * ba * (vOr > 0.5 ? 0.55 : 0.30);
-        em += mix(uLame, vec3(1.0), gLueur * gLueur * 0.6) * gLueur * 3.4 * clamp(tm * 0.75, 0.10, 1.0) * (1.0 - 0.7 * smoothstep(20.0, 40.0, uVers)); em += vPiece * uNuit * 0.16 * (1.0 - vOr); em += texture2D(tPhoto, uv0).rgb * vHDp * haut * (1.0 - vOr) * 0.14;
+        em += mix(uLame, vec3(1.0), gLueur * gLueur * 0.6) * gLueur * 3.4 * clamp(tm * 0.75, 0.10, 1.0) * (1.0 - 0.7 * smoothstep(20.0, 40.0, uVers)); em += vPiece * uNuit * 0.16 * (1.0 - vOr); em += ph * vHDp * haut * (1.0 - vOr) * 0.14;
         diffuseColor.rgb = col;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.42, vHDp * (1.0 - vOr)); if (vOr > 0.5) roughnessFactor = 0.13;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, vHDp); if (vOr > 0.5) metalnessFactor = 0.3;')
         .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gBiseau * 0.85 + (vOr > 0.5 ? gTaille + vec3(h2(vC + 1.0) - 0.5, 0.0, h2(vC + 2.0) - 0.5) * 0.10 : vec3(0.0)), 0.0)).xyz);')
         .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
-        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += em;');
+        .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += em;
+        #ifdef SIMPLE
+          { vec3 rf = reflect(-normalize(vViewPosition), normal); float sp = max(0.0, dot(rf, normalize(vec3(-0.45, 0.62, 0.64)))); sp *= sp; sp *= sp; totalEmissiveRadiance += vec3(0.05 + 0.30 * sp * sp * sp) * (0.35 + diffuseColor.rgb); }
+        #endif`);
     };
     const pr = this.profondeur = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     pr.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOMMET).replace('#include <begin_vertex>', 'vec3 P_, N_; former(P_, N_); vec3 transformed = P_;'); };
@@ -159,7 +175,7 @@ export class Bloc {
   // une colonne : dessus + 4 côtés (biseau en K pans + mur) ; position = (signe x, angle du biseau 0..1 ou 2 = pied, signe z)
   geometrie(N) {
     if (this.geo.has(N)) return this.geo.get(N);
-    const K = N <= 64 ? 3 : N <= 128 ? 2 : 1, p = [], n = [], ix = [];
+    const K = Math.min(this.pans, N <= 64 ? 3 : N <= 128 ? 2 : 1), p = [], n = [], ix = [];
     const s = (x, a, z, nx, ny, nz) => { p.push(x, a, z); n.push(nx, ny, nz); return p.length / 3 - 1; };
     const [a, b, c, d] = [s(-1, 0, -1, 0, 1, 0), s(-1, 0, 1, 0, 1, 0), s(1, 0, 1, 0, 1, 0), s(1, 0, -1, 0, 1, 0)]; ix.push(a, b, c, a, c, d);
     for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -170,7 +186,13 @@ export class Bloc {
     const cel = new Float32Array(N * N * 2); for (let i = 0; i < N * N; i++) { cel[i * 2] = i % N; cel[i * 2 + 1] = Math.floor(i / N); }
     g.setAttribute('aCel', new THREE.InstancedBufferAttribute(cel, 2)); g.instanceCount = N * N; this.geo.set(N, g); return g;
   }
-  matiere(nom) { const [r, c, m] = REGLAGES[nom] || REGLAGES.laque; this.mat.roughness = r; this.mat.clearcoat = c; this.mat.metalness = m; this.u.uMat.value = MATIERES[nom] ?? 0; }
+  regler(p) {   // profil d'affichage : matière et finesse des biseaux
+    this.mat = this[p.matiere]; if (this.mesh) this.mesh.material = this.mat;
+    if (this.pans !== p.pans) { this.pans = p.pans; const av = this.mesh && this.mesh.geometry; this.geo.forEach((g) => { if (g !== av) g.dispose(); }); this.geo.clear(); if (av) { this.mesh.geometry = this.geometrie(this.u.uN.value); av.dispose(); } }
+  }
+  // tant que le bloc n'est coupé qu'en n × n morceaux, n × n colonnes suffisent (chaque morceau est rigide) : 4, 16, 64… au lieu de 4 096 et plus
+  mailler(n) { if (this.u.uN.value === n) return; this.u.uN.value = n; this.mesh.geometry = this.geometrie(n); }
+  matiere(nom) { const [r, c, m] = REGLAGES[nom] || REGLAGES.laque; this.vernie.roughness = r; this.vernie.clearcoat = c; this.legere.roughness = r * (1 - 0.45 * c); this.vernie.metalness = this.legere.metalness = m; this.u.uMat.value = MATIERES[nom] ?? 0; }
   // source : canvas carré net ; niveaux : [{ g, data }] couleurs moyennes par grille
   photo(source, niveaux, N) {
     this.niv.forEach((t) => t.dispose()); if (this.u.tPhoto.value) this.u.tPhoto.value.dispose();
@@ -178,7 +200,7 @@ export class Bloc {
     const p = new THREE.CanvasTexture(source); p.flipY = false; p.colorSpace = THREE.SRGBColorSpace; p.anisotropy = 4; this.u.tPhoto.value = p;
     this.u.uN.value = N; this.u.tAvant.value = this.u.tApres.value = this.niv[0];
     const g = this.geometrie(N);
-    if (!this.mesh) { this.mesh = new THREE.Mesh(g, this.mat); this.mat.shadowSide = THREE.FrontSide; this.mesh.customDepthMaterial = this.profondeur; this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.scene.add(this.mesh); } else this.mesh.geometry = g;
+    if (!this.mesh) { this.mesh = new THREE.Mesh(g, this.mat); this.vernie.shadowSide = this.legere.shadowSide = this.simple.shadowSide = THREE.FrontSide; this.mesh.customDepthMaterial = this.profondeur; this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.scene.add(this.mesh); } else this.mesh.geometry = g;
   }
   forme(t) { if (this.u.tForme.value) this.u.tForme.value.dispose(); this.u.tForme.value = t; }
   montrer(o) { if (this.mesh) this.mesh.visible = o; } get actif() { return !!(this.mesh && this.mesh.visible); }

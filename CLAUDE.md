@@ -33,4 +33,4 @@ Dépôt de lives TikTok interactifs. Langue de travail : **français**.
   `DEPANNAGE.md`. Port 8767. Tests : `npm test`.
 - **Sabre Pixel** (`projects/sabre-pixel/`, depuis le 21/12/2026) : remplace Kunai Pixel (même port 8766) : un sabre 3D découpe la photo de
   profil en cubes (1 → 64×64), qui se changent en pierre précieuse avant la finale (le visage n'est jamais tranché) ; sabre qui évolue avec
-  le live, 5 décors Blender en relief, 5 finales, lueur HDR (`post.js`, v2 du 22/12), ceintures de fidélité. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi : `DEPANNAGE.md`. Tests : `npm test`.
+  le live, 5 décors Blender en relief, 5 finales, lueur HDR (`post.js`, v2 du 22/12), 4 profils de qualité choisis par mesure au démarrage (`profils.js`, 25/12), ceintures de fidélité. Notes : `LISEZMOI_POUR_CLAUDE.md` ; mode d'emploi : `DEPANNAGE.md`. Tests : `npm test`.

@@ -44,7 +44,7 @@ turbo=oui
 # Pour en profiter, règle aussi LIVE Studio sur 60 i/s (Paramètres → Vidéo → Fréquence d'images) si ta connexion le permet.
 images_par_seconde=auto
 
-# Qualité de l'image : auto (baisse toute seule si le PC rame), haute, moyenne, basse :
+# Qualité de l'image : auto (mesure ton PC au démarrage et s'adapte), haute, moyenne, basse, eco (PC faible) :
 qualite=auto
 
 # Musique de fond : oui / non, volume de 0 à 100 (tes MP3 : page de régie http://localhost:8766/regie ou dossier « musique » ;

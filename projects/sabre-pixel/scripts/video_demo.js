@@ -48,7 +48,7 @@ function preparer(partition) {
   const ouvrir = async (partition) => {
     const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] }); navs.push(nav);
     const ctx = await nav.newContext({ viewport: { width: 1080, height: 1920 } });
-    await ctx.addInitScript(preparer, partition); await ctx.addInitScript((i) => { window.__ipsVideo = i; }, IPS);
+    await ctx.addInitScript(preparer, partition); await ctx.addInitScript(([i, q]) => { window.__ipsVideo = i; window.__profil = q; }, [IPS, +process.env.DEMO_PROFIL || 0]);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => erreurs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) erreurs.push(m.text()); });
     await p.goto(`http://127.0.0.1:${port}/`);

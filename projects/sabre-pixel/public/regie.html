@@ -102,7 +102,7 @@ select { background: #141a33; color: #fff; border: 1px solid #3a4272; border-rad
       <span class="note" style="margin:0">file de 6 et plus : tours 20 à 40 % plus rapides</span></div>
     <div class="ligne"><label>Rediffusion</label><label class="interrupteur"><input id="rediffusion" type="checkbox"><span></span></label>
       <span class="note" style="margin:0">file vide 8 s : on rejoue un spectateur déjà passé</span></div>
-    <div class="ligne"><label>Qualité</label><select id="qualite"><option value="auto">Auto (baisse si ça rame)</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse</option></select></div>
+    <div class="ligne"><label>Qualité</label><select id="qualite"><option value="auto">Auto (s'adapte à ton PC)</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse</option><option value="eco">Éco (PC faible)</option></select></div>
     <p class="note">Paliers (modifiables dans <code>reglages.txt</code>) :</p>
     <div class="paliers" id="paliers"></div>
     <h2 style="margin-top:18px">⏳ Prochains</h2>
@@ -189,9 +189,12 @@ function rendre(s) {
     }
   }
   if (!s.file.prochains.length) $('#file').innerHTML = '<li class="vide">Personne pour l\'instant</li>';
-  const pf = s.perf, frais = pf && Date.now() - pf.t < 15000, nomQ = ['basse', 'moyenne', 'haute'];
-  $('#perf').className = 'etat-photos ' + (!frais ? '' : pf.ips >= pf.cible * 0.8 ? 'ok' : 'ko');
-  $('#perf').textContent = !frais ? '🖥 Écran : pas de mesure (ouvre la page dans LIVE Studio)' : `🖥 Écran : ${pf.ips} images/s sur ${pf.cible} · qualité ${nomQ[pf.niveau] || '?'}` + (pf.ips < pf.cible * 0.8 ? ' — ça rame : ferme les autres programmes ou choisis Moyenne' : ' — fluide');
+  const pf = s.perf, frais = pf && Date.now() - pf.t < 15000, nomQ = { eco: 'éco' };
+  const lent = frais && pf.ips < pf.cible * 0.85, double = s.ecrans > 1;
+  $('#perf').className = 'etat-photos ' + (!frais ? '' : lent || pf.logiciel || double ? 'ko' : 'ok');
+  $('#perf').textContent = !frais ? '🖥 Écran : pas de mesure (ouvre la page dans LIVE Studio)' : `🖥 Écran : ${pf.ips} images/s sur ${pf.cible} · qualité ${nomQ[pf.profil] || pf.profil}`
+    + (pf.logiciel ? ' — LIVE Studio dessine SANS ta carte graphique : c\'est la cause du lag (DEPANNAGE.md, « Ça rame »)' : double ? ` — ${s.ecrans} écrans du live ouverts : garde seulement LIVE Studio, chaque écran en plus double le travail` : lent ? pf.profil === 'eco' ? ' — ça rame même en éco : ferme les autres programmes (DEPANNAGE.md, « Ça rame »)' : ' — ça rame : ferme les autres programmes ou choisis Éco' : ' — fluide');
+  $('#perf').title = frais ? `${pf.gpu} · image test ${pf.ms} ms` : '';
   const ab = s.paliers.abonnement > s.paliers.commentaire, pf2 = s.perf && Date.now() - s.perf.t < 15000;
   const items = [
     [!s.demo, s.demo ? '⚠ Mode démo : faux spectateurs (jamais pendant un vrai live)' : '✔ Vrais spectateurs seulement (démo refusée en live)'],
